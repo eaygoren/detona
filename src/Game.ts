@@ -12,8 +12,8 @@ import { Board, CellState } from './Board';
 import { CONFIG } from './config';
 import gsap from 'gsap';
 
-const { cols: COLS, rows: ROWS, mines: MINES, movingMines: MOVING_MINES } = CONFIG;
-const GAP = 1;
+const { cols: COLS, rows: ROWS, mines: MINES, movingMines: MOVING_MINES, fakeMines: FAKE_MINES, shields: SHIELDS } = CONFIG;
+const GAP = 3;
 
 const NUMBER_COLORS: Record<number, number> = {
   1: 0x4fc3f7,
@@ -36,13 +36,14 @@ export class Game {
   private mineCountText: Text;
   private timerText: Text;
   private statusText: Text;
+  private shieldText: Text;
   private startTime = 0;
   private timerRunning = false;
   private lastDisplayedSecond = -1;
 
   constructor(app: Application) {
     this.app = app;
-    this.board = new Board(COLS, ROWS, MINES, MOVING_MINES);
+    this.board = new Board(COLS, ROWS, MINES, MOVING_MINES, FAKE_MINES, SHIELDS);
 
     const padding = 20;
     const headerHeight = 50;
@@ -59,27 +60,37 @@ export class Game {
     // Mine counter
     this.mineCountText = new Text({
       text: `💣 ${MINES}`,
-      style: { fontSize: 20, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold' },
+      style: { fontSize: 18, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold' },
     });
-    this.mineCountText.position.set(gridOffsetX, 15);
+    this.mineCountText.anchor.set(0, 0.5);
+    this.mineCountText.position.set(gridOffsetX, 35);
     app.stage.addChild(this.mineCountText);
+
+    // Shield indicator
+    this.shieldText = new Text({
+      text: `🛡 0/${SHIELDS}`,
+      style: { fontSize: 18, fill: 0x63b3ed, fontFamily: 'monospace', fontWeight: 'bold' },
+    });
+    this.shieldText.anchor.set(1, 0.5);
+    this.shieldText.position.set(gridOffsetX + gridWidth, 260);
+    app.stage.addChild(this.shieldText);
 
     // Timer
     this.timerText = new Text({
-      text: '⏱ 000',
-      style: { fontSize: 20, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold' },
+      text: '⏱ 0:00',
+      style: { fontSize: 18, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold' },
     });
-    this.timerText.anchor.set(1, 0);
-    this.timerText.position.set(gridOffsetX + gridWidth, 15);
+    this.timerText.anchor.set(1, 0.5);
+    this.timerText.position.set(gridOffsetX + gridWidth, 35);
     app.stage.addChild(this.timerText);
 
     // Status emoji (reset button)
     this.statusText = new Text({
       text: '😀',
-      style: { fontSize: 30, fill: 0xffffff },
+      style: { fontSize: 28, fill: 0xffffff },
     });
-    this.statusText.anchor.set(0.5, 0);
-    this.statusText.position.set(app.screen.width / 2, 8);
+    this.statusText.anchor.set(0.5, 0.5);
+    this.statusText.position.set(app.screen.width / 2, 35);
     this.statusText.eventMode = 'static';
     this.statusText.cursor = 'pointer';
     this.statusText.on('pointerdown', () => this.reset());
@@ -163,6 +174,63 @@ export class Game {
       this.textures.set(`num${n}`, this.app.renderer.generateTexture(container));
       container.destroy({ children: true });
     }
+
+    // Confused cell (revealed but shows "?")
+    {
+      const container = new Container();
+      const bg = new Graphics();
+      bg.roundRect(0, 0, inner, inner, r).fill(0x3d2e5c);
+      container.addChild(bg);
+
+      const text = new Text({
+        text: '?',
+        style: {
+          fontSize: Math.max(8, Math.floor(inner * 0.7)),
+          fill: 0xd6bcfa,
+          fontFamily: 'monospace',
+          fontWeight: 'bold',
+        },
+      });
+      text.anchor.set(0.5);
+      text.position.set(inner / 2, inner / 2);
+      container.addChild(text);
+
+      this.textures.set('confused', this.app.renderer.generateTexture(container));
+      container.destroy({ children: true });
+    }
+
+    // Fake mine (shown on game over)
+    {
+      const g = new Graphics();
+      g.roundRect(0, 0, inner, inner, r).fill(0x553c7a);
+      g.circle(inner / 2, inner / 2, inner * 0.3).fill(0x2d1f4e);
+      g.circle(inner * 0.4, inner * 0.4, inner * 0.08).fill(0xd6bcfa);
+      this.textures.set('fakeMine', this.app.renderer.generateTexture(g));
+      g.destroy();
+    }
+
+    // Shield pickup (shown on game over for uncollected shields)
+    {
+      const container = new Container();
+      const bg = new Graphics();
+      bg.roundRect(0, 0, inner, inner, r).fill(0x1a3a5c);
+      container.addChild(bg);
+
+      const text = new Text({
+        text: '🛡',
+        style: {
+          fontSize: Math.max(6, Math.floor(inner * 0.6)),
+          fill: 0x63b3ed,
+          fontFamily: 'monospace',
+        },
+      });
+      text.anchor.set(0.5);
+      text.position.set(inner / 2, inner / 2);
+      container.addChild(text);
+
+      this.textures.set('shield', this.app.renderer.generateTexture(container));
+      container.destroy({ children: true });
+    }
   }
 
   private createGrid() {
@@ -201,7 +269,7 @@ export class Game {
             this.startTime = Date.now();
             this.timerRunning = true;
           }
-          this.handleResult(this.board.reveal(cx, cy));
+          this.handleResult(this.board.reveal(cx, cy, true));
         }
       } else if (e.button === 2) {
         this.board.toggleFlag(cx, cy);
@@ -226,6 +294,20 @@ export class Game {
           this.gridContainer.x = origX;
         },
       });
+    } else if (result === 'fake') {
+      this.updateView();
+      // Small purple flash to indicate something weird happened
+      const origY = this.gridContainer.y;
+      gsap.to(this.gridContainer, {
+        y: origY + 3,
+        duration: 0.06,
+        repeat: 3,
+        yoyo: true,
+        ease: 'power1.inOut',
+        onComplete: () => {
+          this.gridContainer.y = origY;
+        },
+      });
     } else if (result === 'win') {
       this.timerRunning = false;
       this.statusText.text = '🎉';
@@ -235,6 +317,32 @@ export class Game {
         { x: 1, y: 1 },
         { x: 1.02, y: 1.02, duration: 0.3, repeat: 1, yoyo: true, ease: 'power2.out' },
       );
+    } else if (result === 'shield') {
+      this.updateView();
+      // Quick blue pulse to indicate shield collected
+      const origScale = { x: this.gridContainer.scale.x, y: this.gridContainer.scale.y };
+      gsap.to(this.gridContainer.scale, {
+        x: origScale.x * 1.005,
+        y: origScale.y * 1.005,
+        duration: 0.12,
+        yoyo: true,
+        repeat: 1,
+        ease: 'power2.out',
+      });
+    } else if (result === 'shielded') {
+      this.updateView();
+      // Blue shake to indicate shield saved you
+      const origX = this.gridContainer.x;
+      gsap.to(this.gridContainer, {
+        x: origX + 4,
+        duration: 0.05,
+        repeat: 5,
+        yoyo: true,
+        ease: 'power1.inOut',
+        onComplete: () => {
+          this.gridContainer.x = origX;
+        },
+      });
     } else {
       this.updateView();
     }
@@ -250,8 +358,14 @@ export class Game {
           sprite.texture = this.textures.get('hidden')!;
         } else if (cell.state === CellState.Flagged) {
           sprite.texture = this.textures.get('flag')!;
+        } else if (cell.mine && cell.fake) {
+          sprite.texture = this.textures.get('fakeMine')!;
         } else if (cell.mine) {
           sprite.texture = this.textures.get('mine')!;
+        } else if (cell.shield) {
+          sprite.texture = this.textures.get('shield')!;
+        } else if (cell.confused) {
+          sprite.texture = this.textures.get('confused')!;
         } else if (cell.adjacentMines > 0) {
           sprite.texture = this.textures.get(`num${cell.adjacentMines}`)!;
         } else {
@@ -262,6 +376,7 @@ export class Game {
 
     const remaining = this.board.mineCount - this.board.flagCount;
     this.mineCountText.text = `💣 ${remaining}`;
+    this.shieldText.text = `🛡 ${this.board.collectedShields}/${SHIELDS}`;
   }
 
   private updateTimer() {
@@ -269,7 +384,9 @@ export class Game {
     const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
     if (elapsed !== this.lastDisplayedSecond) {
       this.lastDisplayedSecond = elapsed;
-      this.timerText.text = `⏱ ${String(elapsed).padStart(3, '0')}`;
+      const mins = Math.floor(elapsed / 60);
+      const secs = String(elapsed % 60).padStart(2, '0');
+      this.timerText.text = `⏱ ${mins}:${secs}`;
     }
   }
 
@@ -278,9 +395,10 @@ export class Game {
     this.timerRunning = false;
     this.startTime = 0;
     this.lastDisplayedSecond = -1;
-    this.timerText.text = '⏱ 000';
+    this.timerText.text = '⏱ 0:00';
     this.statusText.text = '😀';
     this.mineCountText.text = `💣 ${MINES}`;
+    this.shieldText.text = `🛡 0/${SHIELDS}`;
     this.updateView();
   }
 }

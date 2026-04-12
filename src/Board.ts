@@ -6,6 +6,9 @@ export enum CellState {
 
 export interface Cell {
   mine: boolean;
+  fake: boolean;
+  confused: boolean;
+  shield: boolean;
   adjacentMines: number;
   state: CellState;
 }
@@ -13,30 +16,36 @@ export interface Cell {
 export class Board {
   readonly width: number;
   readonly height: number;
-  readonly mineCount: number;
   readonly movingMineCount: number;
+  readonly fakeMineCount: number;
+  readonly shieldCount: number;
   cells: Cell[][] = [];
+  collectedShields = 0;
   gameOver = false;
+  public mineCount: number;
   private firstClick = true;
   private revealDepth = 0;
   private skipNextMove = false;
 
-  constructor(width: number, height: number, mineCount: number, movingMines = 0) {
+  constructor(width: number, height: number, mineCount: number, movingMines = 0, fakeMines = 0, shields = 0) {
     this.width = width;
     this.height = height;
     this.mineCount = mineCount;
     this.movingMineCount = movingMines;
+    this.fakeMineCount = fakeMines;
+    this.shieldCount = shields;
     this.reset();
   }
 
   reset() {
     this.firstClick = true;
     this.gameOver = false;
+    this.collectedShields = 0;
     this.cells = [];
     for (let y = 0; y < this.height; y++) {
       this.cells[y] = [];
       for (let x = 0; x < this.width; x++) {
-        this.cells[y][x] = { mine: false, adjacentMines: 0, state: CellState.Hidden };
+        this.cells[y][x] = { mine: false, fake: false, confused: false, shield: false, adjacentMines: 0, state: CellState.Hidden };
       }
     }
   }
@@ -52,6 +61,54 @@ export class Board {
       placed++;
     }
     this.calculateNumbers();
+    this.placeFakeMines();
+    this.placeShields(safeX, safeY);
+  }
+
+  private placeShields(safeX: number, safeY: number) {
+    if (this.shieldCount === 0) return;
+    // Collect all non-mine, non-safe-zone cells
+    const candidates: { x: number; y: number }[] = [];
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        if (this.cells[y][x].mine) continue;
+        // Not in safe zone (first click area)
+        if (Math.abs(x - safeX) <= 1 && Math.abs(y - safeY) <= 1) continue;
+        candidates.push({ x, y });
+      }
+    }
+    // Shuffle
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+    const count = Math.min(this.shieldCount, candidates.length);
+    for (let i = 0; i < count; i++) {
+      this.cells[candidates[i].y][candidates[i].x].shield = true;
+    }
+  }
+
+  private placeFakeMines() {
+    if (this.fakeMineCount === 0) return;
+    // Collect all real mines
+    const realMines: { x: number; y: number }[] = [];
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        if (this.cells[y][x].mine && !this.cells[y][x].fake) {
+          realMines.push({ x, y });
+        }
+      }
+    }
+    // Shuffle
+    for (let i = realMines.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [realMines[i], realMines[j]] = [realMines[j], realMines[i]];
+    }
+    // Mark N mines as fake
+    const count = Math.min(this.fakeMineCount, realMines.length);
+    for (let i = 0; i < count; i++) {
+      this.cells[realMines[i].y][realMines[i].x].fake = true;
+    }
   }
 
   private calculateNumbers() {
@@ -80,7 +137,7 @@ export class Board {
     }
   }
 
-  reveal(x: number, y: number): 'mine' | 'safe' | 'win' | 'already' {
+  reveal(x: number, y: number, directClick = false): 'mine' | 'fake' | 'safe' | 'win' | 'already' | 'shield' | 'shielded' {
     if (this.gameOver) return 'already';
 
     const cell = this.cells[y][x];
@@ -93,9 +150,30 @@ export class Board {
     }
 
     if (cell.mine) {
+      if (cell.fake) {
+        return this.triggerFakeMine(x, y);
+      }
+      // Check if player has a shield
+      if (this.collectedShields > 0) {
+        this.collectedShields--;
+        // Remove the mine, reveal the cell safely
+        cell.mine = false;
+        this.mineCount--;
+        cell.state = CellState.Revealed;
+        this.recalculateAllNumbers();
+        return 'shielded';
+      }
       this.gameOver = true;
       this.revealAll();
       return 'mine';
+    }
+
+    // Collect shield only on direct user click (not flood fill)
+    let pickedShield = false;
+    if (directClick && cell.shield) {
+      cell.shield = false;
+      this.collectedShields++;
+      pickedShield = true;
     }
 
     this.revealDepth++;
@@ -143,10 +221,10 @@ export class Board {
       }
     }
 
-    return 'safe';
+    return pickedShield ? 'shield' : 'safe';
   }
 
-  chordReveal(x: number, y: number): 'mine' | 'safe' | 'win' | 'already' {
+  chordReveal(x: number, y: number): 'mine' | 'fake' | 'safe' | 'win' | 'already' | 'shield' | 'shielded' {
     if (this.gameOver) return 'already';
     const cell = this.cells[y][x];
     if (cell.state !== CellState.Revealed || cell.adjacentMines === 0) return 'already';
@@ -161,11 +239,15 @@ export class Board {
     this.revealDepth++;
 
     let hitMine = false;
+    let hitFake = false;
+    let hitShielded = false;
     let won = false;
     this.forEachNeighbor(x, y, (nx, ny) => {
       if (this.cells[ny][nx].state === CellState.Hidden) {
         const r = this.reveal(nx, ny);
         if (r === 'mine') hitMine = true;
+        if (r === 'fake') hitFake = true;
+        if (r === 'shielded') hitShielded = true;
         if (r === 'win') won = true;
       }
     });
@@ -185,6 +267,8 @@ export class Board {
       }
     }
 
+    if (hitFake) return 'fake';
+    if (hitShielded) return 'shielded';
     return 'safe';
   }
 
@@ -202,21 +286,52 @@ export class Board {
     for (let y = 0; y < this.height; y++) {
       for (let x = 0; x < this.width; x++) {
         const cell = this.cells[y][x];
+        // Fake mines that haven't been triggered yet still count as "mine" cells
         if (!cell.mine && cell.state !== CellState.Revealed) return false;
       }
     }
     return true;
   }
 
+  /** Handle fake mine trigger: remove mine, confuse nearby hidden cells, recalc numbers. */
+  private triggerFakeMine(x: number, y: number): 'fake' {
+    const cell = this.cells[y][x];
+
+    // Remove the fake mine
+    cell.mine = false;
+    cell.fake = false;
+    cell.state = CellState.Revealed;
+
+    // Confuse nearby hidden (non-mine) cells in a radius of 2
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        if (dx === 0 && dy === 0) continue;
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || nx >= this.width || ny < 0 || ny >= this.height) continue;
+        const neighbor = this.cells[ny][nx];
+        if (neighbor.state === CellState.Hidden && !neighbor.mine) {
+          neighbor.confused = true;
+        }
+      }
+    }
+
+    // Recalculate numbers since a mine was removed
+    this.recalculateAllNumbers();
+
+    return 'fake';
+  }
+
   /** Move N random mines to random hidden, non-mine cells. Called after reveal resolves. */
   private moveMovingMines() {
     if (this.movingMineCount === 0) return;
 
-    // Collect all mines that are still hidden (not revealed/flagged)
+    // Collect all real (non-fake) mines that are still hidden
     const allMines: { x: number; y: number }[] = [];
     for (let y = 0; y < this.height; y++) {
       for (let x = 0; x < this.width; x++) {
-        if (this.cells[y][x].mine && this.cells[y][x].state === CellState.Hidden) {
+        const c = this.cells[y][x];
+        if (c.mine && !c.fake && c.state === CellState.Hidden) {
           allMines.push({ x, y });
         }
       }
