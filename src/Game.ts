@@ -7,6 +7,7 @@ import {
   Texture,
   Rectangle,
   FederatedPointerEvent,
+  DisplacementFilter,
 } from 'pixi.js';
 import { Board, CellState } from './Board';
 import { CONFIG, DEV_MODE } from './config';
@@ -30,6 +31,7 @@ const NUMBER_COLORS: Record<number, number> = {
 export class Game {
   private app: Application;
   private board: Board;
+  private gameLogo!: Sprite;
   private gridContainer: Container;
   private sprites: Sprite[][] = [];
   private cellSize: number;
@@ -68,6 +70,11 @@ export class Game {
 
     this.generateTextures();
     this.magnetCursor = this.createEmojiCursor('🧲', 32);
+
+    this.gameLogo = Sprite.from('logo_small');
+    this.gameLogo.anchor.set(0.5, 0.5);
+    this.gameLogo.scale.set(0.6, 0.6);
+    app.stage.addChild(this.gameLogo);
 
     // Mine counter
     this.mineCountText = new Text({
@@ -198,6 +205,7 @@ export class Game {
     this.timerText.position.set(gridOffsetX + gridWidth - 5, headerY);
     this.statusText.position.set(gridOffsetX + (gridWidth / 2) - 2, headerY - 5);
     this.muteText.position.set(gridOffsetX + gridWidth + 7, gridOffsetY + 13);
+    this.gameLogo.position.set(gridOffsetX + (gridWidth / 2) - 5, headerY - 95);
 
     this.gridContainer.position.set(gridOffsetX, gridOffsetY);
 
@@ -549,6 +557,7 @@ export class Game {
         this.countdownLastTick = Date.now();
         sound.play('countdown', { volume: 0.05, loop: true, speed: 0.335 });
         sound.pause('theme');
+        this.gameLogo.filters = [new DisplacementFilter(this.gameLogo)];
       } else {
         this.addCountdownTime(-5);
       }

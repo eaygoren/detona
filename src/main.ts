@@ -1,4 +1,4 @@
-import { Application } from 'pixi.js';
+import { Application, Assets } from 'pixi.js';
 import { Game } from './Game';
 import { sound } from '@pixi/sound';
 
@@ -13,6 +13,8 @@ async function main() {
   sound.add('start', 'assets/sounds/start.mp3');
   sound.add('theme', 'assets/sounds/theme.mp3');
   sound.add('win', 'assets/sounds/win.mp3');
+
+  await Assets.load({ alias: 'logo_small', src: 'assets/images/logo_small.png' });
 
   const app = new Application();
 
