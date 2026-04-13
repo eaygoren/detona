@@ -1,0 +1,123 @@
+import { Application, Container, Graphics, Text, FederatedPointerEvent } from 'pixi.js';
+import { CellState } from '../shared';
+import { Board } from '../board';
+import { HUD } from './HUD';
+import gsap from 'gsap';
+
+export class TooltipManager {
+    private container: Container;
+    private bg: Graphics;
+    private text: Text;
+    private tween: gsap.core.Tween | null = null;
+    private lastKey = '';
+    private screenWidth: number;
+
+    constructor(app: Application) {
+        this.screenWidth = app.screen.width;
+
+        this.container = new Container();
+        this.container.alpha = 0;
+        this.container.visible = false;
+
+        this.bg = new Graphics();
+        this.container.addChild(this.bg);
+
+        this.text = new Text({
+            text: '',
+            style: { fontSize: 12, fill: 0xffffff, fontFamily: 'monospace', wordWrap: true, wordWrapWidth: 200 },
+        });
+        this.text.position.set(8, 6);
+        this.container.addChild(this.text);
+
+        app.stage.addChild(this.container);
+    }
+
+    public show(text: string, globalX: number, globalY: number) {
+        if (this.lastKey === text && this.container.visible) return;
+        this.lastKey = text;
+
+        this.text.text = text;
+
+        this.bg.clear();
+        const pw = this.text.width + 16;
+        const ph = this.text.height + 12;
+        this.bg.roundRect(0, 0, pw, ph, 4).fill({ color: 0x1a202c, alpha: 0.95 });
+        this.bg.roundRect(0, 0, pw, ph, 4).stroke({ width: 1, color: 0x4a5568 });
+
+        let tx = globalX;
+        let ty = globalY - ph - 6;
+        if (tx + pw > this.screenWidth) tx = this.screenWidth - pw - 4;
+        if (tx < 4) tx = 4;
+        if (ty < 4) ty = globalY + 20;
+        this.container.position.set(tx, ty);
+
+        this.container.visible = true;
+        if (this.tween) this.tween.kill();
+        this.tween = gsap.to(this.container, { alpha: 1, duration: 0.15, ease: 'power2.out' });
+    }
+
+    public hide() {
+        if (!this.container.visible) return;
+        this.lastKey = '';
+        if (this.tween) this.tween.kill();
+        this.tween = gsap.to(this.container, {
+            alpha: 0,
+            duration: 0.15,
+            ease: 'power2.in',
+            onComplete: () => { this.container.visible = false; },
+        });
+    }
+
+    public setupEvents(
+        hud: HUD,
+        gridContainer: Container,
+        board: Board,
+        cellSize: number,
+        cols: number, rows: number,
+    ) {
+        // Indicator tooltips
+        hud.shieldText.eventMode = 'static';
+        hud.shieldText.on('pointerover', (e: FederatedPointerEvent) => {
+            this.show('Shield: absorbs one mine hit. During countdown, collecting gives +15s.', e.global.x, e.global.y);
+        });
+        hud.shieldText.on('pointerout', () => this.hide());
+
+        hud.distortionMineText.eventMode = 'static';
+        hud.distortionMineText.on('pointerover', (e: FederatedPointerEvent) => {
+            this.show('Distortion Mine: starts a 30s countdown & confuses nearby cells. Second trigger: -5s. Correct moves: +3s (+5s in confused area).', e.global.x, e.global.y);
+        });
+        hud.distortionMineText.on('pointerout', () => this.hide());
+
+        hud.magnetText.eventMode = 'static';
+        hud.magnetText.on('pointerover', (e: FederatedPointerEvent) => {
+            this.show('Magnetic Pulse: scans 3x3 area and pins a hidden mine. Pauses countdown until next click.', e.global.x, e.global.y);
+        });
+        hud.magnetText.on('pointerout', () => this.hide());
+
+        // Grid cell tooltips
+        gridContainer.on('pointermove', (e: FederatedPointerEvent) => {
+            const local = gridContainer.toLocal(e.global);
+            const cx = Math.floor(local.x / cellSize);
+            const cy = Math.floor(local.y / cellSize);
+            if (cx < 0 || cx >= cols || cy < 0 || cy >= rows) {
+                this.hide();
+                return;
+            }
+            const cell = board.cells[cy][cx];
+            if (cell.state === CellState.Hidden && cell.magnetMarked) {
+                this.show('Magnet Marked: a mine is pinned here and cannot be moved.', e.global.x, e.global.y);
+            } else if (cell.state === CellState.Revealed && cell.mine && cell.distortion) {
+                this.show('Distortion Mine: not a real mine. Started countdown & confused nearby cells.', e.global.x, e.global.y);
+            } else if (cell.state === CellState.Revealed && cell.shield) {
+                this.show('Shield: collected on reveal, absorbs one mine hit. +15s during countdown.', e.global.x, e.global.y);
+            } else if (cell.state === CellState.Revealed && cell.magnet) {
+                this.show('Magnet: scans 3x3 area and pins a mine. Pauses countdown until next click.', e.global.x, e.global.y);
+            } else if (cell.state === CellState.Revealed && cell.confused) {
+                this.show('Confused: scrambled by a Distortion Mine. Correct moves here give +5s instead of +3s.', e.global.x, e.global.y);
+            } else {
+                this.hide();
+            }
+        });
+        gridContainer.on('pointerleave', () => this.hide());
+    }
+}

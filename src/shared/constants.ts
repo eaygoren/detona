@@ -1,12 +1,17 @@
-export interface GameConfig {
-  cols: number;
-  rows: number;
-  mines: number;
-  movingMines: number;
-  distortionMines: number;
-  shields: number;
-  magnets: number;
-}
+import type { GameConfig } from './interfaces';
+
+export const GAP = 5;
+
+export const NUMBER_COLORS: Record<number, number> = {
+  1: 0x4fc3f7,
+  2: 0x81c784,
+  3: 0xe57373,
+  4: 0xba68c8,
+  5: 0xff8a65,
+  6: 0x4dd0e1,
+  7: 0xf06292,
+  8: 0x90a4ae,
+};
 
 const presets: Record<string, GameConfig> = {
   small:   { cols: 9,  rows: 9,  mines: 10,  movingMines: 1, distortionMines: 1, shields: 1, magnets: 1 },
@@ -17,6 +22,4 @@ const presets: Record<string, GameConfig> = {
 
 export const CONFIG: GameConfig = presets.medium;
 
-export const DEV_MODE = true;
-
-export default CONFIG;
+export const DEV_MODE = false;

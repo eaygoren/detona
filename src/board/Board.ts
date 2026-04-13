@@ -1,0 +1,448 @@
+import { CellState } from '../shared';
+import type { Cell, ResultType } from '../shared';
+
+export class Board {
+    private readonly _width: number;
+    private readonly _height: number;
+    private readonly _movingMineCount: number;
+    private readonly _distortionMineCount: number;
+    private readonly _shieldCount: number;
+    private readonly _magnetCount: number;
+    private _cells: Cell[][] = [];
+    private _collectedShields = 0;
+    private _collectedMagnets = 0;
+    private _magnetActive = false;
+    private _triggeredDistortions = 0;
+    private _gameOver = false;
+    private _mineCount: number;
+    private firstClick = true;
+    private revealDepth = 0;
+    private skipNextMove = false;
+
+    constructor(width: number, height: number, mineCount: number, movingMines = 0, distortionMines = 0, shields = 0, magnets = 0) {
+        this._width = width;
+        this._height = height;
+        this._mineCount = mineCount;
+        this._movingMineCount = movingMines;
+        this._distortionMineCount = distortionMines;
+        this._shieldCount = shields;
+        this._magnetCount = magnets;
+        this.reset();
+    }
+
+    // ── Accessors ──────────────────────────────────────────
+
+    public get width(): number { return this._width; }
+    public get height(): number { return this._height; }
+    public get cells(): Cell[][] { return this._cells; }
+    public get collectedShields(): number { return this._collectedShields; }
+    public get collectedMagnets(): number { return this._collectedMagnets; }
+    public get magnetActive(): boolean { return this._magnetActive; }
+    public get triggeredDistortions(): number { return this._triggeredDistortions; }
+    public get gameOver(): boolean { return this._gameOver; }
+    public get mineCount(): number { return this._mineCount; }
+
+    public get flagCount(): number {
+        let count = 0;
+        for (let y = 0; y < this._height; y++) {
+            for (let x = 0; x < this._width; x++) {
+                if (this._cells[y][x].state === CellState.Flagged) count++;
+            }
+        }
+        return count;
+    }
+
+    // ── Lifecycle ──────────────────────────────────────────
+
+    public devInit() {
+        this.placeMines(0, 0);
+        this.firstClick = false;
+    }
+
+    public reset() {
+        this.firstClick = true;
+        this._gameOver = false;
+        this._collectedShields = 0;
+        this._collectedMagnets = 0;
+        this._magnetActive = false;
+        this._triggeredDistortions = 0;
+        this._cells = [];
+        for (let y = 0; y < this._height; y++) {
+            this._cells[y] = [];
+            for (let x = 0; x < this._width; x++) {
+                this._cells[y][x] = {
+                    mine: false, distortion: false, confused: false,
+                    shield: false, magnet: false, magnetMarked: false,
+                    adjacentMines: 0, state: CellState.Hidden,
+                };
+            }
+        }
+    }
+
+    public triggerGameOver() {
+        this._gameOver = true;
+        this.revealAll();
+    }
+
+    // ── Player Actions ─────────────────────────────────────
+
+    public reveal(x: number, y: number, directClick = false): ResultType {
+        if (this._gameOver) return 'already';
+
+        const cell = this._cells[y][x];
+        if (cell.state !== CellState.Hidden) return 'already';
+
+        if (this.firstClick) {
+            this.placeMines(x, y);
+            this.firstClick = false;
+            this.skipNextMove = true;
+        }
+
+        // Magnetic pulse: scan 3x3 area and mark a random mine before revealing
+        if (this._magnetActive && directClick) {
+            this._magnetActive = false;
+            this.triggerMagneticPulse(x, y);
+            return 'magnetPulse';
+        }
+
+        if (cell.mine) {
+            if (this._collectedShields > 0) {
+                this._collectedShields--;
+                cell.mine = false;
+                if (cell.distortion) cell.distortion = false;
+                this._mineCount--;
+                cell.state = CellState.Revealed;
+                this.recalculateAllNumbers();
+                return 'shielded';
+            }
+            if (cell.distortion) {
+                return this.triggerDistortionMine(x, y);
+            }
+            this._gameOver = true;
+            this.revealAll();
+            return 'mine';
+        }
+
+        // Collect power-ups only on direct user click (not flood fill)
+        let pickedShield = false;
+        if (directClick && cell.shield) {
+            cell.shield = false;
+            this._collectedShields++;
+            pickedShield = true;
+        }
+
+        let pickedMagnet = false;
+        if (directClick && cell.magnet) {
+            cell.magnet = false;
+            this._collectedMagnets++;
+            this._magnetActive = true;
+            pickedMagnet = true;
+        }
+
+        this.revealDepth++;
+        this.bfsFloodFill(x, y, cell);
+
+        if (this.checkWin()) {
+            this._gameOver = true;
+            this.revealDepth--;
+            return 'win';
+        }
+
+        this.revealDepth--;
+
+        if (this.revealDepth === 0) {
+            if (this.skipNextMove) {
+                this.skipNextMove = false;
+            } else {
+                this.moveMovingMines();
+                if (this.checkWin()) {
+                    this._gameOver = true;
+                    return 'win';
+                }
+            }
+        }
+
+        if (pickedMagnet) return 'magnet';
+        return pickedShield ? 'shield' : 'safe';
+    }
+
+    public chordReveal(x: number, y: number): ResultType {
+        if (this._gameOver) return 'already';
+        const cell = this._cells[y][x];
+        if (cell.state !== CellState.Revealed || cell.adjacentMines === 0) return 'already';
+
+        let flagCount = 0;
+        this.forEachNeighbor(x, y, (nx, ny) => {
+            if (this._cells[ny][nx].state === CellState.Flagged) flagCount++;
+        });
+        if (flagCount !== cell.adjacentMines) return 'already';
+
+        this.revealDepth++;
+
+        let hitMine = false;
+        let hitDistortion = false;
+        let hitShielded = false;
+        let won = false;
+        this.forEachNeighbor(x, y, (nx, ny) => {
+            if (this._cells[ny][nx].state === CellState.Hidden) {
+                const r = this.reveal(nx, ny);
+                if (r === 'mine') hitMine = true;
+                if (r === 'distortion') hitDistortion = true;
+                if (r === 'shielded') hitShielded = true;
+                if (r === 'win') won = true;
+            }
+        });
+
+        this.revealDepth--;
+
+        if (hitMine) return 'mine';
+        if (won) return 'win';
+
+        if (this.revealDepth === 0) {
+            this.moveMovingMines();
+            if (this.checkWin()) {
+                this._gameOver = true;
+                return 'win';
+            }
+        }
+
+        if (hitDistortion) return 'distortion';
+        if (hitShielded) return 'shielded';
+        return 'safe';
+    }
+
+    public toggleFlag(x: number, y: number) {
+        if (this._gameOver) return;
+        const cell = this._cells[y][x];
+        if (cell.state === CellState.Hidden) {
+            cell.state = CellState.Flagged;
+        } else if (cell.state === CellState.Flagged) {
+            cell.state = CellState.Hidden;
+        }
+    }
+
+    // ── Placement ──────────────────────────────────────────
+
+    private placeMines(safeX: number, safeY: number) {
+        let placed = 0;
+        while (placed < this._mineCount) {
+            const x = Math.floor(Math.random() * this._width);
+            const y = Math.floor(Math.random() * this._height);
+            if (this._cells[y][x].mine) continue;
+            if (Math.abs(x - safeX) <= 1 && Math.abs(y - safeY) <= 1) continue;
+            this._cells[y][x].mine = true;
+            placed++;
+        }
+        this.calculateNumbers();
+        this.placeDistortionMines();
+        this.placeShields(safeX, safeY);
+        this.placeMagnets(safeX, safeY);
+    }
+
+    private placeDistortionMines() {
+        if (this._distortionMineCount === 0) return;
+        const realMines = this.collectCells(c => c.mine && !c.distortion);
+        this.shuffle(realMines);
+        const count = Math.min(this._distortionMineCount, realMines.length);
+        for (let i = 0; i < count; i++) {
+            this._cells[realMines[i].y][realMines[i].x].distortion = true;
+        }
+    }
+
+    private placeShields(safeX: number, safeY: number) {
+        if (this._shieldCount === 0) return;
+        const candidates = this.collectCells((c, x, y) =>
+            !c.mine && !(Math.abs(x - safeX) <= 1 && Math.abs(y - safeY) <= 1));
+        this.shuffle(candidates);
+        const count = Math.min(this._shieldCount, candidates.length);
+        for (let i = 0; i < count; i++) {
+            this._cells[candidates[i].y][candidates[i].x].shield = true;
+        }
+    }
+
+    private placeMagnets(safeX: number, safeY: number) {
+        if (this._magnetCount === 0) return;
+        const candidates = this.collectCells((c, x, y) =>
+            !c.mine && !c.shield && !(Math.abs(x - safeX) <= 1 && Math.abs(y - safeY) <= 1));
+        this.shuffle(candidates);
+        const count = Math.min(this._magnetCount, candidates.length);
+        for (let i = 0; i < count; i++) {
+            this._cells[candidates[i].y][candidates[i].x].magnet = true;
+        }
+    }
+
+    // ── Mechanics ──────────────────────────────────────────
+
+    private triggerDistortionMine(x: number, y: number): 'distortion' {
+        const cell = this._cells[y][x];
+        cell.mine = false;
+        cell.distortion = false;
+        cell.state = CellState.Revealed;
+
+        for (let dy = -2; dy <= 2; dy++) {
+            for (let dx = -2; dx <= 2; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                const nx = x + dx;
+                const ny = y + dy;
+                if (nx < 0 || nx >= this._width || ny < 0 || ny >= this._height) continue;
+                const neighbor = this._cells[ny][nx];
+                if (neighbor.state === CellState.Hidden && !neighbor.mine) {
+                    neighbor.confused = true;
+                }
+            }
+        }
+
+        this.recalculateAllNumbers();
+        this._triggeredDistortions++;
+        return 'distortion';
+    }
+
+    private triggerMagneticPulse(x: number, y: number) {
+        const mines: { x: number; y: number }[] = [];
+        for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+                const nx = x + dx;
+                const ny = y + dy;
+                if (nx < 0 || nx >= this._width || ny < 0 || ny >= this._height) continue;
+                const c = this._cells[ny][nx];
+                if (c.mine && c.state === CellState.Hidden && !c.magnetMarked) {
+                    mines.push({ x: nx, y: ny });
+                }
+            }
+        }
+        if (mines.length > 0) {
+            const pick = mines[Math.floor(Math.random() * mines.length)];
+            this._cells[pick.y][pick.x].magnetMarked = true;
+        }
+    }
+
+    private moveMovingMines() {
+        if (this._movingMineCount === 0) return;
+
+        const allMines = this.collectCells(c =>
+            c.mine && !c.distortion && !c.magnetMarked && c.state === CellState.Hidden);
+
+        if (allMines.length === 0) return;
+
+        // Filter out isolated mines
+        const eligible = allMines.filter(({ x, y }) => {
+            let hasRevealedNeighbor = false;
+            let allOnes = true;
+            this.forEachNeighbor(x, y, (nx, ny) => {
+                const n = this._cells[ny][nx];
+                if (n.state === CellState.Revealed && !n.mine) {
+                    hasRevealedNeighbor = true;
+                    if (n.adjacentMines !== 1) allOnes = false;
+                }
+            });
+            return !(hasRevealedNeighbor && allOnes);
+        });
+
+        if (eligible.length === 0) return;
+
+        this.shuffle(eligible);
+        const toMove = eligible.slice(0, Math.min(this._movingMineCount, eligible.length));
+
+        const candidates = this.collectCells(c => !c.mine && c.state === CellState.Hidden);
+        if (candidates.length === 0) return;
+        this.shuffle(candidates);
+
+        let ci = 0;
+        for (let mi = 0; mi < toMove.length && ci < candidates.length; mi++) {
+            const old = toMove[mi];
+            const dest = candidates[ci++];
+            this._cells[old.y][old.x].mine = false;
+            this._cells[dest.y][dest.x].mine = true;
+        }
+
+        this.recalculateAllNumbers();
+    }
+
+    // ── Helpers ────────────────────────────────────────────
+
+    private bfsFloodFill(x: number, y: number, startCell: Cell) {
+        const queue: [number, number][] = [[x, y]];
+        let idx = 0;
+        startCell.state = CellState.Revealed;
+
+        while (idx < queue.length) {
+            const [cx, cy] = queue[idx++];
+            const current = this._cells[cy][cx];
+
+            if (current.adjacentMines === 0) {
+                this.forEachNeighbor(cx, cy, (nx, ny) => {
+                    const neighbor = this._cells[ny][nx];
+                    if (neighbor.state === CellState.Hidden && !neighbor.mine) {
+                        neighbor.state = CellState.Revealed;
+                        queue.push([nx, ny]);
+                    }
+                });
+            }
+        }
+    }
+
+    private calculateNumbers() {
+        for (let y = 0; y < this._height; y++) {
+            for (let x = 0; x < this._width; x++) {
+                if (this._cells[y][x].mine) continue;
+                let count = 0;
+                this.forEachNeighbor(x, y, (nx, ny) => {
+                    if (this._cells[ny][nx].mine) count++;
+                });
+                this._cells[y][x].adjacentMines = count;
+            }
+        }
+    }
+
+    private recalculateAllNumbers() {
+        this.calculateNumbers();
+    }
+
+    private forEachNeighbor(x: number, y: number, fn: (nx: number, ny: number) => void) {
+        for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                const nx = x + dx;
+                const ny = y + dy;
+                if (nx >= 0 && nx < this._width && ny >= 0 && ny < this._height) {
+                    fn(nx, ny);
+                }
+            }
+        }
+    }
+
+    private checkWin(): boolean {
+        for (let y = 0; y < this._height; y++) {
+            for (let x = 0; x < this._width; x++) {
+                const cell = this._cells[y][x];
+                if (!cell.mine && cell.state !== CellState.Revealed) return false;
+            }
+        }
+        return true;
+    }
+
+    private revealAll() {
+        for (let y = 0; y < this._height; y++) {
+            for (let x = 0; x < this._width; x++) {
+                this._cells[y][x].state = CellState.Revealed;
+            }
+        }
+    }
+
+    private collectCells(predicate: (c: Cell, x: number, y: number) => boolean): { x: number; y: number }[] {
+        const result: { x: number; y: number }[] = [];
+        for (let y = 0; y < this._height; y++) {
+            for (let x = 0; x < this._width; x++) {
+                if (predicate(this._cells[y][x], x, y)) result.push({ x, y });
+            }
+        }
+        return result;
+    }
+
+    private shuffle<T>(arr: T[]) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+    }
+}
