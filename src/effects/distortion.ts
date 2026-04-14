@@ -13,7 +13,7 @@ export class DistortionEffect {
         stage.addChild(this.sprite);
     }
 
-    public activate(obj: Renderable) {
+    public activate(obj: Renderable | Container) {
         this.sprite.visible = true;
         const logoFilter = new DisplacementFilter({ sprite: this.sprite, scale: 3 });
         obj.filters = [logoFilter];
@@ -21,7 +21,7 @@ export class DistortionEffect {
         gsap.to(this.sprite, { y: '+=80', duration: 4, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     }
 
-    public deactivate(obj: Renderable) {
+    public deactivate(obj: Renderable | Container) {
         gsap.killTweensOf(this.sprite);
         this.sprite.visible = false;
         obj.filters = [];

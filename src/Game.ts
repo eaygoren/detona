@@ -157,6 +157,7 @@ export class Game {
         this.timerRunning = false;
         this.board.triggerGameOver();
         this.hud.statusText.text = '💀';
+        AnimationManager.stop(this.hud.timerText);
         this.updateView();
         sound.play('explosion', { volume: 0.5 });
         const origX = this.gridContainer.x;
@@ -173,7 +174,13 @@ export class Game {
         const mins = Math.floor(remaining / 60);
         const secs = String(remaining % 60).padStart(2, '0');
         this.hud.timerText.text = `⏳ ${mins}:${secs}`;
-        this.hud.timerText.style.fill = remaining <= 10 ? 0xe53e3e : 0xf6ad55;
+        if (remaining <= 10) {
+          this.hud.timerText.style.fill = 0xe53e3e;
+          AnimationManager.shake(this.hud.timerText, 2, 0.05, -1);
+        } else {
+          this.hud.timerText.style.fill = 0xf6ad55;
+          AnimationManager.stop(this.hud.timerText);
+        }
       }
     } else if (!this.countdownState.active) {
       const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
@@ -207,6 +214,7 @@ export class Game {
     if (this.countdownState.active) {
       sound.stop('countdown');
       sound.resume('theme');
+      AnimationManager.stop(this.hud.timerText);
     }
     this.board.reset();
     if (DEV_MODE) this.board.devInit();

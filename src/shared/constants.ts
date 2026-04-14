@@ -22,4 +22,4 @@ const presets: Record<string, GameConfig> = {
 
 export const CONFIG: GameConfig = presets.medium;
 
-export const DEV_MODE = false;
+export const DEV_MODE = true;

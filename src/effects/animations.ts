@@ -1,10 +1,13 @@
-import { Container } from 'pixi.js';
+import { Container, Renderable } from 'pixi.js';
 import gsap from 'gsap';
 import { sound } from '@pixi/sound';
 import type { HUD } from '../ui/HUD';
 import type { DistortionEffect } from './distortion';
 
 export class AnimationManager {
+    private static _renderableObjects: Set<Renderable | Container> = new Set();
+    private static _origProps: Map<Renderable | Container, { x?: number; y?: number; scaleX?: number; scaleY?: number }> = new Map();
+
     public static playResult(
         result: string,
         gridContainer: Container,
@@ -21,6 +24,7 @@ export class AnimationManager {
             if (countdownState.active) sound.stop('countdown');
             sound.play('explosion', { volume: 0.5 });
             AnimationManager.shake(gridContainer, 6, 0.04, 7);
+            AnimationManager.stop(hud.timerText);
         } else if (result === 'distortion') {
             if (!countdownState.active) {
                 countdownState.active = true;
@@ -74,39 +78,109 @@ export class AnimationManager {
         }
     }
 
-    private static shake(container: Container, amount: number, duration: number, repeat: number) {
-        const origX = container.x;
-        gsap.to(container, {
+    public static shake(obj: Renderable | Container, amount: number, duration: number, repeat: number) {
+        AnimationManager._renderableObjects.add(obj);
+        if (!AnimationManager._origProps.has(obj)) {
+            AnimationManager._origProps.set(obj, { x: obj.x });
+        }
+
+        const origX = obj.x;
+        gsap.to(obj, {
             x: origX + amount,
             duration,
             repeat,
             yoyo: true,
             ease: 'power1.inOut',
-            onComplete: () => { container.x = origX; },
+            onComplete: () => {
+                obj.x = origX;
+                const origProps = AnimationManager._origProps.get(obj);
+                if (origProps) {
+                    obj.position.y = origProps.y ?? obj.position.y;
+                }
+
+                AnimationManager._renderableObjects.delete(obj);
+                AnimationManager._origProps.delete(obj);
+            }
         });
     }
 
-    private static verticalShake(container: Container, amount: number, duration: number, repeat: number) {
-        const origY = container.y;
-        gsap.to(container, {
+    public static verticalShake(obj: Renderable | Container, amount: number, duration: number, repeat: number) {
+        AnimationManager._renderableObjects.add(obj);
+        if (!AnimationManager._origProps.has(obj)) {
+            AnimationManager._origProps.set(obj, { y: obj.y });
+        }
+
+        const origY = obj.y;
+        gsap.to(obj, {
             y: origY + amount,
             duration,
             repeat,
             yoyo: true,
             ease: 'power1.inOut',
-            onComplete: () => { container.y = origY; },
+            onComplete: () => {
+                obj.y = origY;
+                const origProps = AnimationManager._origProps.get(obj);
+                if (origProps) {
+                    obj.position.y = origProps.y ?? obj.position.y;
+                }
+
+                AnimationManager._renderableObjects.delete(obj);
+                AnimationManager._origProps.delete(obj);
+            }
         });
     }
 
-    private static pulse(container: Container, factor: number) {
-        const origScale = { x: container.scale.x, y: container.scale.y };
-        gsap.to(container.scale, {
+    public static pulse(obj: Renderable | Container, factor: number) {
+        AnimationManager._renderableObjects.add(obj);
+        if (!AnimationManager._origProps.has(obj)) {
+            AnimationManager._origProps.set(obj, { scaleX: obj.scale.x, scaleY: obj.scale.y });
+        }
+
+        const origScale = { x: obj.scale.x, y: obj.scale.y };
+        gsap.to(obj.scale, {
             x: origScale.x * factor,
             y: origScale.y * factor,
             duration: 0.12,
             yoyo: true,
             repeat: 1,
             ease: 'power2.out',
+            onComplete: () => {
+                const origProps = AnimationManager._origProps.get(obj);
+                if (origProps) {
+                    obj.scale.set(origProps.scaleX, origProps.scaleY);
+                }
+
+                AnimationManager._renderableObjects.delete(obj);
+                AnimationManager._origProps.delete(obj);
+            }
         });
+    }
+
+    public static stopAll() {
+        AnimationManager._renderableObjects.forEach(obj => gsap.killTweensOf(obj));
+
+        AnimationManager._origProps.forEach((_, obj) => {
+            const origProps = AnimationManager._origProps.get(obj);
+            if (origProps) {
+                obj.position.set(origProps.x ?? obj.position.x, origProps.y ?? obj.position.y);
+                obj.scale.set(origProps.scaleX ?? obj.scale.x, origProps.scaleY ?? obj.scale.y);
+            }
+        });
+
+        AnimationManager._renderableObjects.clear();
+        AnimationManager._origProps.clear();
+    }
+
+    public static stop(obj: Renderable | Container) {
+        gsap.killTweensOf(obj);
+
+        const origProps = AnimationManager._origProps.get(obj);
+        if (origProps) {
+            obj.position.set(origProps.x ?? obj.position.x, origProps.y ?? obj.position.y);
+            obj.scale.set(origProps.scaleX ?? obj.scale.x, origProps.scaleY ?? obj.scale.y);
+        }
+
+        AnimationManager._renderableObjects.delete(obj);
+        AnimationManager._origProps.delete(obj);
     }
 }
