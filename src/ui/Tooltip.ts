@@ -16,16 +16,19 @@ export class TooltipManager {
         this.screenWidth = app.screen.width;
 
         this.container = new Container();
+        this.container.label = 'TooltipContainer';
         this.container.alpha = 0;
         this.container.visible = false;
 
         this.bg = new Graphics();
+        this.bg.label = 'TooltipBackground';
         this.container.addChild(this.bg);
 
         this.text = new Text({
             text: '',
             style: { fontSize: 12, fill: 0xffffff, fontFamily: 'monospace', wordWrap: true, wordWrapWidth: 200 },
         });
+        this.text.label = 'TooltipText';
         this.text.position.set(8, 6);
         this.container.addChild(this.text);
 

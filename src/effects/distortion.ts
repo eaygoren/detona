@@ -8,6 +8,8 @@ export class DistortionEffect {
     constructor(stage: Container) {
         this.sprite = Sprite.from(TextureManager.createNoiseTexture(256, 256));
         this.sprite.texture.source.addressMode = 'repeat';
+        this.sprite.label = 'DistortionEffectSprite';
+        this.sprite.blendMode = "add";
         this.sprite.anchor.set(0.5, 0.5);
         this.sprite.visible = false;
         stage.addChild(this.sprite);

@@ -48,6 +48,7 @@ export class Game {
     this.distortion = new DistortionEffect(app.stage);
 
     this.gridContainer = new Container();
+    this.gridContainer.label = 'GridContainer';
     app.stage.addChild(this.gridContainer);
 
     this.sprites = TextureManager.createGridSprites(ROWS, COLS, this.cellSize, this.gridContainer, this.textures);

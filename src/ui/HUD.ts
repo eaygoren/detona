@@ -10,7 +10,7 @@ export class HUD {
     public readonly shieldText: Text;
     public readonly distortionMineText: Text;
     public readonly magnetText: Text;
-    public readonly muteText: Text;
+    public readonly volumeText: Text;
     public readonly gameLogo: Sprite;
 
     private muted = false;
@@ -19,6 +19,7 @@ export class HUD {
         const { mines, distortionMines, shields, magnets } = config;
 
         this.gameLogo = Sprite.from('logo_small');
+        this.gameLogo.label = 'GameLogo';
         this.gameLogo.anchor.set(0.5, 0.5);
         this.gameLogo.scale.set(0.6, 0.6);
         app.stage.addChild(this.gameLogo);
@@ -27,6 +28,7 @@ export class HUD {
             text: `💣 ${mines}`,
             style: { fontSize: 18, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
         });
+        this.mineCountText.label = 'MineCountText';
         this.mineCountText.anchor.set(0, 0.5);
         app.stage.addChild(this.mineCountText);
 
@@ -34,23 +36,26 @@ export class HUD {
             text: '⏱ 0:00',
             style: { fontSize: 18, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
         });
+        this.timerText.label = 'TimerText';
         this.timerText.anchor.set(1, 0.5);
         app.stage.addChild(this.timerText);
 
-        this.muteText = new Text({
+        this.volumeText = new Text({
             text: '🔊',
             style: { fontSize: 23, fill: 0xffffff, trim: true },
         });
-        this.muteText.anchor.set(0, 0.5);
-        this.muteText.eventMode = 'static';
-        this.muteText.cursor = 'pointer';
-        this.muteText.on('pointerdown', () => this.toggleMute());
-        app.stage.addChild(this.muteText);
+        this.volumeText.label = 'VolumeText';
+        this.volumeText.anchor.set(0, 0.5);
+        this.volumeText.eventMode = 'static';
+        this.volumeText.cursor = 'pointer';
+        this.volumeText.on('pointerdown', () => this.toggleMute());
+        app.stage.addChild(this.volumeText);
 
         this.statusText = new Text({
             text: '😀',
             style: { fontSize: 40, fill: 0xffffff, trim: true },
         });
+        this.statusText.label = 'StatusText';
         this.statusText.anchor.set(0.5, 0.5);
         this.statusText.eventMode = 'static';
         this.statusText.cursor = 'pointer';
@@ -61,6 +66,7 @@ export class HUD {
             text: `🌀 0/${distortionMines}`,
             style: { fontSize: 18, fill: 0xd6bcfa, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
         });
+        this.distortionMineText.label = 'DistortionMineText';
         this.distortionMineText.anchor.set(0, 0.5);
         app.stage.addChild(this.distortionMineText);
 
@@ -68,6 +74,7 @@ export class HUD {
             text: `🧲 0/${magnets}`,
             style: { fontSize: 18, fill: 0xf6ad55, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
         });
+        this.magnetText.label = 'MagnetText';
         this.magnetText.anchor.set(0.5, 0.5);
         app.stage.addChild(this.magnetText);
 
@@ -75,6 +82,7 @@ export class HUD {
             text: `🛡️ 0/${shields}`,
             style: { fontSize: 18, fill: 0x63b3ed, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
         });
+        this.shieldText.label = 'ShieldText';
         this.shieldText.anchor.set(1, 0.5);
         app.stage.addChild(this.shieldText);
     }
@@ -83,10 +91,10 @@ export class HUD {
         this.muted = !this.muted;
         if (this.muted) {
             sound.muteAll();
-            this.muteText.text = '🔇';
+            this.volumeText.text = '🔇';
         } else {
             sound.unmuteAll();
-            this.muteText.text = '🔊';
+            this.volumeText.text = '🔊';
         }
     }
 
@@ -116,7 +124,7 @@ export class HUD {
         this.mineCountText.position.set(gridOffsetX, headerY);
         this.timerText.position.set(gridOffsetX + gridWidth - 5, headerY);
         this.statusText.position.set(gridOffsetX + (gridWidth / 2) - 2, headerY - 5);
-        this.muteText.position.set(gridOffsetX + gridWidth + 7, gridOffsetY + 13);
+        this.volumeText.position.set(gridOffsetX + gridWidth + 7, gridOffsetY + 13);
         this.gameLogo.position.set(gridOffsetX + (gridWidth / 2) - 5, headerY - 95);
 
         const footerY = gridOffsetY + gridHeight + 20;

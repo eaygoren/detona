@@ -343,7 +343,17 @@ export class Board {
         this.shuffle(eligible);
         const toMove = eligible.slice(0, Math.min(this._movingMineCount, eligible.length));
 
-        const candidates = this.collectCells(c => !c.mine && c.state === CellState.Hidden);
+        let candidates = this.collectCells((c, x, y) => {
+            if (c.mine || c.state !== CellState.Hidden) return false;
+            let neighborMines = 0;
+            this.forEachNeighbor(x, y, (nx, ny) => {
+                if (this._cells[ny][nx].mine) neighborMines++;
+            });
+            return neighborMines < 3;
+        });
+        if (candidates.length === 0) {
+            candidates = this.collectCells(c => !c.mine && c.state === CellState.Hidden);
+        }
         if (candidates.length === 0) return;
         this.shuffle(candidates);
 
