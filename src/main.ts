@@ -7,6 +7,7 @@ async function main() {
   sound.add('countdown', 'assets/sounds/countdown.mp3');
   sound.add('explosion', 'assets/sounds/explosion.mp3');
   sound.add('glitch', 'assets/sounds/glitch.mp3');
+  sound.add('mutation', 'assets/sounds/mutation.mp3');
   sound.add('radar', 'assets/sounds/radar.mp3');
   sound.add('reveal', 'assets/sounds/reveal.mp3');
   sound.add('shield', 'assets/sounds/shield.mp3');

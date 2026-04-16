@@ -94,7 +94,7 @@ export class AnimationManager {
         emoji.alpha = 1;
         parent.addChild(emoji);
 
-        sound.play('vision', { volume: 0.5, speed: 1.4 });
+        sound.play('vision', { volume: 0.5, speed: 1.5 });
 
         const tl = gsap.timeline({
             onComplete: () => {

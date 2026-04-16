@@ -63,8 +63,8 @@ Board'da 2-3 hücre açıldığında rastgele bir efekt tetikler: +5s, -5s, fazl
 
 ## Tur 3
 
-### Mutation Zone (Mutasyon Bölgesi) 🧬
-Distortion'a benzer ama farklı: belirli bir alan oyunun kurallarını değiştirir. Örneğin o bölgede sayılar çapraz hesaplanır, veya sadece 2 komşu sayılır. Oyuncu aynı oyunu farklı kuralla oynar.
+### Mutation Zone (Mutasyon Bölgesi) 🧬 ✅ IMPLEMENTED
+15 hamle sonra rastgele bir revealed hücre merkezli 3×3 alan aktifleşir. İçindeki sayılar "güvenli komşu sayısı" gösterir (mayın yerine). Her 5 hamlede +1 radius büyür (max 9×9). Yeşil tonlu sayılar, kesikli yeşil sınır ve yarı-saydam overlay ile gösterilir. Flood fill: adjacentSafe === totalNeighbors ise yayılır. Chord: normal adjacentMines ile çalışır. Sol tarafta 🧬 indicator.
 
 ### Prediction Window (Öngörü Penceresi) 🎲
 Kısa süreliğine geleceği görürsün: moving mine nereye gidecek, fuse ne zaman patlayacak gibi. Oyuncu bu bilgiyle plan yapar.

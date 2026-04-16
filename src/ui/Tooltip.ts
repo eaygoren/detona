@@ -109,6 +109,12 @@ export class TooltipManager {
         });
         hud.movingMineText.on('pointerout', () => this.hide());
 
+        hud.mutationZoneText.eventMode = 'static';
+        hud.mutationZoneText.on('pointerover', (e: FederatedPointerEvent) => {
+            this.show('Mutation Zone: activates after 15 moves. Numbers inside show safe neighbor count instead of mine count. Grows every 5 moves. Maximum: 9x9.', e.global.x, e.global.y);
+        });
+        hud.mutationZoneText.on('pointerout', () => this.hide());
+
         // Grid cell tooltips
         gridContainer.on('pointermove', (e: FederatedPointerEvent) => {
             const local = gridContainer.toLocal(e.global);
@@ -129,6 +135,8 @@ export class TooltipManager {
                 this.show('Magnet: scans 3x3 area and pins a mine. Pauses countdown until next click.', e.global.x, e.global.y);
             } else if (cell.state === CellState.Revealed && cell.confused) {
                 this.show('Confused: scrambled by a Distortion Mine. Correct moves here give +5s instead of +3s.', e.global.x, e.global.y);
+            } else if (cell.state === CellState.Revealed && cell.mutated && !cell.mine) {
+                this.show('Mutated: number shows safe neighbor count instead of mine count.', e.global.x, e.global.y);
             } else {
                 this.hide();
             }

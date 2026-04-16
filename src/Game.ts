@@ -1,4 +1,4 @@
-import { Application, Container, Rectangle, Sprite, Texture, FederatedPointerEvent } from 'pixi.js';
+import { Application, Container, Graphics, Rectangle, Sprite, Texture, FederatedPointerEvent } from 'pixi.js';
 import { Board } from './board';
 import { CellState, CONFIG, DEV_MODE } from './shared';
 import { TextureManager } from './rendering';
@@ -21,6 +21,7 @@ export class Game {
   private distortion: DistortionEffect;
   private magnetCursor: string;
   private insightLocked = false;
+  private zoneOverlay: Graphics;
 
   private startTime = 0;
   private timerRunning = false;
@@ -34,7 +35,7 @@ export class Game {
 
   constructor(app: Application) {
     this.app = app;
-    this.board = new Board(COLS, ROWS, CONFIG.mines, CONFIG.movingMines, CONFIG.distortionMines, CONFIG.shields, CONFIG.magnets, CONFIG.insights);
+    this.board = new Board(COLS, ROWS, CONFIG.mines, CONFIG.movingMines, CONFIG.distortionMines, CONFIG.shields, CONFIG.magnets, CONFIG.insights, CONFIG.mutationZone);
 
     const padding = 20;
     const headerHeight = 50;
@@ -53,6 +54,11 @@ export class Game {
     app.stage.addChild(this.gridContainer);
 
     this.sprites = TextureManager.createGridSprites(ROWS, COLS, this.cellSize, this.gridContainer, this.textures);
+
+    this.zoneOverlay = new Graphics();
+    this.zoneOverlay.label = 'ZoneOverlay';
+    this.zoneOverlay.position.set(-2.5, -2.5);
+    this.gridContainer.addChild(this.zoneOverlay);
 
     this.tooltip = new TooltipManager(app);
     this.tooltip.setupEvents(this.hud, this.gridContainer, this.board, this.cellSize, COLS, ROWS);
@@ -116,9 +122,16 @@ export class Game {
 
         this.insightLocked = true;
 
+        const prevZoneRadiusInsight = this.board.mutationZone?.radius ?? -1;
         const result = this.board.insightReveal(cx, cy);
 
         if (result === 'win') this.timerRunning = false;
+
+        // Play mutation sound on zone activation or growth from insight
+        const curZoneRadiusInsight = this.board.mutationZone?.radius ?? -1;
+        if (curZoneRadiusInsight >= 0 && curZoneRadiusInsight !== prevZoneRadiusInsight) {
+          sound.play('mutation', { volume: 0.5, speed: 1.5 });
+        }
 
         AnimationManager.playInsight(
           this.gridContainer, cx, cy, this.cellSize,
@@ -154,6 +167,7 @@ export class Game {
         }
 
         const snapshot = this.board.snapshotRevealedNumbers();
+        const prevZoneRadius = this.board.mutationZone?.radius ?? -1;
 
         let result: string;
         if (cell.state === CellState.Revealed && cell.adjacentMines > 0) {
@@ -167,6 +181,12 @@ export class Game {
         }
 
         if (result === 'mine' || result === 'win') this.timerRunning = false;
+
+        // Play mutation sound on zone activation or growth
+        const curZoneRadius = this.board.mutationZone?.radius ?? -1;
+        if (curZoneRadius >= 0 && curZoneRadius !== prevZoneRadius) {
+          sound.play('mutation', { volume: 0.5, speed: 1.5 });
+        }
 
         AnimationManager.playResult(
           result, this.gridContainer, this.hud, this.distortion,
@@ -252,6 +272,52 @@ export class Game {
     TextureManager.updateGridSprites(ROWS, COLS, DEV_MODE, this.board.cells, this.sprites, this.textures);
     this.hud.update(this.board, CONFIG);
     this.gridContainer.cursor = this.board.magnetActive ? this.magnetCursor : 'pointer';
+    this.drawZoneOverlay();
+  }
+
+  private drawZoneOverlay() {
+    this.zoneOverlay.clear();
+    const zone = this.board.mutationZone;
+    if (!zone) return;
+
+    const cs = this.cellSize;
+    const { cx, cy, radius } = zone;
+    const x0 = Math.max(0, cx - radius);
+    const y0 = Math.max(0, cy - radius);
+    const x1 = Math.min(COLS - 1, cx + radius);
+    const y1 = Math.min(ROWS - 1, cy + radius);
+
+    const px = x0 * cs;
+    const py = y0 * cs;
+    const pw = (x1 - x0 + 1) * cs;
+    const ph = (y1 - y0 + 1) * cs;
+
+    // Semi-transparent green overlay
+    this.zoneOverlay.rect(px, py, pw, ph).fill({ color: 0x00ff00, alpha: 0.06 });
+
+    // Dashed border
+    const dashLen = 4;
+    const gapLen = 3;
+    const drawDashedLine = (sx: number, sy: number, ex: number, ey: number) => {
+      const dx = ex - sx;
+      const dy = ey - sy;
+      const len = Math.sqrt(dx * dx + dy * dy);
+      const ux = dx / len;
+      const uy = dy / len;
+      let d = 0;
+      while (d < len) {
+        const segEnd = Math.min(d + dashLen, len);
+        this.zoneOverlay.moveTo(sx + ux * d, sy + uy * d)
+          .lineTo(sx + ux * segEnd, sy + uy * segEnd)
+          .stroke({ width: 1.5, color: 0x66ff66, alpha: 0.7 });
+        d = segEnd + gapLen;
+      }
+    };
+
+    drawDashedLine(px, py, px + pw, py);
+    drawDashedLine(px + pw, py, px + pw, py + ph);
+    drawDashedLine(px + pw, py + ph, px, py + ph);
+    drawDashedLine(px, py + ph, px, py);
   }
 
   private flashChangedNumbers(snapshot: Map<string, number>) {

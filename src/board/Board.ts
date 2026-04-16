@@ -18,11 +18,14 @@ export class Board {
     private _gameOver = false;
     private _mineCount: number;
     private readonly _initialMineCount: number;
+    private readonly _mutationZoneEnabled: boolean;
+    private _mutationZone: { cx: number; cy: number; radius: number } | null = null;
+    private _moveCount = 0;
     private firstClick = true;
     private revealDepth = 0;
     private skipNextMove = false;
 
-    constructor(width: number, height: number, mineCount: number, movingMines = 0, distortionMines = 0, shields = 0, magnets = 0, insights = 0) {
+    constructor(width: number, height: number, mineCount: number, movingMines = 0, distortionMines = 0, shields = 0, magnets = 0, insights = 0, mutationZone = false) {
         this._width = width;
         this._height = height;
         this._mineCount = mineCount;
@@ -33,6 +36,7 @@ export class Board {
         this._magnetCount = magnets;
         this._insightCharges = insights;
         this._insightChargesMax = insights;
+        this._mutationZoneEnabled = mutationZone;
         this.reset();
     }
 
@@ -49,6 +53,9 @@ export class Board {
     public get gameOver(): boolean { return this._gameOver; }
     public get mineCount(): number { return this._mineCount; }
     public get movingMineCount(): number { return this._movingMineCount; }
+    public get mutationZone(): { cx: number; cy: number; radius: number } | null { return this._mutationZone; }
+    public get moveCount(): number { return this._moveCount; }
+    public get mutationZoneEnabled(): boolean { return this._mutationZoneEnabled; }
 
     public snapshotRevealedNumbers(): Map<string, number> {
         const snap = new Map<string, number>();
@@ -89,6 +96,8 @@ export class Board {
         this._magnetActive = false;
         this._insightCharges = this._insightChargesMax;
         this._triggeredDistortions = 0;
+        this._mutationZone = null;
+        this._moveCount = 0;
         this._cells = [];
         for (let y = 0; y < this._height; y++) {
             this._cells[y] = [];
@@ -96,7 +105,8 @@ export class Board {
                 this._cells[y][x] = {
                     mine: false, distortion: false, confused: false,
                     shield: false, magnet: false, magnetMarked: false,
-                    adjacentMines: 0, state: CellState.Hidden,
+                    mutated: false, adjacentMines: 0, adjacentSafe: 0,
+                    state: CellState.Hidden,
                 };
             }
         }
@@ -177,6 +187,8 @@ export class Board {
             if (this.skipNextMove) {
                 this.skipNextMove = false;
             } else {
+                this._moveCount++;
+                this.tickMutationZone();
                 this.moveMovingMines();
                 if (this.checkWin()) {
                     this._gameOver = true;
@@ -192,7 +204,15 @@ export class Board {
     public chordReveal(x: number, y: number): ResultType {
         if (this._gameOver) return 'already';
         const cell = this._cells[y][x];
-        if (cell.state !== CellState.Revealed || cell.adjacentMines === 0) return 'already';
+        if (cell.state !== CellState.Revealed) return 'already';
+
+        // In mutation zone, use adjacentSafe for chord check
+        const isMutated = cell.mutated;
+        if (isMutated) {
+            if (cell.adjacentSafe === 0) return 'already';
+        } else {
+            if (cell.adjacentMines === 0) return 'already';
+        }
 
         let flagCount = 0;
         this.forEachNeighbor(x, y, (nx, ny) => {
@@ -222,6 +242,8 @@ export class Board {
         if (won) return 'win';
 
         if (this.revealDepth === 0) {
+            this._moveCount++;
+            this.tickMutationZone();
             this.moveMovingMines();
             if (this.checkWin()) {
                 this._gameOver = true;
@@ -281,6 +303,8 @@ export class Board {
             if (this.skipNextMove) {
                 this.skipNextMove = false;
             } else {
+                this._moveCount++;
+                this.tickMutationZone();
                 this.moveMovingMines();
                 if (this.checkWin()) {
                     this._gameOver = true;
@@ -465,7 +489,13 @@ export class Board {
             const [cx, cy] = queue[idx++];
             const current = this._cells[cy][cx];
 
-            if (current.adjacentMines === 0) {
+            // In mutation zone: expand when adjacentSafe === totalNeighbors (all neighbors safe)
+            // Outside: expand when adjacentMines === 0
+            const shouldExpand = current.mutated
+                ? current.adjacentSafe === this.countNeighbors(cx, cy)
+                : current.adjacentMines === 0;
+
+            if (shouldExpand) {
                 this.forEachNeighbor(cx, cy, (nx, ny) => {
                     const neighbor = this._cells[ny][nx];
                     if (neighbor.state === CellState.Hidden && !neighbor.mine) {
@@ -477,21 +507,76 @@ export class Board {
         }
     }
 
+    private countNeighbors(x: number, y: number): number {
+        let count = 0;
+        this.forEachNeighbor(x, y, () => { count++; });
+        return count;
+    }
+
     private calculateNumbers() {
         for (let y = 0; y < this._height; y++) {
             for (let x = 0; x < this._width; x++) {
                 if (this._cells[y][x].mine) continue;
-                let count = 0;
+                let mineCount = 0;
+                let safeCount = 0;
                 this.forEachNeighbor(x, y, (nx, ny) => {
-                    if (this._cells[ny][nx].mine) count++;
+                    if (this._cells[ny][nx].mine) mineCount++;
+                    else safeCount++;
                 });
-                this._cells[y][x].adjacentMines = count;
+                this._cells[y][x].adjacentMines = mineCount;
+                this._cells[y][x].adjacentSafe = safeCount;
             }
         }
     }
 
     private recalculateAllNumbers() {
         this.calculateNumbers();
+        this.markMutatedCells();
+    }
+
+    private markMutatedCells() {
+        for (let y = 0; y < this._height; y++) {
+            for (let x = 0; x < this._width; x++) {
+                this._cells[y][x].mutated = this.isInMutationZone(x, y);
+            }
+        }
+    }
+
+    private isInMutationZone(x: number, y: number): boolean {
+        if (!this._mutationZone) return false;
+        const { cx, cy, radius } = this._mutationZone;
+        return Math.abs(x - cx) <= radius && Math.abs(y - cy) <= radius;
+    }
+
+    private tickMutationZone() {
+        if (!this._mutationZoneEnabled) return;
+
+        const ACTIVATE_AT = 15;
+        const GROW_EVERY = 5;
+        const MAX_RADIUS = 4; // 9x9
+
+        if (!this._mutationZone) {
+            // Activate at move 15
+            if (this._moveCount >= ACTIVATE_AT) {
+                const revealed = this.collectCells(c => c.state === CellState.Revealed && !c.mine);
+                if (revealed.length === 0) return;
+                this.shuffle(revealed);
+                const center = revealed[0];
+                this._mutationZone = { cx: center.x, cy: center.y, radius: 1 };
+                this.markMutatedCells();
+                this.recalculateAllNumbers();
+            }
+        } else {
+            // Grow every GROW_EVERY moves after activation
+            const movesAfterActivation = this._moveCount - ACTIVATE_AT;
+            if (movesAfterActivation > 0 && movesAfterActivation % GROW_EVERY === 0) {
+                if (this._mutationZone.radius < MAX_RADIUS) {
+                    this._mutationZone.radius++;
+                    this.markMutatedCells();
+                    this.recalculateAllNumbers();
+                }
+            }
+        }
     }
 
     private forEachNeighbor(x: number, y: number, fn: (nx: number, ny: number) => void) {

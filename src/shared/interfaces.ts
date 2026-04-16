@@ -9,6 +9,7 @@ export interface GameConfig {
     shields: number;
     magnets: number;
     insights: number;
+    mutationZone: boolean;
 }
 
 export interface Cell {
@@ -18,6 +19,8 @@ export interface Cell {
     shield: boolean;
     magnet: boolean;
     magnetMarked: boolean;
+    mutated: boolean;
     adjacentMines: number;
+    adjacentSafe: number;
     state: CellState;
 }

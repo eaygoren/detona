@@ -1,5 +1,5 @@
 import { Application, Container, Graphics, Text, Texture, Sprite } from 'pixi.js';
-import { GAP, NUMBER_COLORS, CellState } from '../shared';
+import { GAP, NUMBER_COLORS, MUTATED_NUMBER_COLORS, CellState } from '../shared';
 import type { Cell } from '../shared';
 
 export class TextureManager {
@@ -69,6 +69,38 @@ export class TextureManager {
 
             textures.set(`num${n}`, app.renderer.generateTexture(container));
             container.destroy({ children: true });
+        }
+
+        // Mutated number cells 1-8 (green-toned, dark green bg)
+        for (let n = 1; n <= 8; n++) {
+            const container = new Container();
+            const bg = new Graphics();
+            bg.roundRect(0, 0, inner, inner, r).fill(0x1a3320);
+            container.addChild(bg);
+
+            const text = new Text({
+                text: String(n),
+                style: {
+                    fontSize: Math.max(8, Math.floor(inner * 0.7)),
+                    fill: MUTATED_NUMBER_COLORS[n],
+                    fontFamily: 'monospace',
+                    fontWeight: 'bold',
+                },
+            });
+            text.anchor.set(0.5);
+            text.position.set(inner / 2, inner / 2);
+            container.addChild(text);
+
+            textures.set(`mutNum${n}`, app.renderer.generateTexture(container));
+            container.destroy({ children: true });
+        }
+
+        // Mutated empty (0 safe neighbors — shouldn't happen often but just in case)
+        {
+            const g = new Graphics();
+            g.roundRect(0, 0, inner, inner, r).fill(0x1a3320);
+            textures.set('mutRevealed', app.renderer.generateTexture(g));
+            g.destroy();
         }
 
         // Confused cell ("?")
@@ -255,6 +287,10 @@ export class TextureManager {
                     sprite.texture = textures.get('magnet')!;
                 } else if (cell.confused) {
                     sprite.texture = textures.get('confused')!;
+                } else if (cell.mutated && cell.adjacentSafe > 0) {
+                    sprite.texture = textures.get(`mutNum${cell.adjacentSafe}`)!;
+                } else if (cell.mutated) {
+                    sprite.texture = textures.get('mutRevealed')!;
                 } else if (cell.adjacentMines > 0) {
                     sprite.texture = textures.get(`num${cell.adjacentMines}`)!;
                 } else {

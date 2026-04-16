@@ -12,13 +12,14 @@ export class HUD {
     public readonly magnetText: Text;
     public readonly insightText: Text;
     public readonly movingMineText: Text;
+    public readonly mutationZoneText: Text;
     public readonly volumeText: Text;
     public readonly gameLogo: Sprite;
 
     private muted = false;
 
     constructor(app: Application, config: GameConfig, onReset: () => void) {
-        const { mines, distortionMines, shields, magnets, insights, movingMines } = config;
+        const { mines, distortionMines, shields, magnets, insights, movingMines, mutationZone } = config;
 
         this.gameLogo = Sprite.from('logo_small');
         this.gameLogo.label = 'GameLogo';
@@ -71,6 +72,15 @@ export class HUD {
         this.movingMineText.label = 'MovingMineText';
         this.movingMineText.anchor.set(0.5, 0.5);
         app.stage.addChild(this.movingMineText);
+
+        this.mutationZoneText = new Text({
+            text: mutationZone ? '🧬 15' : '',
+            style: { fontSize: 18, fill: 0x66ff66, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+        });
+        this.mutationZoneText.label = 'MutationZoneText';
+        this.mutationZoneText.anchor.set(1, 0.5);
+        this.mutationZoneText.visible = mutationZone;
+        app.stage.addChild(this.mutationZoneText);
 
         this.insightText = new Text({
             text: `👁️ ${insights}`,
@@ -125,6 +135,17 @@ export class HUD {
         this.distortionMineText.text = `🌀 ${board.triggeredDistortions}/${config.distortionMines}`;
         this.insightText.text = `👁️ ${board.insightCharges}`;
         this.movingMineText.text = `🔀 ${config.movingMines}`;
+
+        if (config.mutationZone) {
+            if (board.mutationZone) {
+                const r = board.mutationZone.radius;
+                const size = r * 2 + 1;
+                this.mutationZoneText.text = `🧬 ${size}×${size}`;
+            } else {
+                const movesLeft = Math.max(0, 15 - board.moveCount);
+                this.mutationZoneText.text = `🧬 ${movesLeft}`;
+            }
+        }
     }
 
     public reset(config: GameConfig) {
@@ -137,6 +158,12 @@ export class HUD {
         this.distortionMineText.text = `🌀 0/${config.distortionMines}`;
         this.insightText.text = `👁️ ${config.insights}`;
         this.movingMineText.text = `🔀 ${config.movingMines}`;
+        if (config.mutationZone) {
+            this.mutationZoneText.text = '🧬 15';
+            this.mutationZoneText.visible = true;
+        } else {
+            this.mutationZoneText.visible = false;
+        }
     }
 
     public layout(
@@ -148,6 +175,7 @@ export class HUD {
         this.timerText.position.set(gridOffsetX + gridWidth - 5, headerY);
         this.statusText.position.set(gridOffsetX + (gridWidth / 2) - 2, headerY - 5);
         this.volumeText.position.set(gridOffsetX + gridWidth + 7, gridOffsetY + 13);
+        this.mutationZoneText.position.set(gridOffsetX - 7, gridOffsetY + 13);
         this.gameLogo.position.set(gridOffsetX + (gridWidth / 2) - 5, headerY - 95);
 
         const footerY = gridOffsetY + gridHeight + 20;
