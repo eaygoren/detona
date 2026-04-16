@@ -12,6 +12,7 @@ async function main() {
   sound.add('shield', 'assets/sounds/shield.mp3');
   sound.add('start', 'assets/sounds/start.mp3');
   sound.add('theme', 'assets/sounds/theme.mp3');
+  sound.add('vision', 'assets/sounds/vision.mp3');
   sound.add('win', 'assets/sounds/win.mp3');
 
   await Assets.load({ alias: 'logo_small', src: 'assets/images/logo_small.png' });

@@ -4,29 +4,35 @@ import type { Cell, ResultType } from '../shared';
 export class Board {
     private readonly _width: number;
     private readonly _height: number;
-    private readonly _movingMineCount: number;
     private readonly _distortionMineCount: number;
     private readonly _shieldCount: number;
     private readonly _magnetCount: number;
+    private _movingMineCount: number;
     private _cells: Cell[][] = [];
     private _collectedShields = 0;
     private _collectedMagnets = 0;
     private _magnetActive = false;
+    private _insightCharges: number;
+    private _insightChargesMax: number;
     private _triggeredDistortions = 0;
     private _gameOver = false;
     private _mineCount: number;
+    private readonly _initialMineCount: number;
     private firstClick = true;
     private revealDepth = 0;
     private skipNextMove = false;
 
-    constructor(width: number, height: number, mineCount: number, movingMines = 0, distortionMines = 0, shields = 0, magnets = 0) {
+    constructor(width: number, height: number, mineCount: number, movingMines = 0, distortionMines = 0, shields = 0, magnets = 0, insights = 0) {
         this._width = width;
         this._height = height;
         this._mineCount = mineCount;
+        this._initialMineCount = mineCount;
         this._movingMineCount = movingMines;
         this._distortionMineCount = distortionMines;
         this._shieldCount = shields;
         this._magnetCount = magnets;
+        this._insightCharges = insights;
+        this._insightChargesMax = insights;
         this.reset();
     }
 
@@ -38,9 +44,24 @@ export class Board {
     public get collectedShields(): number { return this._collectedShields; }
     public get collectedMagnets(): number { return this._collectedMagnets; }
     public get magnetActive(): boolean { return this._magnetActive; }
+    public get insightCharges(): number { return this._insightCharges; }
     public get triggeredDistortions(): number { return this._triggeredDistortions; }
     public get gameOver(): boolean { return this._gameOver; }
     public get mineCount(): number { return this._mineCount; }
+    public get movingMineCount(): number { return this._movingMineCount; }
+
+    public snapshotRevealedNumbers(): Map<string, number> {
+        const snap = new Map<string, number>();
+        for (let y = 0; y < this._height; y++) {
+            for (let x = 0; x < this._width; x++) {
+                const c = this._cells[y][x];
+                if (c.state === CellState.Revealed && !c.mine && c.adjacentMines > 0) {
+                    snap.set(`${x},${y}`, c.adjacentMines);
+                }
+            }
+        }
+        return snap;
+    }
 
     public get flagCount(): number {
         let count = 0;
@@ -62,9 +83,11 @@ export class Board {
     public reset() {
         this.firstClick = true;
         this._gameOver = false;
+        this._mineCount = this._initialMineCount;
         this._collectedShields = 0;
         this._collectedMagnets = 0;
         this._magnetActive = false;
+        this._insightCharges = this._insightChargesMax;
         this._triggeredDistortions = 0;
         this._cells = [];
         for (let y = 0; y < this._height; y++) {
@@ -221,6 +244,68 @@ export class Board {
         }
     }
 
+    public insightReveal(x: number, y: number): ResultType {
+        if (this._gameOver) return 'already';
+        if (this._insightCharges <= 0) return 'already';
+        const cell = this._cells[y][x];
+        if (cell.state !== CellState.Hidden) return 'already';
+
+        if (this.firstClick) {
+            this.placeMines(x, y);
+            this.firstClick = false;
+            this.skipNextMove = true;
+        }
+
+        this._insightCharges--;
+
+        if (cell.mine) {
+            cell.state = CellState.Flagged;
+            this.addRandomMine(x, y);
+            return 'insightMine';
+        }
+
+        // Safe cell: normal reveal with flood fill
+        this.revealDepth++;
+        this.bfsFloodFill(x, y, cell);
+
+        if (this.checkWin()) {
+            this._gameOver = true;
+            this.revealDepth--;
+            this.addRandomMine(x, y);
+            return 'win';
+        }
+
+        this.revealDepth--;
+
+        if (this.revealDepth === 0) {
+            if (this.skipNextMove) {
+                this.skipNextMove = false;
+            } else {
+                this.moveMovingMines();
+                if (this.checkWin()) {
+                    this._gameOver = true;
+                    this.addRandomMine(x, y);
+                    return 'win';
+                }
+            }
+        }
+
+        this.addRandomMine(x, y);
+        return 'insightSafe';
+    }
+
+    private addRandomMine(excludeX: number, excludeY: number) {
+        const candidates = this.collectCells((c, x, y) =>
+            !c.mine && c.state === CellState.Hidden &&
+            !(x === excludeX && y === excludeY));
+        if (candidates.length === 0) return;
+        this.shuffle(candidates);
+        const target = candidates[0];
+        this._cells[target.y][target.x].mine = true;
+        this._mineCount++;
+        this.recalculateAllNumbers();
+    }
+
     // ── Placement ──────────────────────────────────────────
 
     private placeMines(safeX: number, safeY: number) {
@@ -278,6 +363,7 @@ export class Board {
         cell.mine = false;
         cell.distortion = false;
         cell.state = CellState.Revealed;
+        this._mineCount--;
 
         for (let dy = -2; dy <= 2; dy++) {
             for (let dx = -2; dx <= 2; dx++) {

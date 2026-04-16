@@ -10,13 +10,15 @@ export class HUD {
     public readonly shieldText: Text;
     public readonly distortionMineText: Text;
     public readonly magnetText: Text;
+    public readonly insightText: Text;
+    public readonly movingMineText: Text;
     public readonly volumeText: Text;
     public readonly gameLogo: Sprite;
 
     private muted = false;
 
     constructor(app: Application, config: GameConfig, onReset: () => void) {
-        const { mines, distortionMines, shields, magnets } = config;
+        const { mines, distortionMines, shields, magnets, insights, movingMines } = config;
 
         this.gameLogo = Sprite.from('logo_small');
         this.gameLogo.label = 'GameLogo';
@@ -31,6 +33,17 @@ export class HUD {
         this.mineCountText.label = 'MineCountText';
         this.mineCountText.anchor.set(0, 0.5);
         app.stage.addChild(this.mineCountText);
+
+        this.statusText = new Text({
+            text: '😀',
+            style: { fontSize: 40, fill: 0xffffff, trim: true },
+        });
+        this.statusText.label = 'StatusText';
+        this.statusText.anchor.set(0.5, 0.5);
+        this.statusText.eventMode = 'static';
+        this.statusText.cursor = 'pointer';
+        this.statusText.on('pointerdown', () => onReset());
+        app.stage.addChild(this.statusText);
 
         this.timerText = new Text({
             text: '⏱ 0:00',
@@ -51,24 +64,21 @@ export class HUD {
         this.volumeText.on('pointerdown', () => this.toggleMute());
         app.stage.addChild(this.volumeText);
 
-        this.statusText = new Text({
-            text: '😀',
-            style: { fontSize: 40, fill: 0xffffff, trim: true },
+        this.movingMineText = new Text({
+            text: `🔀 ${movingMines}`,
+            style: { fontSize: 18, fill: 0xfc8181, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
         });
-        this.statusText.label = 'StatusText';
-        this.statusText.anchor.set(0.5, 0.5);
-        this.statusText.eventMode = 'static';
-        this.statusText.cursor = 'pointer';
-        this.statusText.on('pointerdown', () => onReset());
-        app.stage.addChild(this.statusText);
+        this.movingMineText.label = 'MovingMineText';
+        this.movingMineText.anchor.set(0.5, 0.5);
+        app.stage.addChild(this.movingMineText);
 
-        this.distortionMineText = new Text({
-            text: `🌀 0/${distortionMines}`,
-            style: { fontSize: 18, fill: 0xd6bcfa, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+        this.insightText = new Text({
+            text: `👁️ ${insights}`,
+            style: { fontSize: 18, fill: 0xa78bfa, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
         });
-        this.distortionMineText.label = 'DistortionMineText';
-        this.distortionMineText.anchor.set(0, 0.5);
-        app.stage.addChild(this.distortionMineText);
+        this.insightText.label = 'InsightText';
+        this.insightText.anchor.set(0.5, 0.5);
+        app.stage.addChild(this.insightText);
 
         this.magnetText = new Text({
             text: `🧲 0/${magnets}`,
@@ -83,8 +93,16 @@ export class HUD {
             style: { fontSize: 18, fill: 0x63b3ed, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
         });
         this.shieldText.label = 'ShieldText';
-        this.shieldText.anchor.set(1, 0.5);
+        this.shieldText.anchor.set(0.5, 0.5);
         app.stage.addChild(this.shieldText);
+
+        this.distortionMineText = new Text({
+            text: `🌀 0/${distortionMines}`,
+            style: { fontSize: 18, fill: 0xd6bcfa, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+        });
+        this.distortionMineText.label = 'DistortionMineText';
+        this.distortionMineText.anchor.set(0.5, 0.5);
+        app.stage.addChild(this.distortionMineText);
     }
 
     private toggleMute() {
@@ -100,10 +118,13 @@ export class HUD {
 
     public update(board: Board, config: GameConfig) {
         const remaining = board.mineCount - board.flagCount;
-        this.mineCountText.text = `💣 ${remaining}`;
+        this.mineCountText.text = `💣 ${remaining}`; // show remaining mines
+        // this.mineCountText.text = `💣 ${board.mineCount}`; // show actual mine count
         this.shieldText.text = `🛡️ ${board.collectedShields}/${config.shields}`;
         this.magnetText.text = `🧲 ${board.collectedMagnets}/${config.magnets}`;
         this.distortionMineText.text = `🌀 ${board.triggeredDistortions}/${config.distortionMines}`;
+        this.insightText.text = `👁️ ${board.insightCharges}`;
+        this.movingMineText.text = `🔀 ${config.movingMines}`;
     }
 
     public reset(config: GameConfig) {
@@ -114,6 +135,8 @@ export class HUD {
         this.shieldText.text = `🛡️ 0/${config.shields}`;
         this.magnetText.text = `🧲 0/${config.magnets}`;
         this.distortionMineText.text = `🌀 0/${config.distortionMines}`;
+        this.insightText.text = `👁️ ${config.insights}`;
+        this.movingMineText.text = `🔀 ${config.movingMines}`;
     }
 
     public layout(
@@ -128,8 +151,22 @@ export class HUD {
         this.gameLogo.position.set(gridOffsetX + (gridWidth / 2) - 5, headerY - 95);
 
         const footerY = gridOffsetY + gridHeight + 20;
-        this.distortionMineText.position.set(gridOffsetX, footerY);
-        this.magnetText.position.set(gridOffsetX + (gridWidth / 2) - 2, footerY);
-        this.shieldText.position.set(gridOffsetX + gridWidth - 5, footerY);
+        // Order: movingMine, insight, magnet, shield, distortion
+        const indicators = [this.movingMineText, this.insightText, this.magnetText, this.shieldText, this.distortionMineText];
+        const isSmall = gridWidth < 300;
+
+        if (isSmall) {
+            // Small board: 3 on first row, 2 on second
+            const row1 = indicators.slice(0, 3);
+            const row2 = indicators.slice(3);
+            const spacing1 = gridWidth / (row1.length + 1);
+            row1.forEach((t, i) => t.position.set(gridOffsetX + spacing1 * (i + 1), footerY));
+            const spacing2 = gridWidth / (row2.length + 1);
+            row2.forEach((t, i) => t.position.set(gridOffsetX + spacing2 * (i + 1), footerY + 30));
+        } else {
+            // Medium+: all 5 evenly spaced on one row
+            const spacing = gridWidth / (indicators.length + 1);
+            indicators.forEach((t, i) => t.position.set(gridOffsetX + spacing * (i + 1), footerY));
+        }
     }
 }

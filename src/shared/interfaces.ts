@@ -8,6 +8,7 @@ export interface GameConfig {
     distortionMines: number;
     shields: number;
     magnets: number;
+    insights: number;
 }
 
 export interface Cell {

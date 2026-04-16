@@ -13,4 +13,6 @@ export type ResultType =
     | 'shield'
     | 'shielded'
     | 'magnet'
-    | 'magnetPulse';
+    | 'magnetPulse'
+    | 'insightSafe'
+    | 'insightMine';

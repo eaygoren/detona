@@ -1,4 +1,4 @@
-import { Container, Renderable } from 'pixi.js';
+import { Container, Renderable, Sprite, Text } from 'pixi.js';
 import gsap from 'gsap';
 import { sound } from '@pixi/sound';
 import type { HUD } from '../ui/HUD';
@@ -75,6 +75,83 @@ export class AnimationManager {
             updateView();
         } else {
             updateView();
+        }
+    }
+
+    public static playInsight(
+        parent: Container,
+        cellX: number, cellY: number, cellSize: number,
+        _isMine: boolean,
+        onComplete: () => void,
+    ) {
+        const emoji = new Text({
+            text: '👁️',
+            style: { fontSize: cellSize * 0.75, trim: true },
+        });
+        emoji.anchor.set(0.5, 0.5);
+        emoji.position.set((cellX * cellSize + cellSize / 2) - 2, (cellY * cellSize + cellSize / 2) - 2);
+        emoji.scale.set(0, 0);
+        emoji.alpha = 1;
+        parent.addChild(emoji);
+
+        sound.play('vision', { volume: 0.5, speed: 1.4 });
+
+        const tl = gsap.timeline({
+            onComplete: () => {
+                parent.removeChild(emoji);
+                emoji.destroy();
+                onComplete();
+            },
+        });
+
+        // 1. Bounce in
+        tl.to(emoji.scale, { x: 1, y: 1, duration: 0.25, ease: 'back.out(1.7)' });
+
+        // 2. Pulse alpha 3 times
+        tl.to(emoji, { alpha: 0.4, duration: 0.2, ease: 'power1.inOut', yoyo: true, repeat: 5 });
+
+        // 3. Shrink + fade out
+        tl.to(emoji, { alpha: 0, duration: 0.2, ease: 'power2.in' }, '>');
+        tl.to(emoji.scale, { x: 0.5, y: 0.5, duration: 0.2, ease: 'power2.in' }, '<');
+    }
+
+    public static showMinePopup(stage: Container, anchorText: { x: number; y: number }, count: string, color = 0xe53e3e) {
+        const popup = new Text({
+            text: `💣 ${count}`,
+            style: { fontSize: 18, fill: color, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+        });
+        popup.anchor.set(0.5, 0.5);
+        popup.position.set(anchorText.x + 26, anchorText.y);
+        popup.alpha = 1;
+        stage.addChild(popup);
+
+        gsap.to(popup, {
+            y: popup.y - 30,
+            alpha: 0,
+            duration: 1.2,
+            ease: 'power2.out',
+            onComplete: () => {
+                stage.removeChild(popup);
+                popup.destroy();
+            },
+        });
+    }
+
+    public static flashSprites(sprites: Sprite[], color = 0xffffff) {
+        for (const sprite of sprites) {
+            sprite.tint = color;
+            gsap.to(sprite, {
+                duration: 0.6,
+                ease: 'power2.out',
+                onUpdate() {
+                    const progress = this.progress();
+                    const r = ((color >> 16) & 0xff) + (0xff - ((color >> 16) & 0xff)) * progress;
+                    const g = ((color >> 8) & 0xff) + (0xff - ((color >> 8) & 0xff)) * progress;
+                    const b = (color & 0xff) + (0xff - (color & 0xff)) * progress;
+                    sprite.tint = (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b);
+                },
+                onComplete: () => { sprite.tint = 0xffffff; },
+            });
         }
     }
 

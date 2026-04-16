@@ -97,6 +97,18 @@ export class TooltipManager {
         });
         hud.magnetText.on('pointerout', () => this.hide());
 
+        hud.insightText.eventMode = 'static';
+        hud.insightText.on('pointerover', (e: FederatedPointerEvent) => {
+            this.show('Insight: middle-click to reveal a hidden cell. If it\'s a mine, it gets auto-flagged. Each use adds +1 random mine to the board.', e.global.x, e.global.y);
+        });
+        hud.insightText.on('pointerout', () => this.hide());
+
+        hud.movingMineText.eventMode = 'static';
+        hud.movingMineText.on('pointerover', (e: FederatedPointerEvent) => {
+            this.show(`Moving Mines: after each move, ${board.movingMineCount} mine(s) shuffle to new hidden cells.`, e.global.x, e.global.y);
+        });
+        hud.movingMineText.on('pointerout', () => this.hide());
+
         // Grid cell tooltips
         gridContainer.on('pointermove', (e: FederatedPointerEvent) => {
             const local = gridContainer.toLocal(e.global);

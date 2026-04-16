@@ -28,8 +28,8 @@ Rastgele hücre çiftleri birbirine bağlı. Birini açınca diğeri de açılı
 ### Fog of War (Sis) 🌫️
 Sadece son tıkladığın hücrenin belirli bir yarıçapındaki (4-5 hücre) açılmış hücreler görünür. Geri kalanı karanlık. Tahtanın tamamını aynı anda göremezsin.
 
-### Debt (Borç) 🎰
-Orta tıkla hidden hücreye 1 saniyeliğine göz atabilirsin. Ama her göz atma tahtaya +1 rastgele mayın ekler. Bilgi karşılığında risk alırsın.
+### ~~Debt (Borç)~~ → Insight (İçgörü) 👁️ ✅ IMPLEMENTED
+Orta tıkla hidden hücreyi "insight" ile aç. Mayınsa auto-flag, güvenliyse normal reveal + flood fill. Her kullanımda tahtaya +1 rastgele mayın eklenir. Oyun başında preset'e göre verilir (small/medium: 1, large: 2, massive: 3). Animasyon süresince input kilitlenir.
 
 ---
 

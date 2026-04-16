@@ -20,6 +20,7 @@ export class Game {
   private tooltip: TooltipManager;
   private distortion: DistortionEffect;
   private magnetCursor: string;
+  private insightLocked = false;
 
   private startTime = 0;
   private timerRunning = false;
@@ -33,7 +34,7 @@ export class Game {
 
   constructor(app: Application) {
     this.app = app;
-    this.board = new Board(COLS, ROWS, CONFIG.mines, CONFIG.movingMines, CONFIG.distortionMines, CONFIG.shields, CONFIG.magnets);
+    this.board = new Board(COLS, ROWS, CONFIG.mines, CONFIG.movingMines, CONFIG.distortionMines, CONFIG.shields, CONFIG.magnets, CONFIG.insights);
 
     const padding = 20;
     const headerHeight = 50;
@@ -100,6 +101,49 @@ export class Game {
       const cy = Math.floor(local.y / this.cellSize);
       if (cx < 0 || cx >= COLS || cy < 0 || cy >= ROWS) return;
 
+      if (this.insightLocked) return;
+
+      if (e.button === 1) {
+        // Middle click — Insight
+        if (this.board.insightCharges <= 0 || this.board.gameOver) return;
+        const cell = this.board.cells[cy][cx];
+        if (cell.state !== CellState.Hidden) return;
+
+        if (!this.timerRunning && !this.board.gameOver) {
+          this.startTime = Date.now();
+          this.timerRunning = true;
+        }
+
+        this.insightLocked = true;
+
+        const result = this.board.insightReveal(cx, cy);
+
+        if (result === 'win') this.timerRunning = false;
+
+        AnimationManager.playInsight(
+          this.gridContainer, cx, cy, this.cellSize,
+          result === 'insightMine',
+          () => {
+            this.insightLocked = false;
+            AnimationManager.showMinePopup(this.app.stage, this.hud.mineCountText.position, '+1');
+            sound.play(result === 'insightMine' ? 'radar' : 'reveal', { volume: 0.5 });
+
+            if (result === 'win') {
+              AnimationManager.playResult(
+                'win', this.gridContainer, this.hud, this.distortion,
+                this.countdownState,
+                (s) => this.addCountdownTime(s),
+                false,
+                () => this.updateView(),
+              );
+            }
+
+            this.updateView();
+          },
+        );
+        return;
+      }
+
       if (e.button === 0) {
         const cell = this.board.cells[cy][cx];
         const wasConfused = cell.confused;
@@ -108,6 +152,8 @@ export class Game {
           this.countdownState.paused = false;
           this.countdownState.lastTick = Date.now();
         }
+
+        const snapshot = this.board.snapshotRevealedNumbers();
 
         let result: string;
         if (cell.state === CellState.Revealed && cell.adjacentMines > 0) {
@@ -129,6 +175,12 @@ export class Game {
           wasConfused,
           () => this.updateView(),
         );
+
+        if (result === 'shielded' || result === 'distortion') {
+          AnimationManager.showMinePopup(this.app.stage, this.hud.mineCountText.position, '-1', 0x63b3ed);
+        }
+
+        this.flashChangedNumbers(snapshot);
       } else if (e.button === 2) {
         this.board.toggleFlag(cx, cy);
         this.updateView();
@@ -202,6 +254,24 @@ export class Game {
     this.gridContainer.cursor = this.board.magnetActive ? this.magnetCursor : 'pointer';
   }
 
+  private flashChangedNumbers(snapshot: Map<string, number>) {
+    const changed: Sprite[] = [];
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const cell = this.board.cells[y][x];
+        if (cell.state !== CellState.Revealed || cell.mine) continue;
+        const key = `${x},${y}`;
+        const old = snapshot.get(key);
+        if (old !== undefined && old !== cell.adjacentMines) {
+          changed.push(this.sprites[y][x]);
+        }
+      }
+    }
+    if (changed.length > 0) {
+      AnimationManager.flashSprites(changed, 0xff6b6b);
+    }
+  }
+
   // ── Reset ──────────────────────────────────────────────
 
   private tryReset() {
@@ -220,6 +290,7 @@ export class Game {
     this.board.reset();
     if (DEV_MODE) this.board.devInit();
     this.timerRunning = false;
+    this.insightLocked = false;
     this.startTime = 0;
     this.lastDisplayedSecond = -1;
     this.countdownState = { active: false, remaining: 0, lastTick: 0, paused: false };
