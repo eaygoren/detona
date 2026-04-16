@@ -54,6 +54,15 @@ export class HUD {
         this.timerText.anchor.set(1, 0.5);
         app.stage.addChild(this.timerText);
 
+        this.mutationZoneText = new Text({
+            text: mutationZone ? '🧬 15' : '',
+            style: { fontSize: 18, fill: 0x66ff66, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+        });
+        this.mutationZoneText.label = 'MutationZoneText';
+        this.mutationZoneText.anchor.set(1, 0.5);
+        this.mutationZoneText.visible = mutationZone;
+        app.stage.addChild(this.mutationZoneText);
+
         this.volumeText = new Text({
             text: '🔊',
             style: { fontSize: 23, fill: 0xffffff, trim: true },
@@ -72,15 +81,6 @@ export class HUD {
         this.movingMineText.label = 'MovingMineText';
         this.movingMineText.anchor.set(0.5, 0.5);
         app.stage.addChild(this.movingMineText);
-
-        this.mutationZoneText = new Text({
-            text: mutationZone ? '🧬 15' : '',
-            style: { fontSize: 18, fill: 0x66ff66, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
-        });
-        this.mutationZoneText.label = 'MutationZoneText';
-        this.mutationZoneText.anchor.set(1, 0.5);
-        this.mutationZoneText.visible = mutationZone;
-        app.stage.addChild(this.mutationZoneText);
 
         this.insightText = new Text({
             text: `👁️ ${insights}`,
@@ -175,7 +175,7 @@ export class HUD {
         this.timerText.position.set(gridOffsetX + gridWidth - 5, headerY);
         this.statusText.position.set(gridOffsetX + (gridWidth / 2) - 2, headerY - 5);
         this.volumeText.position.set(gridOffsetX + gridWidth + 7, gridOffsetY + 13);
-        this.mutationZoneText.position.set(gridOffsetX - 7, gridOffsetY + 13);
+        this.mutationZoneText.position.set(gridOffsetX - 9, gridOffsetY + 13);
         this.gameLogo.position.set(gridOffsetX + (gridWidth / 2) - 5, headerY - 95);
 
         const footerY = gridOffsetY + gridHeight + 20;

@@ -111,7 +111,7 @@ export class TooltipManager {
 
         hud.mutationZoneText.eventMode = 'static';
         hud.mutationZoneText.on('pointerover', (e: FederatedPointerEvent) => {
-            this.show('Mutation Zone: activates after 15 moves. Numbers inside show safe neighbor count instead of mine count. Grows every 5 moves. Maximum: 9x9.', e.global.x, e.global.y);
+            this.show('Mutation Zone: activates after 15 moves. Numbers inside show safe neighbor count instead of mine count in 3x3 area. Grows every 5 moves. Maximum: 9x9.', e.global.x, e.global.y);
         });
         hud.mutationZoneText.on('pointerout', () => this.hide());
 
