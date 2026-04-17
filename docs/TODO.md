@@ -74,3 +74,65 @@ Oyuncu anlık trade yapar: "şunu ver, bunu al". Örneğin: süreye +5 saniye ek
 
 ### Rule Drift (Kural Kayması) 🌊
 Oyun kuralları yavaş yavaş değişir ama aniden değil. İlk 20 hamle klasik, sonra köşegenler de sayılır, sonra bazı mine'lar çift sayılır. Oyuncu fark edip adapte olmak zorunda.
+
+---
+
+## Tur 4
+
+### Ripple (Dalga) 🌊
+Bir hücreyi açtığında açılma "dalga" şeklinde yayılır — anında değil, her 0.3 saniyede bir halka. Dalga yayılırken araya tıklayıp durdurabilirsin. Flood fill'i kontrol edilebilir yapar.
+
+### Memory Lane (Hafıza Yolu) 🧠
+Son 5 açtığın hücre arasında görünmez bir "yol" oluşur. Yol üzerindeki hidden hücreler hafif parlak görünür. Yolun üzerindeki mayını açarsan ölmezsin ama yol kırılır. Bilinçli rota çizmeyi ödüllendirir.
+
+### Pressure (Basınç) 🫧
+Her hücrenin gizli bir "basınç" değeri var (açılmamış komşu sayısı). Basınç 7+ olan hücreler kendi kendine açılır (auto-reveal). Kenardan temizlersen basınç artmaz ama ortadan açarsan zincirleme auto-reveal tehlikeli olur.
+
+### Shadow (Gölge) 🖤
+Her mayının bir "gölgesi" var — mayından 2 hücre uzakta, belirli bir yönde. Gölge hücresi açılınca normal görünür ama üzerinde küçük siyah nokta olur. Hangi yönde olduğunu bilmezsin ama yakında olduğunu bilirsin.
+
+### Overload (Aşırı Yük) 🔋
+Her power-up topladığında "charge" barı dolar. Bar dolunca (3 toplama sonra?) tüm power-up'lar 5 hamle devre dışı kalır — shield korumaz, magnet çalışmaz. Toplama sırasını düşünmek zorundasın.
+
+### Decay (Çürüme) 🍂
+Açılmış hücreler 20 hamle sonra "çürür" — sayıları kaybolur ve tekrar hidden gibi görünür (ama tıklanamaz). Tahtanın eskiyen kısımlarını hatırlaman gerekir. Blackout'tan farkı: kalıcı ve hücre bazlı.
+
+### Sonar Ping 📍
+Her 10 hamlede otomatik olarak tahtadaki en yakın mayının yönü (↑↓←→↗↘↙↖) HUD'da 2 saniye gösterilir. Tam konum değil, sadece yön. Pasif bilgi.
+
+### Split (Bölünme) ✂️
+Belirli hamle sayısından sonra tahta ortadan ikiye bölünür (dikey veya yatay). İki taraf bağımsız hale gelir — flood fill diğerine geçmez, sayılar sadece kendi tarafındaki komşuları sayar.
+
+### Bounty (Ödül) 🎯
+Oyun başında rastgele 3 hücre "bounty" olarak işaretlenir (hidden haldeyken altın köşe). Üçünü de açarsan bonus: +1 shield veya tüm moving mine'lar 10 hamle durur. Bounty hücreleri mayın yakınında yerleştirilir.
+
+### Inversion (Ters Çevirme) 🔄
+Toplanabilir nadir hücre. Kullanınca 5×5 alandaki mantık tersine döner: mayınlar güvenli, güvenli hücreler tehlikeli. 3 hamle sürer. Doğru zamanda kullanırsan mayın dolu bölgeyi güvenle temizlersin.
+
+---
+
+## Tur 5
+
+### Heartbeat (Nabız) 💓
+Tahta canlı. Mayınlara yakın hidden hücreler birkaç saniyede bir hafifçe "nabız atar" (subtle throb animasyonu). Mayına ne kadar yakınsa nabız o kadar hızlı. Hesaplama değil, gözlem — ekranı izleyerek mayın tahmin edersin. Real-time, turn-based değil.
+
+### Tide (Gelgit) 🌊⬅️
+Bir "su çizgisi" yavaşça tahtanın bir kenarından diğerine ilerler. Çizginin geçtiği hidden hücreler 3 saniye içinde otomatik açılır. Su gelmeden mayınları flag'lemen gerek. Su bir mayını açarsa = game over. Zamana karşı mekansal baskı.
+
+### Scent Trail (Koku İzi) 👃
+Mayınlar etraflarındaki hidden hücrelere "koku" bırakır. Mayın ne kadar uzun süredir aynı yerdeyse koku o kadar güçlü (ısı haritası gibi gradient). Moving mine'lar yer değiştirince eski yerlerinde soluk iz kalır. Mayınları izleyerek bulursun.
+
+### Nomad (Göçebe) 🏃
+Tahtada bir avatarın var. Sadece avatarının bitişiğindeki hücreleri açabilirsin. Açtığın hücreye taşınırsın. Geri dönmek ekstra hamle harcar. Minesweeper'ı tanrı bakışından yerel perspektife çevirir. Rota planlamak zorundasın.
+
+### Resonance (Rezonans) 🔔
+Her mayının gizli bir "frekansı" var (1-3). Aynı frekanstaki mayınlar bağlı: birini flag'lersen aynı frekanstakilerin hepsi 1 saniyeliğine parlar. Ama birine basarsan aynı frekanstakiler de patlar. Grupları keşfetmek hem ödül hem risk.
+
+### Layered Board (Katmanlı Tahta) 📚
+Tahtanın 2 katmanı var: yüzey ve yeraltı. Sayılar iki katmanın toplam mayınlarını gösterir. Shift+click ile yeraltına geçersin. İki katmanı da temizlemen gerekir. Aynı sayı iki farklı anlama gelebilir.
+
+### Symbiosis (Simbiyoz) 🪢
+Tek büyük tahta yerine yan yana iki küçük tahta. A'da bir hücreyi açmak B'deki ayna hücreyi otomatik flag'ler, B'de açmak A'dakileri flag'ler. İki tahtayı eş zamanlı çözersin. Birindeki hata diğerini bozar.
+
+### Voltage (Voltaj) ⚡🔌
+Açılan hücreler arasında "akım" akar. Akım en az dirençli yoldan gider (en az mayın komşusu olan hücreler). Akım bir mayına ulaşırsa mayını devre dışı bırakır. Ama çok hızlı açarsan aşırı yüklenme olur ve rastgele hücreler açılır. Açma hızını kontrol etmek zorundasın.
