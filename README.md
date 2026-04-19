@@ -60,6 +60,18 @@ npm install
 npm run dev
 ```
 
+## Build
+
+Build the standalone executable:
+
+```bash
+npm run tauri:build
+```
+
+Output: `releases/Detona.exe`
+
+> Requires [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) (Rust, WebView2, etc.)
+
 ## Tech Stack
 
 **PixiJS · TypeScript · GSAP · @pixi/sound · Vite · Tauri**
