@@ -10,11 +10,8 @@ export class TooltipManager {
     private text: Text;
     private tween: gsap.core.Tween | null = null;
     private lastKey = '';
-    private screenWidth: number;
 
     constructor(app: Application) {
-        this.screenWidth = app.screen.width;
-
         this.container = new Container();
         this.container.label = 'TooltipContainer';
         this.container.alpha = 0;
@@ -26,10 +23,10 @@ export class TooltipManager {
 
         this.text = new Text({
             text: '',
-            style: { fontSize: 12, fill: 0xffffff, fontFamily: 'monospace', wordWrap: true, wordWrapWidth: 200 },
+            style: { fontSize: 20, fill: 0xffffff, fontFamily: 'monospace', wordWrap: true, wordWrapWidth: 400, trim: true },
         });
         this.text.label = 'TooltipText';
-        this.text.position.set(8, 6);
+        this.text.position.set(10, 10);
         this.container.addChild(this.text);
 
         app.stage.addChild(this.container);
@@ -42,16 +39,13 @@ export class TooltipManager {
         this.text.text = text;
 
         this.bg.clear();
-        const pw = this.text.width + 16;
-        const ph = this.text.height + 12;
-        this.bg.roundRect(0, 0, pw, ph, 4).fill({ color: 0x1a202c, alpha: 0.95 });
-        this.bg.roundRect(0, 0, pw, ph, 4).stroke({ width: 1, color: 0x4a5568 });
+        const pw = this.text.width + 20;
+        const ph = this.text.height + 20;
+        this.bg.roundRect(0, 0, pw, ph, 5).fill({ color: 0x1a202c, alpha: 0.95 });
+        this.bg.roundRect(0, 0, pw, ph, 5).stroke({ width: 1, color: 0x4a5568 });
 
-        let tx = globalX;
-        let ty = globalY - ph - 6;
-        if (tx + pw > this.screenWidth) tx = this.screenWidth - pw - 4;
-        if (tx < 4) tx = 4;
-        if (ty < 4) ty = globalY + 20;
+        let tx = globalX - (this.bg.width / 2);
+        let ty = globalY - ph - 20;
         this.container.position.set(tx, ty);
 
         this.container.visible = true;
@@ -80,38 +74,38 @@ export class TooltipManager {
     ) {
         // Indicator tooltips
         hud.shieldText.eventMode = 'static';
-        hud.shieldText.on('pointerover', (e: FederatedPointerEvent) => {
-            this.show('Shield: absorbs one mine hit. During countdown, collecting gives +15s.', e.global.x, e.global.y);
+        hud.shieldText.on('pointerover', () => {
+            this.show('Shield: absorbs one mine hit. During countdown, collecting gives +15s.', hud.shieldText.position.x, hud.shieldText.position.y);
         });
         hud.shieldText.on('pointerout', () => this.hide());
 
         hud.distortionMineText.eventMode = 'static';
-        hud.distortionMineText.on('pointerover', (e: FederatedPointerEvent) => {
-            this.show('Distortion Mine: starts a 30s countdown & confuses nearby cells. Second trigger: -5s. Correct moves: +3s (+5s in confused area).', e.global.x, e.global.y);
+        hud.distortionMineText.on('pointerover', () => {
+            this.show('Distortion Mine: starts a 30s countdown & confuses nearby cells. Second trigger: -5s. Correct moves: +3s (+5s in confused area).', hud.distortionMineText.position.x, hud.distortionMineText.position.y);
         });
         hud.distortionMineText.on('pointerout', () => this.hide());
 
         hud.magnetText.eventMode = 'static';
-        hud.magnetText.on('pointerover', (e: FederatedPointerEvent) => {
-            this.show('Magnetic Pulse: scans 3x3 area and pins a hidden mine. Pauses countdown until next click.', e.global.x, e.global.y);
+        hud.magnetText.on('pointerover', () => {
+            this.show('Magnetic Pulse: scans 3x3 area and pins a hidden mine. Pauses countdown until next click.', hud.magnetText.position.x, hud.magnetText.position.y);
         });
         hud.magnetText.on('pointerout', () => this.hide());
 
         hud.insightText.eventMode = 'static';
-        hud.insightText.on('pointerover', (e: FederatedPointerEvent) => {
-            this.show('Insight: middle-click to reveal a hidden cell. If it\'s a mine, it gets auto-flagged. Each use adds +1 random mine to the board.', e.global.x, e.global.y);
+        hud.insightText.on('pointerover', () => {
+            this.show('Insight: middle-click to reveal a hidden cell. If it\'s a mine, it gets auto-flagged. Each use adds +1 random mine to the board.', hud.insightText.position.x, hud.insightText.position.y);
         });
         hud.insightText.on('pointerout', () => this.hide());
 
         hud.movingMineText.eventMode = 'static';
-        hud.movingMineText.on('pointerover', (e: FederatedPointerEvent) => {
-            this.show(`Moving Mines: after each move, ${board.movingMineCount} mine(s) shuffle to new hidden cells.`, e.global.x, e.global.y);
+        hud.movingMineText.on('pointerover', () => {
+            this.show(`Moving Mines: after each move, ${board.movingMineCount} mine(s) shuffle to new hidden cells.`, hud.movingMineText.position.x, hud.movingMineText.position.y);
         });
         hud.movingMineText.on('pointerout', () => this.hide());
 
         hud.mutationZoneText.eventMode = 'static';
-        hud.mutationZoneText.on('pointerover', (e: FederatedPointerEvent) => {
-            this.show('Mutation Zone: activates after 15 moves. Numbers inside show safe neighbor count instead of mine count in 3x3 area. Grows every 5 moves. Maximum: 9x9.', e.global.x, e.global.y);
+        hud.mutationZoneText.on('pointerover', () => {
+            this.show('Mutation Zone: activates after 15 moves. Numbers inside show safe neighbor count instead of mine count in 3x3 area. Grows every 5 moves. Maximum: 9x9.', hud.mutationZoneText.position.x, hud.mutationZoneText.position.y);
         });
         hud.mutationZoneText.on('pointerout', () => this.hide());
 
@@ -120,23 +114,28 @@ export class TooltipManager {
             const local = gridContainer.toLocal(e.global);
             const cx = Math.floor(local.x / cellSize);
             const cy = Math.floor(local.y / cellSize);
+
             if (cx < 0 || cx >= cols || cy < 0 || cy >= rows) {
                 this.hide();
                 return;
             }
+
             const cell = board.cells[cy][cx];
+            const cellCenterX = gridContainer.x + (cx * cellSize) + (cellSize / 2);
+            const cellTopY = gridContainer.y + (cy * cellSize);
+
             if (cell.state === CellState.Hidden && cell.magnetMarked) {
-                this.show('Magnet Marked: a mine is pinned here and cannot be moved.', e.global.x, e.global.y);
+                this.show('Magnet Marked: a mine is pinned here and cannot be moved.', cellCenterX, cellTopY);
             } else if (cell.state === CellState.Revealed && cell.mine && cell.distortion) {
-                this.show('Distortion Mine: not a real mine. Started countdown & confused nearby cells.', e.global.x, e.global.y);
+                this.show('Distortion Mine: not a real mine. Started countdown & confused nearby cells.', cellCenterX, cellTopY);
             } else if (cell.state === CellState.Revealed && cell.shield) {
-                this.show('Shield: collected on reveal, absorbs one mine hit. +15s during countdown.', e.global.x, e.global.y);
+                this.show('Shield: collected on reveal, absorbs one mine hit. +15s during countdown.', cellCenterX, cellTopY);
             } else if (cell.state === CellState.Revealed && cell.magnet) {
-                this.show('Magnet: scans 3x3 area and pins a mine. Pauses countdown until next click.', e.global.x, e.global.y);
+                this.show('Magnet: scans 3x3 area and pins a mine. Pauses countdown until next click.', cellCenterX, cellTopY);
             } else if (cell.state === CellState.Revealed && cell.confused) {
-                this.show('Confused: scrambled by a Distortion Mine. Correct moves here give +5s instead of +3s.', e.global.x, e.global.y);
+                this.show('Confused: scrambled by a Distortion Mine. Correct moves here give +5s instead of +3s.', cellCenterX, cellTopY);
             } else if (cell.state === CellState.Revealed && cell.mutated && !cell.mine) {
-                this.show('Mutated: number shows safe neighbor count instead of mine count.', e.global.x, e.global.y);
+                this.show('Mutated: number shows safe neighbor count instead of mine count.', cellCenterX, cellTopY);
             } else {
                 this.hide();
             }

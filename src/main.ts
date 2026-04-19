@@ -1,6 +1,10 @@
-import { Application, Assets } from 'pixi.js';
+import { Application, Assets, Graphics } from 'pixi.js';
 import { Game } from './Game';
 import { sound } from '@pixi/sound';
+import { Responsiveness } from './utils/Resposiveness';
+import { SplashScreen } from './ui/SplashScreen';
+import { MainMenu } from './ui/MainMenu';
+import gsap from 'gsap';
 
 async function main() {
   sound.add('collect', 'assets/sounds/collect.mp3');
@@ -16,7 +20,10 @@ async function main() {
   sound.add('vision', 'assets/sounds/vision.mp3');
   sound.add('win', 'assets/sounds/win.mp3');
 
-  await Assets.load({ alias: 'logo_small', src: 'assets/images/logo_small.png' });
+  await Assets.load({ alias: 'black_hope_logo_large', src: 'black_hope_logo_large.png' });
+  await Assets.load({ alias: 'black_hope_logo_small', src: 'black_hope_logo_small.png' });
+  await Assets.load({ alias: 'game_logo_large', src: 'assets/images/game_logo_large.png' });
+  await Assets.load({ alias: 'game_logo_small', src: 'assets/images/game_logo_small.png' });
 
   const app = new Application();
 
@@ -28,11 +35,57 @@ async function main() {
     autoDensity: true,
   });
 
+  Responsiveness.getInstance(app);
+
   const container = document.getElementById('pixi-container')!;
   container.appendChild(app.canvas);
   app.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  new Game(app);
+  const splash = new SplashScreen(app);
+  await splash.show();
+
+  await startMenuLoop(app);
+}
+
+async function startMenuLoop(app: Application) {
+  const { width, height } = window.screen;
+
+  const menu = new MainMenu(app);
+  const selectedConfig = await menu.show();
+
+  // Fade overlay covering the transition
+  const fadeOverlay = new Graphics();
+  fadeOverlay.rect(-width, -height, width * 3, height * 3).fill({ color: 0x0f0f23 });
+  app.stage.addChild(fadeOverlay);
+
+  const game = new Game(app, selectedConfig);
+
+  // Keep overlay on top, fade it out to reveal the game
+  app.stage.addChild(fadeOverlay);
+  gsap.to(fadeOverlay, {
+    alpha: 0,
+    duration: 0.5,
+    ease: 'power2.out',
+    onComplete: () => fadeOverlay.destroy(),
+  });
+
+  game.setOnBack(() => {
+    // Fade to black, destroy game, go back to menu
+    const overlay = new Graphics();
+    overlay.rect(-width, -height, width * 2, height * 2).fill({ color: 0x0f0f23 });
+    overlay.alpha = 0;
+    app.stage.addChild(overlay);
+    gsap.to(overlay, {
+      alpha: 1,
+      duration: 0.5,
+      ease: 'power2.in',
+      onComplete: () => {
+        game.destroy();
+        overlay.destroy();
+        startMenuLoop(app);
+      },
+    });
+  });
 }
 
 main();

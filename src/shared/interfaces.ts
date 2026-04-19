@@ -1,4 +1,15 @@
-import { CellState } from './types';
+import { CellState, DeviceType } from './types';
+
+export interface ResponsiveConfig {
+    isMobile: boolean;
+    deviceType: DeviceType;
+    viewportWidth: number;
+    viewportHeight: number;
+    safeWidth: number;
+    safeHeight: number;
+    orientation: string;
+    scale: number;
+}
 
 export interface GameConfig {
     cols: number;

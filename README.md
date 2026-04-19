@@ -1,6 +1,6 @@
 # Detona 💣
 
-A Minesweeper variant with dynamic mechanics, power-ups, and a countdown system built with PixiJS.
+A Minesweeper variant with dynamic mechanics, power-ups, and countdown system built with PixiJS.
 
 ## How to Play
 
@@ -17,7 +17,7 @@ A Minesweeper variant with dynamic mechanics, power-ups, and a countdown system 
 |------|-------------|
 | 💣 **Mine** | Classic mine. Hit one and it's game over. |
 | 🚀 **Moving Mine** | Relocates to a new hidden cell after each move. |
-| 🌀 **Distortion Mine** | Not a real mine — triggers a 30s countdown and confuses nearby cells. |
+| 💥 **Distortion Mine** | Not a real mine — triggers a 30s countdown and confuses nearby cells. |
 
 ### Power-ups
 | Type | Description |
@@ -62,4 +62,4 @@ npm run dev
 
 ## Tech Stack
 
-**PixiJS · TypeScript · GSAP · @pixi/sound · Vite**
+**PixiJS · TypeScript · GSAP · @pixi/sound · Vite · Tauri**

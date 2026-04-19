@@ -1,16 +1,20 @@
-import { Application, Container, Graphics, Rectangle, Sprite, Texture, FederatedPointerEvent } from 'pixi.js';
+import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture, FederatedPointerEvent } from 'pixi.js';
 import { Board } from './board';
-import { CellState, CONFIG, DEV_MODE } from './shared';
+import { CellState, DEV_MODE } from './shared';
+import type { GameConfig as GameConfigType } from './shared';
 import { TextureManager } from './rendering';
 import { HUD, TooltipManager } from './ui';
 import { AnimationManager, DistortionEffect } from './effects';
 import { sound } from '@pixi/sound';
 import gsap from 'gsap';
-
-const { cols: COLS, rows: ROWS } = CONFIG;
+import { GameConfig } from './config';
+import { Broadcast } from './utils/Broadcast';
+import { EVENTS } from './shared/constants';
 
 export class Game {
   private app: Application;
+  private config: GameConfigType;
+  private broadcast: Broadcast;
   private board: Board;
   private gridContainer: Container;
   private sprites: Sprite[][] = [];
@@ -22,6 +26,10 @@ export class Game {
   private magnetCursor: string;
   private insightLocked = false;
   private zoneOverlay: Graphics;
+  private tickerFn: (() => void) | null = null;
+  private onBack: (() => void) | null = null;
+  private backBtn: Container;
+  private layoutFn: () => void;
 
   private startTime = 0;
   private timerRunning = false;
@@ -33,69 +41,80 @@ export class Game {
     paused: false,
   };
 
-  constructor(app: Application) {
+  constructor(app: Application, config: GameConfigType) {
     this.app = app;
-    this.board = new Board(COLS, ROWS, CONFIG.mines, CONFIG.movingMines, CONFIG.distortionMines, CONFIG.shields, CONFIG.magnets, CONFIG.insights, CONFIG.mutationZone);
+    this.config = config;
+    this.broadcast = Broadcast.getInstance();
+    const { cols, rows } = config;
+    this.board = new Board(cols, rows, config.mines, config.movingMines, config.distortionMines, config.shields, config.magnets, config.insights, config.mutationZone);
 
     const padding = 20;
     const headerHeight = 50;
-    const availW = app.screen.width - (padding * 3);
-    const availH = app.screen.height - padding - (headerHeight * 1.5);
-    this.cellSize = Math.max(8, Math.min(30, Math.floor(Math.min(availW / COLS, availH / ROWS))));
+    const availW = GameConfig.REFERENCE_RESOLUTION.width - (padding * 3);
+    const availH = GameConfig.REFERENCE_RESOLUTION.height - padding - (headerHeight * 1.5);
+    this.cellSize = Math.max(10, Math.min(40, Math.floor(Math.min(availW / cols, availH / rows))));
 
     this.textures = TextureManager.generateTextures(app, this.cellSize);
     this.magnetCursor = TextureManager.createEmojiCursor('🧲', 32);
 
-    this.hud = new HUD(app, CONFIG, () => this.tryReset());
+    this.hud = new HUD(app, config, () => this.tryReset());
     this.distortion = new DistortionEffect(app.stage);
 
     this.gridContainer = new Container();
     this.gridContainer.label = 'GridContainer';
     app.stage.addChild(this.gridContainer);
 
-    this.sprites = TextureManager.createGridSprites(ROWS, COLS, this.cellSize, this.gridContainer, this.textures);
+    this.sprites = TextureManager.createGridSprites(rows, cols, this.cellSize, this.gridContainer, this.textures);
 
     this.zoneOverlay = new Graphics();
     this.zoneOverlay.label = 'ZoneOverlay';
-    this.zoneOverlay.position.set(-2.5, -2.5);
+    this.zoneOverlay.position.set(-1.5, -1.5);
     this.gridContainer.addChild(this.zoneOverlay);
 
+    this.backBtn = this.createBackButton();
+    this.backBtn.label = 'BackButton';
+    app.stage.addChild(this.backBtn);
+
     this.tooltip = new TooltipManager(app);
-    this.tooltip.setupEvents(this.hud, this.gridContainer, this.board, this.cellSize, COLS, ROWS);
+    this.tooltip.setupEvents(this.hud, this.gridContainer, this.board, this.cellSize, cols, rows);
 
     this.setupInput();
 
     if (DEV_MODE) this.board.devInit();
     this.updateView();
-    this.layout();
-
-    window.addEventListener('resize', () => this.layout());
     sound.play('theme', { volume: 0.5, loop: true });
-    app.ticker.add(() => this.updateTimer());
+    this.layout();
+    this.layoutFn = () => this.layout();
+    this.broadcast.on(EVENTS.SCREEN_RESIZED, this.layoutFn);
+    this.tickerFn = () => this.updateTimer();
+    app.ticker.add(this.tickerFn);
   }
 
   // ── Layout ─────────────────────────────────────────────
 
   private layout() {
-    const gridWidth = COLS * this.cellSize;
-    const gridHeight = ROWS * this.cellSize;
+    const { cols, rows } = this.config;
+    const gridWidth = cols * this.cellSize;
+    const gridHeight = rows * this.cellSize;
     const headerHeight = 50;
     const footerHeight = 30;
     const totalHeight = headerHeight + gridHeight + footerHeight;
 
-    const gridOffsetX = Math.floor((this.app.screen.width - gridWidth) / 2);
-    const gridOffsetY = Math.floor((this.app.screen.height - totalHeight) / 2) + headerHeight;
+    const gridOffsetX = Math.floor(GameConfig.REFERENCE_RESOLUTION.width / 2) - Math.floor(gridWidth / 2);
+    const gridOffsetY = Math.floor(GameConfig.REFERENCE_RESOLUTION.height / 2) - Math.floor(totalHeight / 2) + (headerHeight * 1.5) + footerHeight;
     const headerY = gridOffsetY - headerHeight + 25;
 
     this.gridContainer.position.set(gridOffsetX, gridOffsetY);
     this.hud.layout(gridWidth, gridHeight, gridOffsetX, gridOffsetY, headerY);
+    this.backBtn.position.set(gridOffsetX, headerY - 90);
   }
 
   // ── Input ──────────────────────────────────────────────
 
   private setupInput() {
-    const gridW = COLS * this.cellSize;
-    const gridH = ROWS * this.cellSize;
+    const { cols, rows } = this.config;
+    const gridW = cols * this.cellSize;
+    const gridH = rows * this.cellSize;
 
     this.gridContainer.eventMode = 'static';
     this.gridContainer.hitArea = new Rectangle(0, 0, gridW, gridH);
@@ -105,7 +124,7 @@ export class Game {
       const local = this.gridContainer.toLocal(e.global);
       const cx = Math.floor(local.x / this.cellSize);
       const cy = Math.floor(local.y / this.cellSize);
-      if (cx < 0 || cx >= COLS || cy < 0 || cy >= ROWS) return;
+      if (cx < 0 || cx >= cols || cy < 0 || cy >= rows) return;
 
       if (this.insightLocked) return;
 
@@ -269,8 +288,8 @@ export class Game {
   // ── View ───────────────────────────────────────────────
 
   private updateView() {
-    TextureManager.updateGridSprites(ROWS, COLS, DEV_MODE, this.board.cells, this.sprites, this.textures);
-    this.hud.update(this.board, CONFIG);
+    TextureManager.updateGridSprites(this.config.rows, this.config.cols, DEV_MODE, this.board.cells, this.sprites, this.textures);
+    this.hud.update(this.board, this.config);
     this.gridContainer.cursor = this.board.magnetActive ? this.magnetCursor : 'pointer';
     this.drawZoneOverlay();
   }
@@ -284,8 +303,8 @@ export class Game {
     const { cx, cy, radius } = zone;
     const x0 = Math.max(0, cx - radius);
     const y0 = Math.max(0, cy - radius);
-    const x1 = Math.min(COLS - 1, cx + radius);
-    const y1 = Math.min(ROWS - 1, cy + radius);
+    const x1 = Math.min(this.config.cols - 1, cx + radius);
+    const y1 = Math.min(this.config.rows - 1, cy + radius);
 
     const px = x0 * cs;
     const py = y0 * cs;
@@ -322,8 +341,8 @@ export class Game {
 
   private flashChangedNumbers(snapshot: Map<string, number>) {
     const changed: Sprite[] = [];
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLS; x++) {
+    for (let y = 0; y < this.config.rows; y++) {
+      for (let x = 0; x < this.config.cols; x++) {
         const cell = this.board.cells[y][x];
         if (cell.state !== CellState.Revealed || cell.mine) continue;
         const key = `${x},${y}`;
@@ -360,8 +379,105 @@ export class Game {
     this.startTime = 0;
     this.lastDisplayedSecond = -1;
     this.countdownState = { active: false, remaining: 0, lastTick: 0, paused: false };
-    this.hud.reset(CONFIG);
+    this.hud.reset(this.config);
     this.distortion.deactivate(this.hud.gameLogo);
     this.updateView();
+  }
+
+  // ── Back Button ────────────────────────────────────────
+
+  private createBackButton(): Container {
+    const btn = new Container();
+    btn.eventMode = 'static';
+    btn.cursor = 'pointer';
+
+    const bg = new Graphics();
+    bg.roundRect(0, 0, 50, 40, 6).fill({ color: 0x1a202c, alpha: 0.85 });
+    bg.roundRect(0, 0, 50, 40, 6).stroke({ width: 1.5, color: 0x4a5568 });
+    btn.addChild(bg);
+
+    const arrow = new Text({
+      text: '←',
+      style: { fontSize: 20, fill: 0xcccccc, fontFamily: 'monospace', fontWeight: 'bold' },
+    });
+    arrow.anchor.set(0.5, 0.5);
+    arrow.position.set(25, 20);
+    arrow.alpha = 0.8;
+    btn.addChild(arrow);
+
+    const fullText = ' Back to Menu';
+    const charTexts: Text[] = [];
+    let offsetX = 42;
+    for (const ch of fullText) {
+      const t = new Text({
+        text: ch,
+        style: { fontSize: 20, fill: 0xcccccc, fontFamily: 'monospace', fontWeight: 'bold' },
+      });
+      t.anchor.set(0, 0.5);
+      t.position.set(offsetX, 20);
+      t.alpha = 0;
+      btn.addChild(t);
+      charTexts.push(t);
+      offsetX += ch === ' ' ? 8 : 12;
+    }
+
+    const expandedWidth = offsetX + 22;
+    let hoverTl: gsap.core.Timeline | null = null;
+    const bgState = { w: 50 };
+
+    const redrawBg = () => {
+      bg.clear();
+      bg.roundRect(0, 0, bgState.w, 40, 6).fill({ color: 0x1a202c, alpha: 0.85 });
+      bg.roundRect(0, 0, bgState.w, 40, 6).stroke({ width: 1.5, color: 0x4a5568 });
+    };
+
+    btn.on('pointerover', () => {
+      if (hoverTl) hoverTl.kill();
+      hoverTl = gsap.timeline();
+      hoverTl.to(bgState, { w: expandedWidth, duration: 0.35, ease: 'power2.out', onUpdate: redrawBg }, 0);
+      hoverTl.to(arrow, { alpha: 1, duration: 0.15 }, 0);
+      hoverTl.to(bg, { tint: 0x2d3748, duration: 0.15 }, 0);
+      charTexts.forEach((t, i) => {
+        hoverTl!.to(t, { alpha: 1, duration: 0.08 }, 0.05 + i * 0.025);
+      });
+    });
+
+    btn.on('pointerout', () => {
+      if (hoverTl) hoverTl.kill();
+      hoverTl = gsap.timeline();
+      charTexts.slice().reverse().forEach((t, i) => {
+        hoverTl!.to(t, { alpha: 0, duration: 0.06 }, i * 0.02);
+      });
+      const collapseStart = charTexts.length * 0.02;
+      hoverTl.to(bgState, { w: 50, duration: 0.1, ease: 'power2.in', onUpdate: redrawBg }, collapseStart);
+      hoverTl.to(arrow, { alpha: 0.8, duration: 0.15 }, collapseStart);
+      hoverTl.to(bg, { tint: 0xffffff, duration: 0.15 }, collapseStart);
+    });
+
+    btn.on('pointerdown', () => {
+      btn.interactive = false;
+      this.goBack();
+    });
+    return btn;
+  }
+
+  public setOnBack(cb: () => void) {
+    this.onBack = cb;
+  }
+
+  private goBack() {
+    if (this.onBack) this.onBack();
+  }
+
+  public destroy() {
+    if (this.tickerFn) this.app.ticker.remove(this.tickerFn);
+    if (this.countdownState.active) sound.stop('countdown');
+    sound.stop('theme');
+    this.broadcast.off(EVENTS.SCREEN_RESIZED, this.layoutFn);
+    gsap.killTweensOf('*');
+
+    while (this.app.stage.children.length > 0) {
+      this.app.stage.children[0].destroy({ children: true });
+    }
   }
 }

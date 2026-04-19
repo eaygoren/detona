@@ -118,10 +118,10 @@ export class AnimationManager {
     public static showMinePopup(stage: Container, anchorText: { x: number; y: number }, count: string, color = 0xe53e3e) {
         const popup = new Text({
             text: `💣 ${count}`,
-            style: { fontSize: 18, fill: color, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+            style: { fontSize: 25, fill: color, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
         });
         popup.anchor.set(0.5, 0.5);
-        popup.position.set(anchorText.x + 26, anchorText.y);
+        popup.position.set(anchorText.x + 36, anchorText.y);
         popup.alpha = 1;
         stage.addChild(popup);
 

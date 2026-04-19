@@ -1,0 +1,379 @@
+import { Application, Container, Graphics, Sprite, Text } from 'pixi.js';
+import gsap from 'gsap';
+import { GameConfig } from '../config';
+import { PRESETS } from '../shared';
+import type { GameConfig as GameConfigType } from '../shared';
+
+export class MainMenu {
+    private app: Application;
+    private container: Container;
+
+    constructor(app: Application) {
+        this.app = app;
+        this.container = new Container();
+        this.container.label = 'MainMenu';
+        this.app.stage.addChild(this.container);
+    }
+
+    private static createButton(
+        label: string, x: number, y: number,
+        btnWidth: number, btnHeight: number, color: string
+    ): { container: Container; bg: Graphics } {
+        const btn = new Container();
+        btn.alpha = 0;
+        btn.eventMode = 'static';
+        btn.cursor = 'pointer';
+        btn.pivot.set(x, y);
+        btn.position.set(x, y);
+
+        const bg = new Graphics();
+        bg.roundRect(0, 0, btnWidth, btnHeight, 8).fill({ color: color, alpha: 0.9 });
+        bg.roundRect(0, 0, btnWidth, btnHeight, 8).stroke({ width: 2, color: "#000000" });
+        bg.pivot.set(btnWidth / 2, btnHeight / 2);
+        bg.position.set(x, y);
+        btn.addChild(bg);
+
+        const text = new Text({
+            text: label,
+            style: { fontSize: 25, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold' },
+        });
+        text.anchor.set(0.5, 0.5);
+        text.position.set(x, y);
+        btn.addChild(text);
+
+        btn.on('pointerover', () => {
+            gsap.to(bg, { tint: 0x2d3748, duration: 0.15 });
+            gsap.to(btn.scale, { x: 1.1, y: 1.1, duration: 0.15 });
+        });
+        btn.on('pointerout', () => {
+            gsap.to(bg, { tint: 0xffffff, duration: 0.15 });
+            gsap.to(btn.scale, { x: 1, y: 1, duration: 0.15 });
+        });
+
+        return { container: btn, bg };
+    }
+
+    public show(): Promise<GameConfigType> {
+        const width = GameConfig.REFERENCE_RESOLUTION.width;
+        const height = GameConfig.REFERENCE_RESOLUTION.height;
+
+        const logo = Sprite.from('game_logo_large');
+        logo.anchor.set(0.5, 0.5);
+        logo.scale.set(0.5, 0.5);
+        logo.position.set(width / 2, (height / 2) - 300);
+        logo.alpha = 0;
+        this.container.addChild(logo);
+
+        const btnWidth = 250;
+        const btnHeight = 60;
+        const centerX = width / 2;
+
+        const startBtn = MainMenu.createButton('Start Game', centerX, height / 2, btnWidth, btnHeight, "#1a202c");
+        this.container.addChild(startBtn.container);
+
+        const howToPlayBtn = MainMenu.createButton('How to Play', centerX, height / 2 + 80, btnWidth, btnHeight, "#1a202c");
+        this.container.addChild(howToPlayBtn.container);
+
+        const creditsBtn = MainMenu.createButton('Credits', centerX, height / 2 + 160, btnWidth, btnHeight, "#1a202c");
+        this.container.addChild(creditsBtn.container);
+
+        return new Promise((resolve) => {
+            gsap.to(logo, { alpha: 1, duration: 0.5, ease: 'power2.out' });
+            gsap.to(startBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.3 });
+            gsap.to(howToPlayBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.4 });
+            gsap.to(creditsBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.5 });
+
+            startBtn.container.on('pointerdown', () => {
+                this.showLevelSelect(resolve);
+            });
+
+            howToPlayBtn.container.on('pointerdown', () => {
+                this.showHowToPlay();
+            });
+
+            creditsBtn.container.on('pointerdown', () => {
+                this.showCredits();
+            });
+        });
+    }
+
+    private showLevelSelect(resolve: (config: GameConfigType) => void) {
+        const { width, height } = window.screen;
+
+        const overlay = new Container();
+        overlay.label = 'LevelSelectOverlay';
+        overlay.alpha = 0;
+
+        const bg = new Graphics();
+        bg.rect(-width, -height, width * 3, height * 3).fill({ color: 0x0f0f23, alpha: 0.95 });
+        bg.eventMode = 'static';
+        overlay.addChild(bg);
+
+        const title = new Text({
+            text: 'Select Difficulty',
+            style: {
+                fontSize: 50,
+                fill: 0xffffff,
+                fontFamily: 'monospace',
+                fontWeight: 'bold',
+                trim: true,
+                stroke: {
+                    color: "#000000",
+                    join: 'round',
+                    width: 5,
+                }
+            },
+        });
+        title.anchor.set(0.5, 0.5);
+        title.position.set(width / 2, height / 2 - 290);
+        overlay.addChild(title);
+
+        const levels: { label: string; preset: string; color: string }[] = [
+            { label: 'Easy', preset: 'small', color: "#81c784" },
+            { label: 'Normal', preset: 'medium', color: "#4fc3f7" },
+            { label: 'Hard', preset: 'large', color: "#ff8a65" },
+            { label: 'Nightmare', preset: 'massive', color: "#d63a3a" },
+        ];
+
+        const btnWidth = 300;
+        const btnHeight = 60;
+        const gap = 25;
+        const totalH = levels.length * btnHeight + (levels.length - 1) * gap;
+        const startY = (height - totalH) / 2 + 30;
+        const centerX = width / 2;
+
+        levels.forEach((lvl, i) => {
+            const y = startY + i * (btnHeight + gap) + btnHeight / 2;
+            const config = PRESETS[lvl.preset];
+            const btn = MainMenu.createButton(lvl.label, centerX, y, btnWidth, btnHeight, lvl.color);
+            overlay.addChild(btn.container);
+            btn.container.alpha = 0;
+
+            gsap.to(btn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + i * 0.1 });
+
+            const textChild = btn.container.children.find(c => c instanceof Text) as Text;
+
+            btn.container.on('pointerover', () => {
+                textChild.text = `${lvl.label} (${config.cols}×${config.rows})`;
+            });
+            btn.container.on('pointerout', () => {
+                textChild.text = lvl.label;
+            });
+
+            btn.container.on('pointerdown', () => {
+                const config = PRESETS[lvl.preset];
+                gsap.to(this.container, {
+                    alpha: 0,
+                    duration: 0.3,
+                    ease: 'power2.in',
+                    onComplete: () => {
+                        this.container.destroy({ children: true });
+                        resolve(config);
+                    },
+                });
+            });
+        });
+
+        const backBtn = MainMenu.createButton('Back', centerX, startY + totalH + 150, 200, 50, "#1a202c");
+        overlay.addChild(backBtn.container);
+        backBtn.container.alpha = 0;
+        gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + levels.length * 0.1 });
+
+        backBtn.container.on('pointerdown', () => {
+            gsap.to(overlay, {
+                alpha: 0,
+                duration: 0.3,
+                ease: 'power2.in',
+                onComplete: () => overlay.destroy({ children: true }),
+            });
+        });
+
+        this.container.addChild(overlay);
+        gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
+    }
+
+    private showHowToPlay() {
+        const { width, height } = window.screen;
+
+        const overlay = new Container();
+        overlay.label = 'HowToPlayOverlay';
+        overlay.alpha = 0;
+
+        const bg = new Graphics();
+        bg.rect(-width, -height, width * 3, height * 3).fill({ color: 0x0f0f23, alpha: 0.95 });
+        bg.eventMode = 'static';
+        overlay.addChild(bg);
+
+        const title = new Text({
+            text: 'How to Play',
+            style: {
+                fontSize: 44,
+                fill: 0xffffff,
+                fontFamily: 'monospace',
+                fontWeight: 'bold',
+                stroke: { color: '#000000', join: 'round', width: 5 },
+            },
+        });
+        title.anchor.set(0.5, 0);
+        title.position.set(width / 2, 40);
+        overlay.addChild(title);
+
+        const sections: { icon: string; title: string; desc: string }[] = [
+            { icon: '🖱️', title: 'Basics', desc: 'Left-click to reveal · Right-click to flag\nMiddle-click to use Insight · Click a number to chord reveal' },
+            { icon: '💣', title: 'Moving Mines', desc: 'After each move, some mines silently relocate\nto new unrevealed positions. The board is always shifting!' },
+            { icon: '💥', title: 'Distortion Mines', desc: 'Triggers a 30s countdown instead of instant death.\nNearby cells become confused with unreliable numbers.' },
+            { icon: '🛡️', title: 'Shields', desc: 'Collect to survive a mine hit. Defuses the mine\nand removes it. Adds +15s during countdown.' },
+            { icon: '🧲', title: 'Magnets', desc: 'Next click scans 3×3 area and marks a hidden mine.\nPauses countdown timer until your next move.' },
+            { icon: '👁️', title: 'Insight', desc: 'Middle-click to safely reveal any cell. If it\'s a mine,\nit gets flagged — but a new mine spawns elsewhere.' },
+            { icon: '☣️', title: 'Mutation Zone', desc: 'Appears after move 15 and grows over time.\nInside: numbers show safe neighbors instead of mines.' },
+        ];
+
+        const startY = 110;
+        const colWidth = width / 2;
+        const rowHeight = 160;
+        const cols = 2;
+
+        sections.forEach((sec, i) => {
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            const cx = colWidth * col + colWidth / 2;
+            const cy = startY + row * rowHeight + rowHeight / 2;
+
+            const icon = new Text({
+                text: sec.icon,
+                style: { fontSize: 30, fontFamily: 'monospace' },
+            });
+            icon.anchor.set(0.5, 0);
+            icon.position.set(cx, cy - 50);
+            icon.alpha = 0;
+            overlay.addChild(icon);
+
+            const heading = new Text({
+                text: sec.title,
+                style: { fontSize: 25, fill: 0x63b3ed, fontFamily: 'monospace', fontWeight: 'bold' },
+            });
+            heading.anchor.set(0.5, 0);
+            heading.position.set(cx, cy - 10);
+            heading.alpha = 0;
+            overlay.addChild(heading);
+
+            const desc = new Text({
+                text: sec.desc,
+                style: { fontSize: 20, fill: 0xaaaaaa, fontFamily: 'monospace', align: 'center', lineHeight: 22 },
+            });
+            desc.anchor.set(0.5, 0);
+            desc.position.set(cx, cy + 30);
+            desc.alpha = 0;
+            overlay.addChild(desc);
+
+            const delay = 0.1 + i * 0.08;
+            gsap.to(icon, { alpha: 1, duration: 0.3, ease: 'power2.out', delay });
+            gsap.to(heading, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: delay + 0.05 });
+            gsap.to(desc, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: delay + 0.1 });
+        });
+
+        const tip = new Text({
+            text: '⏳ Countdown: Distortion starts it · Shields add time · Magnets pause it · Reach 0 = Game Over!',
+            style: { fontSize: 25, fill: 0xf6ad55, fontFamily: 'monospace', align: 'center' },
+        });
+        tip.anchor.set(0.5, 0.5);
+        tip.position.set(width / 2, startY + Math.ceil(sections.length / cols) * rowHeight + 70);
+        tip.alpha = 0;
+        overlay.addChild(tip);
+        gsap.to(tip, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + sections.length * 0.08 });
+
+        const backBtn = MainMenu.createButton('Back', width / 2, height - 80, 200, 50, '#1a202c');
+        overlay.addChild(backBtn.container);
+        backBtn.container.alpha = 1;
+
+        this.container.addChild(overlay);
+        gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
+
+        backBtn.container.on('pointerdown', () => {
+            gsap.to(overlay, {
+                alpha: 0,
+                duration: 0.3,
+                ease: 'power2.in',
+                onComplete: () => overlay.destroy({ children: true }),
+            });
+        });
+    }
+
+    private showCredits() {
+        const { width, height } = window.screen;
+
+        const overlay = new Container();
+        overlay.label = 'CreditsOverlay';
+        overlay.alpha = 0;
+
+        const bg = new Graphics();
+        bg.rect(-width, -height, width * 3, height * 3).fill({ color: 0x0f0f23, alpha: 0.95 });
+        bg.eventMode = 'static';
+        overlay.addChild(bg);
+
+        const centerX = width / 2;
+        let curY = height / 2 - 400;
+        let delay = 0.1;
+        const step = 0.08;
+
+        const addText = (content: string, opts: { fontSize: number; fill: number; y: number; lineHeight?: number }) => {
+            const t = new Text({
+                text: content,
+                style: { fontSize: opts.fontSize, fill: opts.fill, fontFamily: 'monospace', align: 'center', fontWeight: 'bold', lineHeight: opts.lineHeight ?? opts.fontSize * 1.2 },
+            });
+            t.anchor.set(0.5, 0);
+            t.position.set(centerX, opts.y);
+            t.alpha = 0;
+            overlay.addChild(t);
+            gsap.to(t, { alpha: 1, duration: 0.3, ease: 'power2.out', delay });
+            delay += step;
+            return t;
+        };
+
+        addText('DETONA', { fontSize: 50, fill: 0xffffff, y: curY });
+        curY += 80;
+
+        addText('Advanced Minesweeper variant with dynamic mechanics,\npower-ups and countdown system.', { fontSize: 24, fill: 0xaaaaaa, y: curY, lineHeight: 32 });
+        curY += 100;
+
+        addText('—————————————————', { fontSize: 24, fill: 0x4a5568, y: curY });
+        curY += 50;
+
+        addText('Tech Stack', { fontSize: 30, fill: 0x63b3ed, y: curY });
+        curY += 50;
+
+        addText('PixiJS · TypeScript · GSAP · @pixi/sound · Vite · Tauri', { fontSize: 22, fill: 0xaaaaaa, y: curY });
+        curY += 60;
+
+        addText('—————————————————', { fontSize: 24, fill: 0x4a5568, y: curY });
+        curY += 50;
+
+        addText('© 2026 Black Hope. All rights reserved.', { fontSize: 22, fill: 0x888888, y: curY });
+        curY += 70;
+
+        const blackHopeLogo = Sprite.from('black_hope_logo_small');
+        blackHopeLogo.anchor.set(0.5, 0);
+        blackHopeLogo.position.set(centerX, curY);
+        blackHopeLogo.alpha = 0;
+        overlay.addChild(blackHopeLogo);
+        gsap.to(blackHopeLogo, { alpha: 1, duration: 0.3, ease: 'power2.out', delay });
+
+        const btnWidth = 200;
+        const btnHeight = 50;
+        const backBtn = MainMenu.createButton('Back', width / 2, height - 80, btnWidth, btnHeight, "#1a202c");
+        overlay.addChild(backBtn.container);
+        backBtn.container.alpha = 1;
+
+        this.container.addChild(overlay);
+        gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
+
+        backBtn.container.on('pointerdown', () => {
+            gsap.to(overlay, {
+                alpha: 0,
+                duration: 0.3,
+                ease: 'power2.in',
+                onComplete: () => overlay.destroy({ children: true }),
+            });
+        });
+    }
+}

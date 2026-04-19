@@ -1,6 +1,19 @@
 import type { GameConfig } from './interfaces';
 
-export const GAP = 5;
+// Orientation types for the game, used to determine layout and scaling based on device orientation
+export const ORIENTATION = {
+  landscape: "landscape",
+  portrait: "portrait",
+} as const;
+
+// Event names for the Broadcaster system, used for emitting and listening to various game events
+export const EVENTS = {
+  SCREEN_RESIZED: "screen:resized",
+  REGISTRY_ITEM_CHANGED: "registry:item:changed",
+  ASSETS_LOADED: "assets:loaded",
+} as const;
+
+export const GAP = 3;
 
 export const NUMBER_COLORS: Record<number, number> = {
   1: 0x4fc3f7,
@@ -24,13 +37,11 @@ export const MUTATED_NUMBER_COLORS: Record<number, number> = {
   8: 0x006633,
 };
 
-const presets: Record<string, GameConfig> = {
+export const PRESETS: Record<string, GameConfig> = {
   small:   { cols: 9,  rows: 9,  mines: 10,  movingMines: 1, distortionMines: 1, shields: 1, magnets: 1, insights: 1, mutationZone: false },
   medium:  { cols: 16, rows: 16, mines: 40,  movingMines: 2, distortionMines: 2, shields: 2, magnets: 2, insights: 2, mutationZone: true },
   large:   { cols: 30, rows: 16, mines: 99,  movingMines: 3, distortionMines: 3, shields: 3, magnets: 3, insights: 3, mutationZone: true },
   massive: { cols: 50, rows: 50, mines: 500, movingMines: 5, distortionMines: 5, shields: 5, magnets: 5, insights: 5, mutationZone: true },
 };
-
-export const CONFIG: GameConfig = presets.medium;
 
 export const DEV_MODE = false;
