@@ -17,4 +17,7 @@ export type ResultType =
     | 'magnet'
     | 'magnetPulse'
     | 'insightSafe'
-    | 'insightMine';
+    | 'insightMine'
+    | 'nomadMove'
+    | 'nomadTeleport'
+    | 'tooFar';

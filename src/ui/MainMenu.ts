@@ -1,7 +1,7 @@
 import { Application, Container, Graphics, Sprite, Text } from 'pixi.js';
 import gsap from 'gsap';
 import { GameConfig } from '../config';
-import { PRESETS } from '../shared';
+import { PRESETS, NOMAD_PRESETS } from '../shared';
 import type { GameConfig as GameConfigType } from '../shared';
 
 export class MainMenu {
@@ -84,7 +84,7 @@ export class MainMenu {
             gsap.to(creditsBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.5 });
 
             startBtn.container.on('pointerdown', () => {
-                this.showLevelSelect(resolve);
+                this.showModeSelect(resolve);
             });
 
             howToPlayBtn.container.on('pointerdown', () => {
@@ -95,6 +95,181 @@ export class MainMenu {
                 this.showCredits();
             });
         });
+    }
+
+    private showModeSelect(resolve: (config: GameConfigType) => void) {
+        const { width, height } = window.screen;
+
+        const overlay = new Container();
+        overlay.label = 'ModeSelectOverlay';
+        overlay.alpha = 0;
+
+        const bg = new Graphics();
+        bg.rect(-width, -height, width * 3, height * 3).fill({ color: 0x0f0f23, alpha: 0.95 });
+        bg.eventMode = 'static';
+        overlay.addChild(bg);
+
+        const title = new Text({
+            text: 'Select Mode',
+            style: {
+                fontSize: 50,
+                fill: 0xffffff,
+                fontFamily: 'monospace',
+                fontWeight: 'bold',
+                trim: true,
+                stroke: { color: '#000000', join: 'round', width: 5 },
+            },
+        });
+        title.anchor.set(0.5, 0.5);
+        title.position.set(width / 2, height / 2 - 200);
+        overlay.addChild(title);
+
+        const btnWidth = 300;
+        const btnHeight = 70;
+        const centerX = width / 2;
+
+        // Classic mode button
+        const classicBtn = MainMenu.createButton('💣 Classic', centerX, height / 2 - 40, btnWidth, btnHeight, '#1a202c');
+        overlay.addChild(classicBtn.container);
+        classicBtn.container.alpha = 0;
+        gsap.to(classicBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.2 });
+
+        const classicDesc = new Text({
+            text: 'The full Detona experience with all mechanics',
+            style: { fontSize: 18, fill: 0x888888, fontFamily: 'monospace', align: 'center' },
+        });
+        classicDesc.anchor.set(0.5, 0);
+        classicDesc.position.set(centerX, height / 2 + 5);
+        classicDesc.alpha = 0;
+        overlay.addChild(classicDesc);
+        gsap.to(classicDesc, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.25 });
+
+        // Nomad mode button
+        const nomadBtn = MainMenu.createButton('🧭 Nomad', centerX, height / 2 + 90, btnWidth, btnHeight, '#2d4a22');
+        overlay.addChild(nomadBtn.container);
+        nomadBtn.container.alpha = 0;
+        gsap.to(nomadBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.3 });
+
+        const nomadDesc = new Text({
+            text: 'Explore the board with limited visibility\nMove, reveal adjacent cells, teleport to survive',
+            style: { fontSize: 18, fill: 0x888888, fontFamily: 'monospace', align: 'center', lineHeight: 22 },
+        });
+        nomadDesc.anchor.set(0.5, 0);
+        nomadDesc.position.set(centerX, height / 2 + 135);
+        nomadDesc.alpha = 0;
+        overlay.addChild(nomadDesc);
+        gsap.to(nomadDesc, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.35 });
+
+        classicBtn.container.on('pointerdown', () => {
+            overlay.destroy({ children: true });
+            this.showLevelSelect(resolve);
+        });
+
+        nomadBtn.container.on('pointerdown', () => {
+            overlay.destroy({ children: true });
+            this.showNomadLevelSelect(resolve);
+        });
+
+        const backBtn = MainMenu.createButton('Back', centerX, height / 2 + 280, 200, 50, '#1a202c');
+        overlay.addChild(backBtn.container);
+        backBtn.container.alpha = 0;
+        gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.4 });
+
+        backBtn.container.on('pointerdown', () => {
+            gsap.to(overlay, {
+                alpha: 0,
+                duration: 0.3,
+                ease: 'power2.in',
+                onComplete: () => overlay.destroy({ children: true }),
+            });
+        });
+
+        this.container.addChild(overlay);
+        gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
+    }
+
+    private showNomadLevelSelect(resolve: (config: GameConfigType) => void) {
+        const { width, height } = window.screen;
+
+        const overlay = new Container();
+        overlay.label = 'NomadLevelSelectOverlay';
+        overlay.alpha = 0;
+
+        const bg = new Graphics();
+        bg.rect(-width, -height, width * 3, height * 3).fill({ color: 0x0f0f23, alpha: 0.95 });
+        bg.eventMode = 'static';
+        overlay.addChild(bg);
+
+        const title = new Text({
+            text: '🧭 Nomad — Select Size',
+            style: {
+                fontSize: 45,
+                fill: 0xffffff,
+                fontFamily: 'monospace',
+                fontWeight: 'bold',
+                trim: true,
+                stroke: { color: '#000000', join: 'round', width: 5 },
+            },
+        });
+        title.anchor.set(0.5, 0.5);
+        title.position.set(width / 2, height / 2 - 200);
+        overlay.addChild(title);
+
+        const levels: { label: string; preset: string; color: string }[] = [
+            { label: 'Small', preset: 'small', color: '#81c784' },
+            { label: 'Medium', preset: 'medium', color: '#4fc3f7' },
+        ];
+
+        const btnWidth = 300;
+        const btnHeight = 60;
+        const gap = 25;
+        const totalH = levels.length * btnHeight + (levels.length - 1) * gap;
+        const startY = height / 2 - totalH / 2 + 30;
+        const centerX = width / 2;
+
+        levels.forEach((lvl, i) => {
+            const y = startY + i * (btnHeight + gap) + btnHeight / 2;
+            const config = NOMAD_PRESETS[lvl.preset];
+            const btn = MainMenu.createButton(lvl.label, centerX, y, btnWidth, btnHeight, lvl.color);
+            overlay.addChild(btn.container);
+            btn.container.alpha = 0;
+
+            gsap.to(btn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + i * 0.1 });
+
+            const textChild = btn.container.children.find(c => c instanceof Text) as Text;
+
+            btn.container.on('pointerover', () => {
+                textChild.text = `${lvl.label} (${config.cols}×${config.rows})`;
+            });
+            btn.container.on('pointerout', () => {
+                textChild.text = lvl.label;
+            });
+
+            btn.container.on('pointerdown', () => {
+                gsap.to(this.container, {
+                    alpha: 0,
+                    duration: 0.3,
+                    ease: 'power2.in',
+                    onComplete: () => {
+                        this.container.destroy({ children: true });
+                        resolve(config);
+                    },
+                });
+            });
+        });
+
+        const backBtn = MainMenu.createButton('Back', centerX, startY + totalH + 100, 200, 50, '#1a202c');
+        overlay.addChild(backBtn.container);
+        backBtn.container.alpha = 0;
+        gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + levels.length * 0.1 });
+
+        backBtn.container.on('pointerdown', () => {
+            overlay.destroy({ children: true });
+            this.showModeSelect(resolve);
+        });
+
+        this.container.addChild(overlay);
+        gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
     }
 
     private showLevelSelect(resolve: (config: GameConfigType) => void) {
@@ -226,6 +401,8 @@ export class MainMenu {
             { icon: '🧲', title: 'Magnets', desc: 'Next click scans 3×3 area and marks a hidden mine.\nPauses countdown timer until your next move.' },
             { icon: '👁️', title: 'Insight', desc: 'Middle-click to safely reveal any cell. If it\'s a mine,\nit gets flagged — but a new mine spawns elsewhere.' },
             { icon: '☣️', title: 'Mutation Zone', desc: 'Appears after move 15 and grows over time.\nInside: numbers show safe neighbors instead of mines.' },
+            { icon: '🧭', title: 'Nomad Mode', desc: 'Explore the board with an avatar. You can only\nreveal cells adjacent to you. Click revealed cells to move.' },
+            { icon: '🌀', title: 'Teleport', desc: 'Press T then click a revealed cell to warp there (Nomad Mode only).\nAlso works via minimap. Limited charges — use wisely!' },
         ];
 
         const startY = 110;
@@ -277,7 +454,7 @@ export class MainMenu {
             style: { fontSize: 25, fill: 0xf6ad55, fontFamily: 'monospace', align: 'center' },
         });
         tip.anchor.set(0.5, 0.5);
-        tip.position.set(width / 2, startY + Math.ceil(sections.length / cols) * rowHeight + 70);
+        tip.position.set(width / 2, startY + Math.ceil(sections.length / cols) * rowHeight + 30);
         tip.alpha = 0;
         overlay.addChild(tip);
         gsap.to(tip, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + sections.length * 0.08 });

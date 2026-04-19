@@ -109,6 +109,12 @@ export class TooltipManager {
         });
         hud.mutationZoneText.on('pointerout', () => this.hide());
 
+        hud.teleportText.eventMode = 'static';
+        hud.teleportText.on('pointerover', () => {
+            this.show('Teleport: press T to enter teleport mode, then click any revealed cell to warp there. Limited charges. Also works via minimap click.', hud.teleportText.position.x, hud.teleportText.position.y);
+        });
+        hud.teleportText.on('pointerout', () => this.hide());
+
         // Grid cell tooltips
         gridContainer.on('pointermove', (e: FederatedPointerEvent) => {
             const local = gridContainer.toLocal(e.global);
@@ -121,8 +127,10 @@ export class TooltipManager {
             }
 
             const cell = board.cells[cy][cx];
-            const cellCenterX = gridContainer.x + (cx * cellSize) + (cellSize / 2);
-            const cellTopY = gridContainer.y + (cy * cellSize);
+            const localPt = { x: cx * cellSize + cellSize / 2, y: cy * cellSize };
+            const globalPt = gridContainer.toGlobal(localPt);
+            const cellCenterX = globalPt.x;
+            const cellTopY = globalPt.y;
 
             if (cell.state === CellState.Hidden && cell.magnetMarked) {
                 this.show('Magnet Marked: a mine is pinned here and cannot be moved.', cellCenterX, cellTopY);

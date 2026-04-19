@@ -41,12 +41,23 @@ export class Game {
     paused: false,
   };
 
+  // ── Nomad state ────────────────────────────────────────
+  private isNomadMode: boolean;
+  private nomadZoom = 2.0;
+  private avatarSprite: Text | null = null;
+  private nomadOverlay: Graphics | null = null;
+  private minimap: Graphics | null = null;
+  private minimapSize = 150;
+  private teleportMode = false;
+  private gridMask: Graphics | null = null;
+
   constructor(app: Application, config: GameConfigType) {
     this.app = app;
     this.config = config;
+    this.isNomadMode = config.mode === 'nomad';
     this.broadcast = Broadcast.getInstance();
     const { cols, rows } = config;
-    this.board = new Board(cols, rows, config.mines, config.movingMines, config.distortionMines, config.shields, config.magnets, config.insights, config.mutationZone);
+    this.board = new Board(cols, rows, config.mines, config.movingMines, config.distortionMines, config.shields, config.magnets, config.insights, config.mutationZone, this.isNomadMode, config.teleports ?? 0);
 
     const padding = 20;
     const headerHeight = 50;
@@ -70,6 +81,35 @@ export class Game {
     this.zoneOverlay.label = 'ZoneOverlay';
     this.zoneOverlay.position.set(-1.5, -1.5);
     this.gridContainer.addChild(this.zoneOverlay);
+
+    // Nomad visuals
+    if (this.isNomadMode) {
+      // Mask to prevent zoomed grid from covering HUD
+      this.gridMask = new Graphics();
+      this.gridMask.label = 'GridMask';
+      app.stage.addChild(this.gridMask);
+      this.gridContainer.mask = this.gridMask;
+
+      this.nomadOverlay = new Graphics();
+      this.nomadOverlay.label = 'NomadOverlay';
+      this.gridContainer.addChild(this.nomadOverlay);
+
+      this.avatarSprite = new Text({
+        text: '🧭',
+        style: { fontSize: Math.floor(this.cellSize * 0.7), trim: true },
+      });
+      this.avatarSprite.anchor.set(0.5, 0.5);
+      this.avatarSprite.label = 'NomadAvatar';
+      this.avatarSprite.visible = false;
+      this.gridContainer.addChild(this.avatarSprite);
+
+      this.minimap = new Graphics();
+      this.minimap.label = 'Minimap';
+      this.minimap.eventMode = 'static';
+      this.minimap.cursor = 'pointer';
+      this.minimap.on('pointerdown', (e: FederatedPointerEvent) => this.handleMinimapClick(e));
+      app.stage.addChild(this.minimap);
+    }
 
     this.backBtn = this.createBackButton();
     this.backBtn.label = 'BackButton';
@@ -104,9 +144,224 @@ export class Game {
     const gridOffsetY = Math.floor(GameConfig.REFERENCE_RESOLUTION.height / 2) - Math.floor(totalHeight / 2) + (headerHeight * 1.5) + footerHeight;
     const headerY = gridOffsetY - headerHeight + 25;
 
-    this.gridContainer.position.set(gridOffsetX, gridOffsetY);
-    this.hud.layout(gridWidth, gridHeight, gridOffsetX, gridOffsetY, headerY);
-    this.backBtn.position.set(gridOffsetX, headerY - 90);
+    if (this.isNomadMode) {
+      // Nomad: camera follows avatar, pivot-based zoom
+      const screenCenterX = GameConfig.REFERENCE_RESOLUTION.width / 2;
+      const screenCenterY = GameConfig.REFERENCE_RESOLUTION.height / 2 + 25;
+      this.gridContainer.position.set(screenCenterX, screenCenterY);
+      this.updateNomadCamera(false);
+
+      // Update grid mask to clip between HUD top and bottom bands
+      if (this.gridMask) {
+        const maskTop = 65;
+        const maskBottom = GameConfig.REFERENCE_RESOLUTION.height - 45;
+        const maskLeft = 160;
+        const maskRight = GameConfig.REFERENCE_RESOLUTION.width - 190;
+        this.gridMask.clear();
+        this.gridMask.rect(maskLeft, maskTop, maskRight - maskLeft, maskBottom - maskTop)
+          .fill({ color: 0xffffff });
+      }
+
+      // Minimap position
+      if (this.minimap) {
+        this.minimap.position.set(
+          GameConfig.REFERENCE_RESOLUTION.width - this.minimapSize - 35,
+          120,
+        );
+      }
+    } else {
+      this.gridContainer.position.set(gridOffsetX, gridOffsetY);
+    }
+
+    this.hud.layout(gridWidth, gridHeight, gridOffsetX, gridOffsetY, headerY, this.isNomadMode);
+
+    if (this.isNomadMode) {
+      this.backBtn.position.set(30, 70);
+    } else {
+      this.backBtn.position.set(gridOffsetX, headerY - 90);
+    }
+  }
+
+  // ── Nomad Camera & Visuals ──────────────────────────────
+
+  private updateNomadCamera(animate = true) {
+    if (!this.isNomadMode) return;
+    const pos = this.board.nomadPos;
+    const cs = this.cellSize;
+
+    if (pos) {
+      const targetX = pos.x * cs + cs / 2;
+      const targetY = pos.y * cs + cs / 2;
+
+      if (animate) {
+        gsap.to(this.gridContainer.pivot, {
+          x: targetX, y: targetY,
+          duration: 0.25, ease: 'power2.out',
+        });
+      } else {
+        this.gridContainer.pivot.set(targetX, targetY);
+      }
+    } else {
+      // Before first click: center on board
+      const { cols, rows } = this.config;
+      this.gridContainer.pivot.set((cols * cs) / 2, (rows * cs) / 2);
+    }
+
+    const targetScale = this.nomadZoom;
+    if (animate) {
+      gsap.to(this.gridContainer.scale, {
+        x: targetScale, y: targetScale,
+        duration: 0.2, ease: 'power2.out',
+      });
+    } else {
+      this.gridContainer.scale.set(targetScale, targetScale);
+    }
+  }
+
+  private updateAvatarSprite() {
+    if (!this.avatarSprite || !this.isNomadMode) return;
+    const pos = this.board.nomadPos;
+    if (!pos) {
+      this.avatarSprite.visible = false;
+      return;
+    }
+    this.avatarSprite.visible = true;
+    const cs = this.cellSize;
+    const targetX = pos.x * cs + cs / 2 - 1.5;
+    const targetY = pos.y * cs + cs / 2 - 1.5;
+
+    gsap.to(this.avatarSprite, {
+      x: targetX, y: targetY,
+      duration: 0.15, ease: 'power2.out',
+    });
+  }
+
+  private updateNomadOverlay() {
+    if (!this.nomadOverlay || !this.isNomadMode) return;
+    this.nomadOverlay.clear();
+    const pos = this.board.nomadPos;
+    if (!pos) return;
+
+    const cs = this.cellSize;
+    const { cols, rows } = this.config;
+
+    // Highlight adjacent cells
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx === 0 && dy === 0) continue;
+        const nx = pos.x + dx;
+        const ny = pos.y + dy;
+        if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) continue;
+        const cell = this.board.cells[ny][nx];
+        if (cell.state === CellState.Hidden) {
+          this.nomadOverlay.rect(nx * cs + 1, ny * cs + 1, cs - 2, cs - 2)
+            .stroke({ width: 1.5, color: 0x63b3ed, alpha: 0.6 });
+        }
+      }
+    }
+  }
+
+  private updateNomadFog() {
+    if (!this.isNomadMode) return;
+    const pos = this.board.nomadPos;
+    const { cols, rows } = this.config;
+    const maxVisible = 3;
+
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const sprite = this.sprites[y][x];
+        if (!pos) {
+          sprite.alpha = 1;
+          continue;
+        }
+        const dist = Math.max(Math.abs(x - pos.x), Math.abs(y - pos.y));
+        if (dist <= maxVisible) {
+          sprite.alpha = 1;
+        } else {
+          sprite.alpha = Math.max(0.08, 1 - (dist - maxVisible) * 0.25);
+        }
+      }
+    }
+  }
+
+  private updateMinimap() {
+    if (!this.minimap || !this.isNomadMode) return;
+    this.minimap.clear();
+
+    const { cols, rows } = this.config;
+    const size = this.minimapSize;
+    const cellW = size / cols;
+    const cellH = size / rows;
+
+    // Background
+    this.minimap.rect(0, 0, size, size).fill({ color: 0x0f0f23, alpha: 0.85 });
+    this.minimap.rect(0, 0, size, size).stroke({ width: 1, color: 0x4a5568 });
+
+    // Cells
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const cell = this.board.cells[y][x];
+        let color = 0x2d3748; // hidden
+        let alpha = 0.3;
+        if (cell.state === CellState.Revealed) {
+          color = cell.mine ? 0xe53e3e : 0x4a5568;
+          alpha = 0.8;
+        } else if (cell.state === CellState.Flagged) {
+          color = 0xe53e3e;
+          alpha = 0.6;
+        }
+        this.minimap.rect(x * cellW, y * cellH, cellW - 0.5, cellH - 0.5)
+          .fill({ color, alpha });
+      }
+    }
+
+    // Avatar position
+    const pos = this.board.nomadPos;
+    if (pos) {
+      const ax = pos.x * cellW + cellW / 2;
+      const ay = pos.y * cellH + cellH / 2;
+      const r = Math.max(2, Math.min(cellW, cellH) * 0.8);
+      this.minimap.circle(ax, ay, r).fill({ color: 0x4fc3f7, alpha: 1 });
+    }
+
+    // Teleport mode indicator
+    if (this.teleportMode) {
+      this.minimap.rect(0, 0, size, size).stroke({ width: 2, color: 0xa78bfa, alpha: 0.8 });
+    }
+  }
+
+  private handleMinimapClick(e: FederatedPointerEvent) {
+    if (!this.minimap || !this.isNomadMode || this.board.gameOver) return;
+    const local = this.minimap.toLocal(e.global);
+    const { cols, rows } = this.config;
+    const cellW = this.minimapSize / cols;
+    const cellH = this.minimapSize / rows;
+    const cx = Math.floor(local.x / cellW);
+    const cy = Math.floor(local.y / cellH);
+    if (cx < 0 || cx >= cols || cy < 0 || cy >= rows) return;
+
+    // Minimap click = teleport
+    if (this.board.teleportCharges > 0) {
+      const result = this.board.nomadTeleport(cx, cy);
+      if (result === 'nomadTeleport') {
+        this.playTeleportAnimation();
+        this.updateNomadCamera();
+        this.updateView();
+        this.updateAvatarSprite();
+      }
+    }
+  }
+
+  private playTeleportAnimation() {
+    if (!this.avatarSprite) return;
+    // Quick flash effect
+    gsap.fromTo(this.avatarSprite, { alpha: 0.2 }, {
+      alpha: 1, duration: 0.3, ease: 'power2.out',
+    });
+    gsap.fromTo(this.avatarSprite.scale, { x: 0.3, y: 0.3 }, {
+      x: 1, y: 1, duration: 0.3, ease: 'back.out(1.7)',
+    });
+    sound.play('collect', { volume: 0.5 });
   }
 
   // ── Input ──────────────────────────────────────────────
@@ -120,6 +375,29 @@ export class Game {
     this.gridContainer.hitArea = new Rectangle(0, 0, gridW, gridH);
     this.gridContainer.cursor = 'pointer';
 
+    // Nomad: mouse wheel zoom
+    if (this.isNomadMode) {
+      this.gridContainer.on('wheel', (e: WheelEvent) => {
+        const delta = e.deltaY > 0 ? -0.2 : 0.2;
+        this.nomadZoom = Math.max(1.0, Math.min(3.5, this.nomadZoom + delta));
+        this.updateNomadCamera();
+      });
+
+      // T key = teleport mode toggle
+      const keyHandler = (e: KeyboardEvent) => {
+        if (e.key === 't' || e.key === 'T') {
+          if (this.board.teleportCharges > 0 && !this.board.gameOver) {
+            this.teleportMode = !this.teleportMode;
+            this.gridContainer.cursor = this.teleportMode ? 'crosshair' : 'pointer';
+            this.updateMinimap();
+          }
+        }
+      };
+      window.addEventListener('keydown', keyHandler);
+      // Store for cleanup
+      (this as any)._nomadKeyHandler = keyHandler;
+    }
+
     this.gridContainer.on('pointerdown', (e: FederatedPointerEvent) => {
       const local = this.gridContainer.toLocal(e.global);
       const cx = Math.floor(local.x / this.cellSize);
@@ -127,6 +405,38 @@ export class Game {
       if (cx < 0 || cx >= cols || cy < 0 || cy >= rows) return;
 
       if (this.insightLocked) return;
+
+      // Nomad: teleport mode — left click on revealed cell
+      if (this.isNomadMode && this.teleportMode && e.button === 0) {
+        if (this.board.teleportCharges > 0) {
+          const result = this.board.nomadTeleport(cx, cy);
+          if (result === 'nomadTeleport') {
+            this.teleportMode = false;
+            this.gridContainer.cursor = 'pointer';
+            this.playTeleportAnimation();
+            this.updateNomadCamera();
+            this.updateView();
+            this.updateAvatarSprite();
+          }
+        }
+        return;
+      }
+
+      // Nomad: left click on revealed cell = move avatar (free)
+      if (this.isNomadMode && e.button === 0) {
+        const cell = this.board.cells[cy][cx];
+        if (cell.state === CellState.Revealed) {
+          const result = this.board.nomadMove(cx, cy);
+          if (result === 'nomadMove') {
+            this.updateNomadCamera();
+            this.updateAvatarSprite();
+            this.updateNomadOverlay();
+            this.updateNomadFog();
+            this.updateMinimap();
+            return;
+          }
+        }
+      }
 
       if (e.button === 1) {
         // Middle click — Insight
@@ -171,6 +481,15 @@ export class Game {
             }
 
             this.updateView();
+
+            // Nomad: update after insight
+            if (this.isNomadMode) {
+              this.updateNomadCamera();
+              this.updateAvatarSprite();
+              this.updateNomadOverlay();
+              this.updateNomadFog();
+              this.updateMinimap();
+            }
           },
         );
         return;
@@ -220,6 +539,15 @@ export class Game {
         }
 
         this.flashChangedNumbers(snapshot);
+
+        // Nomad: update camera/avatar/fog after reveal
+        if (this.isNomadMode) {
+          this.updateNomadCamera();
+          this.updateAvatarSprite();
+          this.updateNomadOverlay();
+          this.updateNomadFog();
+          this.updateMinimap();
+        }
       } else if (e.button === 2) {
         this.board.toggleFlag(cx, cy);
         this.updateView();
@@ -290,8 +618,16 @@ export class Game {
   private updateView() {
     TextureManager.updateGridSprites(this.config.rows, this.config.cols, DEV_MODE, this.board.cells, this.sprites, this.textures);
     this.hud.update(this.board, this.config);
-    this.gridContainer.cursor = this.board.magnetActive ? this.magnetCursor : 'pointer';
+    this.gridContainer.cursor = this.board.magnetActive ? this.magnetCursor : (this.teleportMode ? 'crosshair' : 'pointer');
     this.drawZoneOverlay();
+
+    if (this.isNomadMode) {
+      this.hud.updateNomadTeleports(this.board.teleportCharges);
+      this.updateAvatarSprite();
+      this.updateNomadOverlay();
+      this.updateNomadFog();
+      this.updateMinimap();
+    }
   }
 
   private drawZoneOverlay() {
@@ -381,6 +717,19 @@ export class Game {
     this.countdownState = { active: false, remaining: 0, lastTick: 0, paused: false };
     this.hud.reset(this.config);
     this.distortion.deactivate(this.hud.gameLogo);
+
+    // Nomad reset
+    if (this.isNomadMode) {
+      this.nomadZoom = 2.0;
+      this.teleportMode = false;
+      this.gridContainer.cursor = 'pointer';
+      if (this.avatarSprite) this.avatarSprite.visible = false;
+      this.updateNomadCamera(false);
+      this.updateNomadOverlay();
+      this.updateNomadFog();
+      this.updateMinimap();
+    }
+
     this.updateView();
   }
 

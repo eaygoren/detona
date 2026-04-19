@@ -21,6 +21,8 @@ export interface GameConfig {
     magnets: number;
     insights: number;
     mutationZone: boolean;
+    mode?: 'classic' | 'nomad';
+    teleports?: number;
 }
 
 export interface Cell {

@@ -44,4 +44,9 @@ export const PRESETS: Record<string, GameConfig> = {
   massive: { cols: 50, rows: 50, mines: 500, movingMines: 5, distortionMines: 5, shields: 5, magnets: 5, insights: 5, mutationZone: true },
 };
 
+export const NOMAD_PRESETS: Record<string, GameConfig> = {
+  small:  { cols: 9,  rows: 9,  mines: 10, movingMines: 0, distortionMines: 0, shields: 1, magnets: 1, insights: 1, mutationZone: false, mode: 'nomad', teleports: 5 },
+  medium: { cols: 16, rows: 16, mines: 40, movingMines: 0, distortionMines: 0, shields: 2, magnets: 2, insights: 2, mutationZone: true,  mode: 'nomad', teleports: 5 },
+};
+
 export const DEV_MODE = false;

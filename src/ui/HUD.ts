@@ -14,6 +14,7 @@ export class HUD {
     public readonly movingMineText: Text;
     public readonly mutationZoneText: Text;
     public readonly volumeText: Text;
+    public readonly teleportText: Text;
     public readonly gameLogo: Sprite;
 
     private muted = false;
@@ -115,6 +116,22 @@ export class HUD {
         this.distortionMineText.label = 'DistortionMineText';
         this.distortionMineText.anchor.set(0.5, 0.5);
         app.stage.addChild(this.distortionMineText);
+
+        const teleports = (config as any).teleports ?? 0;
+        this.teleportText = new Text({
+            text: `🌀 ${teleports}`,
+            style: { fontSize: 20, fill: 0xa78bfa, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+        });
+        this.teleportText.label = 'TeleportText';
+        this.teleportText.anchor.set(0.5, 0.5);
+        this.teleportText.visible = config.mode === 'nomad';
+        app.stage.addChild(this.teleportText);
+
+        // In Nomad mode, hide classic-only indicators
+        if (config.mode === 'nomad') {
+            this.movingMineText.visible = false;
+            this.distortionMineText.visible = false;
+        }
     }
 
     private toggleMute() {
@@ -150,6 +167,10 @@ export class HUD {
         }
     }
 
+    public updateNomadTeleports(charges: number) {
+        this.teleportText.text = `🌀 ${charges}`;
+    }
+
     public reset(config: GameConfig) {
         this.timerText.style.fill = 0xffffff;
         this.timerText.text = '⏱ 0:00';
@@ -166,13 +187,46 @@ export class HUD {
         } else {
             this.mutationZoneText.visible = false;
         }
+
+        if (config.mode === 'nomad') {
+            this.teleportText.text = `🌀 ${(config as any).teleports ?? 0}`;
+            this.teleportText.visible = true;
+        } else {
+            this.teleportText.visible = false;
+        }
     }
 
     public layout(
         gridWidth: number, gridHeight: number,
         gridOffsetX: number, gridOffsetY: number,
         headerY: number,
+        nomadMode = false,
     ) {
+        if (nomadMode) {
+            // Nomad: position HUD relative to screen edges, not grid
+            const refW = 1920;
+            const refH = 1080;
+            const topY = 25;
+            const bottomY = refH - 10;
+
+            this.mineCountText.position.set(30, topY);
+            this.timerText.position.set(refW - 30, topY);
+            this.statusText.position.set(refW / 2, topY);
+            this.volumeText.position.set(refW - 65, topY + 50);
+            this.gameLogo.position.set(refW / 2, topY - 5);
+            this.gameLogo.visible = false;
+            this.mutationZoneText.visible = this.mutationZoneText.text !== '';
+
+            const nomadIndicators: Text[] = [this.insightText, this.magnetText, this.shieldText, this.teleportText];
+            if (this.mutationZoneText.visible) nomadIndicators.push(this.mutationZoneText);
+            const totalW = refW * 0.5;
+            const startX = (refW - totalW) / 2;
+            const indicatorSpacing = totalW / (nomadIndicators.length + 1);
+            nomadIndicators.forEach((t, i) => t.position.set(startX + indicatorSpacing * (i + 1), bottomY));
+
+            return;
+        }
+
         this.mineCountText.position.set(gridOffsetX, headerY);
         this.timerText.position.set(gridOffsetX + gridWidth - 5, headerY);
         this.statusText.position.set(gridOffsetX + (gridWidth / 2) - 2, headerY - 5);
@@ -187,5 +241,12 @@ export class HUD {
         // Medium+: all 5 evenly spaced on one row
         const spacing = gridWidth / (indicators.length + 1);
         indicators.forEach((t, i) => t.position.set(gridOffsetX + (spacing * (i + 1)) - 40 + (17 * i), footerY));
+
+        // Teleport text: next to insight in nomad mode
+        if (this.teleportText.visible) {
+            const nomadIndicators = [this.insightText, this.magnetText, this.shieldText, this.teleportText];
+            const nomadSpacing = gridWidth / (nomadIndicators.length + 1);
+            nomadIndicators.forEach((t, i) => t.position.set(gridOffsetX + (nomadSpacing * (i + 1)) - 30 + (12 * i), footerY));
+        }
     }
 }

@@ -25,7 +25,13 @@ export class Board {
     private revealDepth = 0;
     private skipNextMove = false;
 
-    constructor(width: number, height: number, mineCount: number, movingMines = 0, distortionMines = 0, shields = 0, magnets = 0, insights = 0, mutationZone = false) {
+    // ── Nomad state ────────────────────────────────────────
+    private readonly _nomadEnabled: boolean;
+    private _nomadPos: { x: number; y: number } | null = null;
+    private _teleportCharges: number;
+    private readonly _teleportChargesMax: number;
+
+    constructor(width: number, height: number, mineCount: number, movingMines = 0, distortionMines = 0, shields = 0, magnets = 0, insights = 0, mutationZone = false, nomad = false, teleports = 0) {
         this._width = width;
         this._height = height;
         this._mineCount = mineCount;
@@ -37,6 +43,9 @@ export class Board {
         this._insightCharges = insights;
         this._insightChargesMax = insights;
         this._mutationZoneEnabled = mutationZone;
+        this._nomadEnabled = nomad;
+        this._teleportCharges = teleports;
+        this._teleportChargesMax = teleports;
         this.reset();
     }
 
@@ -56,6 +65,39 @@ export class Board {
     public get mutationZone(): { cx: number; cy: number; radius: number } | null { return this._mutationZone; }
     public get moveCount(): number { return this._moveCount; }
     public get mutationZoneEnabled(): boolean { return this._mutationZoneEnabled; }
+
+    // ── Nomad Accessors ────────────────────────────────────
+    public get nomadEnabled(): boolean { return this._nomadEnabled; }
+    public get nomadPos(): { x: number; y: number } | null { return this._nomadPos; }
+    public get teleportCharges(): number { return this._teleportCharges; }
+
+    public isNomadAdjacent(x: number, y: number): boolean {
+        if (!this._nomadEnabled) return true;
+        if (!this._nomadPos) return true; // first click
+        const dx = Math.abs(x - this._nomadPos.x);
+        const dy = Math.abs(y - this._nomadPos.y);
+        return dx <= 1 && dy <= 1 && !(dx === 0 && dy === 0);
+    }
+
+    public isNomadStuck(): boolean {
+        if (!this._nomadEnabled || !this._nomadPos) return false;
+        let hasAdjacentHidden = false;
+        this.forEachNeighbor(this._nomadPos.x, this._nomadPos.y, (nx, ny) => {
+            if (this._cells[ny][nx].state === CellState.Hidden) hasAdjacentHidden = true;
+        });
+        // Also check if there are any revealed neighbors to move to that have hidden neighbors
+        if (hasAdjacentHidden) return false;
+        // No hidden neighbors — check if there are revealed neighbors with hidden neighbors
+        let canReachHidden = false;
+        this.forEachNeighbor(this._nomadPos.x, this._nomadPos.y, (nx, ny) => {
+            if (this._cells[ny][nx].state === CellState.Revealed) {
+                this.forEachNeighbor(nx, ny, (nnx, nny) => {
+                    if (this._cells[nny][nnx].state === CellState.Hidden) canReachHidden = true;
+                });
+            }
+        });
+        return !canReachHidden;
+    }
 
     public snapshotRevealedNumbers(): Map<string, number> {
         const snap = new Map<string, number>();
@@ -98,6 +140,8 @@ export class Board {
         this._triggeredDistortions = 0;
         this._mutationZone = null;
         this._moveCount = 0;
+        this._nomadPos = null;
+        this._teleportCharges = this._teleportChargesMax;
         this._cells = [];
         for (let y = 0; y < this._height; y++) {
             this._cells[y] = [];
@@ -122,6 +166,9 @@ export class Board {
     public reveal(x: number, y: number, directClick = false): ResultType {
         if (this._gameOver) return 'already';
 
+        // Nomad: only adjacent cells can be revealed by direct click
+        if (this._nomadEnabled && directClick && !this.isNomadAdjacent(x, y)) return 'tooFar';
+
         const cell = this._cells[y][x];
         if (cell.state !== CellState.Hidden) return 'already';
 
@@ -129,6 +176,7 @@ export class Board {
             this.placeMines(x, y);
             this.firstClick = false;
             this.skipNextMove = true;
+            if (this._nomadEnabled) this._nomadPos = { x, y };
         }
 
         // Magnetic pulse: scan 3x3 area and mark a random mine before revealing
@@ -198,7 +246,14 @@ export class Board {
         }
 
         if (pickedMagnet) return 'magnet';
-        return pickedShield ? 'shield' : 'safe';
+        if (pickedShield) return 'shield';
+
+        // Nomad: move avatar to revealed cell
+        if (this._nomadEnabled && directClick && this._nomadPos) {
+            this._nomadPos = { x, y };
+        }
+
+        return 'safe';
     }
 
     public chordReveal(x: number, y: number): ResultType {
@@ -258,6 +313,7 @@ export class Board {
 
     public toggleFlag(x: number, y: number) {
         if (this._gameOver) return;
+        if (this._nomadEnabled && !this.isNomadAdjacent(x, y)) return;
         const cell = this._cells[y][x];
         if (cell.state === CellState.Hidden) {
             cell.state = CellState.Flagged;
@@ -269,6 +325,7 @@ export class Board {
     public insightReveal(x: number, y: number): ResultType {
         if (this._gameOver) return 'already';
         if (this._insightCharges <= 0) return 'already';
+        if (this._nomadEnabled && !this.isNomadAdjacent(x, y)) return 'tooFar';
         const cell = this._cells[y][x];
         if (cell.state !== CellState.Hidden) return 'already';
 
@@ -276,6 +333,7 @@ export class Board {
             this.placeMines(x, y);
             this.firstClick = false;
             this.skipNextMove = true;
+            if (this._nomadEnabled) this._nomadPos = { x, y };
         }
 
         this._insightCharges--;
@@ -328,6 +386,26 @@ export class Board {
         this._cells[target.y][target.x].mine = true;
         this._mineCount++;
         this.recalculateAllNumbers();
+    }
+
+    // ── Nomad Actions ────────────────────────────────────────
+
+    public nomadMove(x: number, y: number): ResultType {
+        if (!this._nomadEnabled || !this._nomadPos || this._gameOver) return 'already';
+        const cell = this._cells[y][x];
+        if (cell.state !== CellState.Revealed) return 'already';
+        this._nomadPos = { x, y };
+        return 'nomadMove';
+    }
+
+    public nomadTeleport(x: number, y: number): ResultType {
+        if (!this._nomadEnabled || this._gameOver) return 'already';
+        if (this._teleportCharges <= 0) return 'already';
+        const cell = this._cells[y][x];
+        if (cell.state !== CellState.Revealed) return 'already';
+        this._teleportCharges--;
+        this._nomadPos = { x, y };
+        return 'nomadTeleport';
     }
 
     // ── Placement ──────────────────────────────────────────
