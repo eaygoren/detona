@@ -44,7 +44,7 @@ export class Game {
 
   // ── Nomad state ────────────────────────────────────────
   private isNomadMode: boolean;
-  private nomadZoom = 2.0;
+  private nomadZoom = 1.0;
   private avatarSprite: Text | null = null;
   private nomadOverlay: Graphics | null = null;
   private minimap: Graphics | null = null;
@@ -58,7 +58,7 @@ export class Game {
     this.isNomadMode = config.mode === 'nomad';
     this.broadcast = Broadcast.getInstance();
     const { cols, rows } = config;
-    this.board = new Board(cols, rows, config.mines, config.movingMines, config.distortionMines, config.shields, config.magnets, config.insights, config.mutationZone, this.isNomadMode, config.teleports ?? 0);
+    this.board = new Board(cols, rows, config.mines, config.movingMines, config.distortionMines, config.shields, config.magnets, config.insights, config.mutationZone, this.isNomadMode, config.teleports ?? 0, config.stamina ?? 0, config.tunnels ?? 0, config.fuzzyZoneSize ?? 0);
 
     const padding = 20;
     const headerHeight = 50;
@@ -198,7 +198,7 @@ export class Game {
       if (animate) {
         gsap.to(this.gridContainer.pivot, {
           x: targetX, y: targetY,
-          duration: 0.25, ease: 'power2.out',
+          duration: 0.2, ease: 'power2.out',
         });
       } else {
         this.gridContainer.pivot.set(targetX, targetY);
@@ -234,7 +234,7 @@ export class Game {
 
     gsap.to(this.avatarSprite, {
       x: targetX, y: targetY,
-      duration: 0.15, ease: 'power2.out',
+      duration: 0.2, ease: 'power2.out',
     });
   }
 
@@ -256,10 +256,23 @@ export class Game {
         if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) continue;
         const cell = this.board.cells[ny][nx];
         if (cell.state === CellState.Hidden) {
-          this.nomadOverlay.rect(nx * cs + 1, ny * cs + 1, cs - 2, cs - 2)
+          this.nomadOverlay.roundRect(nx * cs + 1, ny * cs + 1, cs - 2, cs - 2, 5)
             .stroke({ width: 1.5, color: "#7bff00", alpha: 0.6 });
         }
       }
+    }
+
+    // Trail markers (bottom-right corner, purple)
+    const trail = this.board.trail;
+    const trailLen = trail.length;
+    for (let i = 0; i < trailLen; i++) {
+      const t = trail[i];
+      const age = trailLen - i; // 1 = newest, trailLen = oldest
+      const alpha = age === 1 ? 0.8 : age === 2 ? 0.5 : 0.25;
+      const dotX = t.x * cs + cs - cs * 0.2;
+      const dotY = t.y * cs + cs - cs * 0.2;
+      const r = Math.max(2, cs * 0.08);
+      this.nomadOverlay.circle(dotX, dotY, r).fill({ color: 0xa78bfa, alpha });
     }
   }
 
@@ -294,11 +307,60 @@ export class Game {
     // Speed: faster for longer paths (cap per-step duration)
     const stepDuration = Math.max(0.04, Math.min(0.1, 0.6 / path.length));
 
+    // Snapshot trail before walking — these cells are free
+    const trailSnapshot = new Set(this.board.trail.map(p => `${p.x},${p.y}`));
+    const startPos = this.board.nomadPos;
+
     const tl = gsap.timeline({
       onComplete: () => {
         this.nomadMoving = false;
+
+        // Build trail from the walked path: start + all steps except last (destination)
+        // Then take the last TRAIL_MAX entries
+        const visited: { x: number; y: number }[] = [];
+        if (startPos) visited.push(startPos);
+        for (let i = 0; i < path.length - 1; i++) visited.push(path[i]);
+        this.board.clearTrails();
+        const trailStart = Math.max(0, visited.length - 3);
+        for (let i = trailStart; i < visited.length; i++) {
+          this.board.pushTrail(visited[i].x, visited[i].y);
+        }
+
         this.updateNomadOverlay();
         this.updateMinimap();
+
+        // Update stamina display
+        if (this.board.staminaMax > 0) {
+          this.hud.updateNomadStamina(this.board.stamina);
+
+          // Stamina depleted = game over
+          if (this.board.stamina <= 0) {
+            this.timerRunning = false;
+            this.board.triggerGameOver();
+            this.hud.statusText.text = '💀';
+            this.updateView();
+            sound.play('explosion', { volume: 0.5 });
+            const origX = this.gridContainer.x;
+            gsap.to(this.gridContainer, {
+              x: origX + 6, duration: 0.04, repeat: 7, yoyo: true, ease: 'power1.inOut',
+              onComplete: () => { this.gridContainer.x = origX; },
+            });
+            return;
+          }
+        }
+
+        // Check if landed on a tunnel
+        if (path.length > 0) {
+          const finalPos = path[path.length - 1];
+          const finalCell = this.board.cells[finalPos.y][finalPos.x];
+          if (finalCell.tunnel > 0) {
+            const partner = this.board.getTunnelPartner(finalPos.x, finalPos.y);
+            if (partner && this.board.cells[partner.y][partner.x].state === CellState.Revealed) {
+              this.board.nomadTunnelTravel(partner.x, partner.y);
+              this.playTunnelAnimation(partner);
+            }
+          }
+        }
       },
     });
 
@@ -307,8 +369,9 @@ export class Game {
       const ty = step.y * cs + cs / 2 - 1.5;
 
       tl.call(() => {
-        // Move board state each step
-        this.board.nomadMove(step.x, step.y);
+        // Move board state each step — trail steps are free
+        const isFree = trailSnapshot.has(`${step.x},${step.y}`);
+        this.board.nomadMove(step.x, step.y, isFree);
         this.updateNomadFog();
       }, [], i * stepDuration);
 
@@ -328,17 +391,18 @@ export class Game {
       }, i * stepDuration);
     });
 
-    // Slight ease at the very end
-    tl.to(this.gridContainer.scale, {
-      x: this.nomadZoom, y: this.nomadZoom,
-      duration: 0.15, ease: 'power2.out',
-    }, '>-0.05');
+    // Only add settle effects for longer paths
+    if (path.length > 2) {
+      tl.to(this.gridContainer.scale, {
+        x: this.nomadZoom, y: this.nomadZoom,
+        duration: 0.12, ease: 'power2.out',
+      }, '>-0.05');
 
-    // Gentle settle bounce on avatar
-    tl.fromTo(this.avatarSprite.scale, { x: 1.15, y: 0.9 }, {
-      x: 1, y: 1,
-      duration: 0.15, ease: 'back.out(2)',
-    }, '>-0.08');
+      tl.fromTo(this.avatarSprite.scale, { x: 1.1, y: 0.95 }, {
+        x: 1, y: 1,
+        duration: 0.1, ease: 'back.out(1.5)',
+      }, '>-0.06');
+    }
   }
 
   private updateMinimap() {
@@ -381,6 +445,26 @@ export class Game {
       this.minimap.circle(ax, ay, r).fill({ color: 0x4fc3f7, alpha: 1 });
     }
 
+    // Tunnel portals on minimap
+    const tunnelColors = [0x00bfff, 0xff6b35];
+    this.board.tunnelPairs.forEach((pair, idx) => {
+      const color = tunnelColors[idx] ?? 0x00bfff;
+      for (const p of pair) {
+        const cell = this.board.cells[p.y][p.x];
+        if (cell.state === CellState.Revealed) {
+          this.minimap!.rect(p.x * cellW, p.y * cellH, cellW - 0.5, cellH - 0.5)
+            .fill({ color, alpha: 0.9 });
+        }
+      }
+    });
+
+    // Fuzzy zone outline on minimap
+    const fuzzy = this.board.fuzzyZone;
+    if (fuzzy) {
+      this.minimap.rect(fuzzy.x * cellW, fuzzy.y * cellH, fuzzy.size * cellW, fuzzy.size * cellH)
+        .stroke({ width: 1, color: 0xff8800, alpha: 0.5 });
+    }
+
     // Teleport mode indicator
     if (this.teleportMode) {
       this.minimap.rect(0, 0, size, size).stroke({ width: 2, color: 0xa78bfa, alpha: 0.8 });
@@ -418,7 +502,29 @@ export class Game {
     gsap.fromTo(this.avatarSprite.scale, { x: 0.3, y: 0.3 }, {
       x: 1, y: 1, duration: 0.3, ease: 'back.out(1.7)',
     });
-    sound.play('collect', { volume: 0.5 });
+    sound.play('teleport', { volume: 0.4 });
+  }
+
+  private playTunnelAnimation(dest: { x: number; y: number }) {
+    if (!this.avatarSprite) return;
+    const cs = this.cellSize;
+
+    gsap.to(this.avatarSprite, {
+      alpha: 0, duration: 0.15, ease: 'power2.in',
+      onComplete: () => {
+        this.avatarSprite!.x = dest.x * cs + cs / 2 - 1.5;
+        this.avatarSprite!.y = dest.y * cs + cs / 2 - 1.5;
+        gsap.to(this.avatarSprite!, { alpha: 1, duration: 0.2, ease: 'power2.out' });
+        gsap.fromTo(this.avatarSprite!.scale, { x: 0.3, y: 0.3 }, {
+          x: 1, y: 1, duration: 0.25, ease: 'back.out(1.7)',
+        });
+        this.updateNomadCamera();
+        this.updateNomadFog();
+        this.updateNomadOverlay();
+        this.updateMinimap();
+      },
+    });
+    sound.play('tunnel', { volume: 0.5 });
   }
 
   // ── Input ──────────────────────────────────────────────
@@ -462,6 +568,7 @@ export class Game {
       if (cx < 0 || cx >= cols || cy < 0 || cy >= rows) return;
 
       if (this.insightLocked || this.nomadMoving) return;
+      if (this.board.gameOver) return;
 
       // Nomad: teleport mode — left click on revealed cell
       if (this.isNomadMode && this.teleportMode && e.button === 0) {
@@ -483,8 +590,44 @@ export class Game {
       if (this.isNomadMode && e.button === 0) {
         const cell = this.board.cells[cy][cx];
         if (cell.state === CellState.Revealed && !this.nomadMoving) {
+          // Click on current tunnel cell = travel back through it
+          const pos = this.board.nomadPos;
+          if (pos && cx === pos.x && cy === pos.y && cell.tunnel > 0) {
+            const partner = this.board.getTunnelPartner(cx, cy);
+            if (partner) {
+              this.board.nomadTunnelTravel(partner.x, partner.y);
+              this.board.revealTunnelPartner(cx, cy);
+              this.playTunnelAnimation(partner);
+              this.updateView();
+              return;
+            }
+          }
+
+          // If target is on the trail, retrace trail in reverse (all free)
+          const trail = this.board.trail;
+          const trailIdx = trail.findIndex(p => p.x === cx && p.y === cy);
+          if (trailIdx !== -1) {
+            // Walk back along trail: from newest (end) to the target index
+            const retracePath: { x: number; y: number }[] = [];
+            for (let i = trail.length - 1; i >= trailIdx; i--) {
+              retracePath.push(trail[i]);
+            }
+            if (retracePath.length > 0) {
+              this.animateNomadPath(retracePath);
+              return;
+            }
+          }
+
           const path = this.board.nomadFindPath(cx, cy);
           if (path.length > 0) {
+            // Check stamina — trail steps are free
+            if (this.board.staminaMax > 0) {
+              const paidSteps = path.filter(s => !this.board.isOnTrail(s.x, s.y)).length;
+              if (paidSteps > this.board.stamina) {
+                gsap.fromTo(this.hud.staminaText, { alpha: 0.3 }, { alpha: 1, duration: 0.15, repeat: 3, yoyo: true });
+                return;
+              }
+            }
             this.animateNomadPath(path);
             return;
           }
@@ -562,7 +705,15 @@ export class Game {
 
         let result: string;
         if (cell.state === CellState.Revealed && cell.adjacentMines > 0) {
+          const revBefore = this.isNomadMode && this.board.staminaMax > 0 ? this.board.countRevealedCells() : 0;
           result = this.board.chordReveal(cx, cy);
+          if (this.isNomadMode && this.board.staminaMax > 0) {
+            const newlyRevealed = this.board.countRevealedCells() - revBefore;
+            if (newlyRevealed > 0) {
+              this.board.addStamina(newlyRevealed);
+              this.hud.updateNomadStamina(this.board.stamina);
+            }
+          }
         } else {
           if (!this.timerRunning && !this.board.gameOver) {
             this.startTime = Date.now();
@@ -676,6 +827,7 @@ export class Game {
 
     if (this.isNomadMode) {
       this.hud.updateNomadTeleports(this.board.teleportCharges);
+      if (this.board.staminaMax > 0) this.hud.updateNomadStamina(this.board.stamina);
       this.updateAvatarSprite();
       this.updateNomadOverlay();
       this.updateNomadFog();
@@ -685,47 +837,120 @@ export class Game {
 
   private drawZoneOverlay() {
     this.zoneOverlay.clear();
-    const zone = this.board.mutationZone;
-    if (!zone) return;
 
     const cs = this.cellSize;
-    const { cx, cy, radius } = zone;
-    const x0 = Math.max(0, cx - radius);
-    const y0 = Math.max(0, cy - radius);
-    const x1 = Math.min(this.config.cols - 1, cx + radius);
-    const y1 = Math.min(this.config.rows - 1, cy + radius);
 
-    const px = x0 * cs;
-    const py = y0 * cs;
-    const pw = (x1 - x0 + 1) * cs;
-    const ph = (y1 - y0 + 1) * cs;
+    // Mutation zone overlay
+    const zone = this.board.mutationZone;
+    if (zone) {
+      const { cx, cy, radius } = zone;
+      const x0 = Math.max(0, cx - radius);
+      const y0 = Math.max(0, cy - radius);
+      const x1 = Math.min(this.config.cols - 1, cx + radius);
+      const y1 = Math.min(this.config.rows - 1, cy + radius);
 
-    // Semi-transparent green overlay
-    this.zoneOverlay.rect(px, py, pw, ph).fill({ color: 0x00ff00, alpha: 0.06 });
+      const px = x0 * cs;
+      const py = y0 * cs;
+      const pw = (x1 - x0 + 1) * cs;
+      const ph = (y1 - y0 + 1) * cs;
 
-    // Dashed border
-    const dashLen = 4;
-    const gapLen = 3;
-    const drawDashedLine = (sx: number, sy: number, ex: number, ey: number) => {
-      const dx = ex - sx;
-      const dy = ey - sy;
-      const len = Math.sqrt(dx * dx + dy * dy);
-      const ux = dx / len;
-      const uy = dy / len;
-      let d = 0;
-      while (d < len) {
-        const segEnd = Math.min(d + dashLen, len);
-        this.zoneOverlay.moveTo(sx + ux * d, sy + uy * d)
-          .lineTo(sx + ux * segEnd, sy + uy * segEnd)
-          .stroke({ width: 1.5, color: 0x66ff66, alpha: 0.7 });
-        d = segEnd + gapLen;
+      this.zoneOverlay.rect(px, py, pw, ph).fill({ color: 0x00ff00, alpha: 0.06 });
+
+      const dashLen = 4;
+      const gapLen = 3;
+      const drawDashedLine = (sx: number, sy: number, ex: number, ey: number, color: number) => {
+        const dx = ex - sx;
+        const dy = ey - sy;
+        const len = Math.sqrt(dx * dx + dy * dy);
+        const ux = dx / len;
+        const uy = dy / len;
+        let d = 0;
+        while (d < len) {
+          const segEnd = Math.min(d + dashLen, len);
+          this.zoneOverlay.moveTo(sx + ux * d, sy + uy * d)
+            .lineTo(sx + ux * segEnd, sy + uy * segEnd)
+            .stroke({ width: 1.5, color, alpha: 0.7 });
+          d = segEnd + gapLen;
+        }
+      };
+
+      drawDashedLine(px, py, px + pw, py, 0x66ff66);
+      drawDashedLine(px + pw, py, px + pw, py + ph, 0x66ff66);
+      drawDashedLine(px + pw, py + ph, px, py + ph, 0x66ff66);
+      drawDashedLine(px, py + ph, px, py, 0x66ff66);
+    }
+
+    // Fuzzy zone overlay — clip around mutation zone if they overlap
+    const fuzzy = this.board.fuzzyZone;
+    if (fuzzy) {
+      const fx0 = fuzzy.x;
+      const fy0 = fuzzy.y;
+      const fx1 = fuzzy.x + fuzzy.size - 1;
+      const fy1 = fuzzy.y + fuzzy.size - 1;
+
+      // Determine mutation zone bounds in cell coords (if active)
+      let mx0 = -1, my0 = -1, mx1 = -1, my1 = -1;
+      if (zone) {
+        mx0 = Math.max(0, zone.cx - zone.radius);
+        my0 = Math.max(0, zone.cy - zone.radius);
+        mx1 = Math.min(this.config.cols - 1, zone.cx + zone.radius);
+        my1 = Math.min(this.config.rows - 1, zone.cy + zone.radius);
       }
-    };
 
-    drawDashedLine(px, py, px + pw, py);
-    drawDashedLine(px + pw, py, px + pw, py + ph);
-    drawDashedLine(px + pw, py + ph, px, py + ph);
-    drawDashedLine(px, py + ph, px, py);
+      // Draw fuzzy fill per-cell, skipping mutation zone cells
+      for (let y = fy0; y <= fy1; y++) {
+        for (let x = fx0; x <= fx1; x++) {
+          if (zone && x >= mx0 && x <= mx1 && y >= my0 && y <= my1) continue;
+          this.zoneOverlay.rect(x * cs, y * cs, cs, cs).fill({ color: 0xff8800, alpha: 0.06 });
+        }
+      }
+
+      // Draw fuzzy border segments, skipping edges that lie inside mutation zone
+      const dashLen = 4;
+      const gapLen = 3;
+      const drawFuzzyDash = (sx: number, sy: number, ex: number, ey: number) => {
+        const dx = ex - sx;
+        const dy = ey - sy;
+        const len = Math.sqrt(dx * dx + dy * dy);
+        if (len === 0) return;
+        const ux = dx / len;
+        const uy = dy / len;
+        let d = 0;
+        while (d < len) {
+          const segEnd = Math.min(d + dashLen, len);
+          this.zoneOverlay.moveTo(sx + ux * d, sy + uy * d)
+            .lineTo(sx + ux * segEnd, sy + uy * segEnd)
+            .stroke({ width: 1.5, color: 0xff8800, alpha: 0.7 });
+          d = segEnd + gapLen;
+        }
+      };
+
+      const fpx = fx0 * cs;
+      const fpy = fy0 * cs;
+      const fpx1 = (fx1 + 1) * cs;
+      const fpy1 = (fy1 + 1) * cs;
+
+      // Top edge: draw segments of cells whose top edge is on fuzzy boundary and NOT inside mutation
+      for (let x = fx0; x <= fx1; x++) {
+        if (zone && x >= mx0 && x <= mx1 && fy0 >= my0 && fy0 <= my1) continue;
+        drawFuzzyDash(x * cs, fpy, (x + 1) * cs, fpy);
+      }
+      // Bottom edge
+      for (let x = fx0; x <= fx1; x++) {
+        if (zone && x >= mx0 && x <= mx1 && fy1 >= my0 && fy1 <= my1) continue;
+        drawFuzzyDash(x * cs, fpy1, (x + 1) * cs, fpy1);
+      }
+      // Left edge
+      for (let y = fy0; y <= fy1; y++) {
+        if (zone && fx0 >= mx0 && fx0 <= mx1 && y >= my0 && y <= my1) continue;
+        drawFuzzyDash(fpx, y * cs, fpx, (y + 1) * cs);
+      }
+      // Right edge
+      for (let y = fy0; y <= fy1; y++) {
+        if (zone && fx1 >= mx0 && fx1 <= mx1 && y >= my0 && y <= my1) continue;
+        drawFuzzyDash(fpx1, y * cs, fpx1, (y + 1) * cs);
+      }
+    }
   }
 
   private flashChangedNumbers(snapshot: Map<string, number>) {
@@ -771,10 +996,12 @@ export class Game {
     this.countdownState = { active: false, remaining: 0, lastTick: 0, paused: false };
     this.hud.reset(this.config);
     this.distortion.deactivate(this.hud.gameLogo);
+    gsap.killTweensOf(this.hud.staminaText);
+    this.hud.staminaText.alpha = 1;
 
     // Nomad reset
     if (this.isNomadMode) {
-      this.nomadZoom = 2.0;
+      this.nomadZoom = 1.0;
       this.teleportMode = false;
       this.gridContainer.cursor = 'pointer';
       if (this.avatarSprite) this.avatarSprite.visible = false;

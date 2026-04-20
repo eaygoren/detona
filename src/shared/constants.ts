@@ -37,6 +37,8 @@ export const MUTATED_NUMBER_COLORS: Record<number, number> = {
   8: 0x006633,
 };
 
+export const TUNNEL_COLORS: number[] = [0x00bfff, 0xff6b35];
+
 export const PRESETS: Record<string, GameConfig> = {
   small:   { cols: 9,  rows: 9,  mines: 10,  movingMines: 1, distortionMines: 1, shields: 1, magnets: 1, insights: 1, mutationZone: false },
   medium:  { cols: 16, rows: 16, mines: 40,  movingMines: 2, distortionMines: 2, shields: 2, magnets: 2, insights: 2, mutationZone: true },
@@ -45,8 +47,8 @@ export const PRESETS: Record<string, GameConfig> = {
 };
 
 export const NOMAD_PRESETS: Record<string, GameConfig> = {
-  small:  { cols: 9,  rows: 9,  mines: 10, movingMines: 0, distortionMines: 0, shields: 1, magnets: 1, insights: 1, mutationZone: false, mode: 'nomad', teleports: 5 },
-  medium: { cols: 16, rows: 16, mines: 40, movingMines: 0, distortionMines: 0, shields: 2, magnets: 2, insights: 2, mutationZone: true,  mode: 'nomad', teleports: 5 },
+  small:  { cols: 9,  rows: 9,  mines: 10, movingMines: 0, distortionMines: 0, shields: 1, magnets: 1, insights: 1, mutationZone: false, mode: 'nomad', teleports: 5, stamina: 15, tunnels: 2, fuzzyZoneSize: 3 },
+  medium: { cols: 16, rows: 16, mines: 40, movingMines: 0, distortionMines: 0, shields: 2, magnets: 2, insights: 2, mutationZone: true,  mode: 'nomad', teleports: 5, stamina: 25, tunnels: 2, fuzzyZoneSize: 4 },
 };
 
 export const DEV_MODE = false;

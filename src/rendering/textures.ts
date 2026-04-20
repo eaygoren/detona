@@ -1,5 +1,5 @@
 import { Application, Container, Graphics, Text, Texture, Sprite } from 'pixi.js';
-import { GAP, NUMBER_COLORS, MUTATED_NUMBER_COLORS, CellState } from '../shared';
+import { GAP, NUMBER_COLORS, MUTATED_NUMBER_COLORS, TUNNEL_COLORS, CellState } from '../shared';
 import type { Cell } from '../shared';
 
 export class TextureManager {
@@ -134,6 +134,52 @@ export class TextureManager {
             g.circle(inner / 2, inner / 2, inner * 0.3).fill(0x2d1f4e);
             g.circle(inner * 0.4, inner * 0.4, inner * 0.08).fill(0xd6bcfa);
             textures.set('distortionMine', app.renderer.generateTexture(g));
+            g.destroy();
+        }
+
+        // Tunnel portals (2 colors for 2 pairs)
+        TUNNEL_COLORS.forEach((color, i) => {
+            const container = new Container();
+            const bg = new Graphics();
+            bg.roundRect(0, 0, inner, inner, r).fill(0x2d3748);
+            container.addChild(bg);
+            const ring = new Graphics();
+            ring.circle(inner / 2, inner / 2, inner * 0.35).stroke({ width: 3, color, alpha: 0.9 });
+            ring.circle(inner / 2, inner / 2, inner * 0.15).fill({ color, alpha: 0.5 });
+            container.addChild(ring);
+            textures.set(`tunnel${i + 1}`, app.renderer.generateTexture(container));
+            container.destroy({ children: true });
+        });
+
+        // Fuzzy number cells (amber-tinted background)
+        for (let n = 1; n <= 8; n++) {
+            const container = new Container();
+            const bg = new Graphics();
+            bg.roundRect(0, 0, inner, inner, r).fill(0x3d2e1a);
+            container.addChild(bg);
+
+            const text = new Text({
+                text: String(n),
+                style: {
+                    fontSize: Math.max(8, Math.floor(inner * 0.7)),
+                    fill: NUMBER_COLORS[n],
+                    fontFamily: 'monospace',
+                    fontWeight: 'bold',
+                },
+            });
+            text.anchor.set(0.5);
+            text.position.set(inner / 2, inner / 2);
+            container.addChild(text);
+
+            textures.set(`fuzzyNum${n}`, app.renderer.generateTexture(container));
+            container.destroy({ children: true });
+        }
+
+        // Fuzzy revealed empty (amber-tinted)
+        {
+            const g = new Graphics();
+            g.roundRect(0, 0, inner, inner, r).fill(0x3d2e1a);
+            textures.set('fuzzyRevealed', app.renderer.generateTexture(g));
             g.destroy();
         }
 
@@ -287,10 +333,17 @@ export class TextureManager {
                     sprite.texture = textures.get('magnet')!;
                 } else if (cell.confused) {
                     sprite.texture = textures.get('confused')!;
+                } else if (cell.tunnel > 0) {
+                    sprite.texture = textures.get(`tunnel${cell.tunnel}`)!;
                 } else if (cell.mutated && cell.adjacentSafe > 0) {
                     sprite.texture = textures.get(`mutNum${cell.adjacentSafe}`)!;
                 } else if (cell.mutated) {
                     sprite.texture = textures.get('mutRevealed')!;
+                } else if (cell.fuzzy && cell.adjacentMines > 0) {
+                    const displayNum = Math.max(1, Math.min(8, cell.adjacentMines + cell.fuzzyOffset));
+                    sprite.texture = textures.get(`fuzzyNum${displayNum}`)!;
+                } else if (cell.fuzzy && cell.adjacentMines === 0) {
+                    sprite.texture = textures.get('fuzzyRevealed')!;
                 } else if (cell.adjacentMines > 0) {
                     sprite.texture = textures.get(`num${cell.adjacentMines}`)!;
                 } else {

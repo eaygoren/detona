@@ -20,4 +20,6 @@ export type ResultType =
     | 'insightMine'
     | 'nomadMove'
     | 'nomadTeleport'
+    | 'nomadTunnel'
+    | 'noStamina'
     | 'tooFar';

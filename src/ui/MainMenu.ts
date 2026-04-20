@@ -264,14 +264,14 @@ export class MainMenu {
 
         classicBtn.container.on('pointerdown', () => {
             this.escBackStack.pop();
-            overlay.destroy({ children: true });
             this.showLevelSelect(resolve);
+            gsap.to(overlay, { alpha: 0, duration: 0.2, ease: 'power2.in', onComplete: () => overlay.destroy({ children: true }) });
         });
 
         nomadBtn.container.on('pointerdown', () => {
             this.escBackStack.pop();
-            overlay.destroy({ children: true });
             this.showNomadLevelSelect(resolve);
+            gsap.to(overlay, { alpha: 0, duration: 0.2, ease: 'power2.in', onComplete: () => overlay.destroy({ children: true }) });
         });
 
         const backBtn = MainMenu.createButton('Back', centerX, height / 2 + 280, 200, 50, '#1a202c');
@@ -385,8 +385,8 @@ export class MainMenu {
 
         backBtn.container.on('pointerdown', () => {
             this.escBackStack.pop();
-            overlay.destroy({ children: true });
             this.showModeSelect(resolve);
+            gsap.to(overlay, { alpha: 0, duration: 0.2, ease: 'power2.in', onComplete: () => overlay.destroy({ children: true }) });
         });
 
         this.container.addChild(overlay);
@@ -396,8 +396,8 @@ export class MainMenu {
         this.escBackStack.push({
             label: 'NomadLevelSelectOverlay',
             action: () => {
-                overlay.destroy({ children: true });
                 this.showModeSelect(resolve);
+                gsap.to(overlay, { alpha: 0, duration: 0.2, ease: 'power2.in', onComplete: () => overlay.destroy({ children: true }) });
             },
         });
     }
@@ -488,8 +488,8 @@ export class MainMenu {
 
         backBtn.container.on('pointerdown', () => {
             this.escBackStack.pop();
-            overlay.destroy({ children: true });
             this.showModeSelect(resolve);
+            gsap.to(overlay, { alpha: 0, duration: 0.2, ease: 'power2.in', onComplete: () => overlay.destroy({ children: true }) });
         });
 
         this.container.addChild(overlay);
@@ -499,8 +499,8 @@ export class MainMenu {
         this.escBackStack.push({
             label: 'LevelSelectOverlay',
             action: () => {
-                overlay.destroy({ children: true });
                 this.showModeSelect(resolve);
+                gsap.to(overlay, { alpha: 0, duration: 0.2, ease: 'power2.in', onComplete: () => overlay.destroy({ children: true }) });
             },
         });
     }
@@ -528,10 +528,10 @@ export class MainMenu {
             },
         });
         title.anchor.set(0.5, 0);
-        title.position.set(width / 2, 40);
+        title.position.set(width / 2, 0);
         overlay.addChild(title);
 
-        const sections: { icon: string; title: string; desc: string }[] = [
+        const sections: { icon: string; title: string; titleColor?: string; desc: string }[] = [
             { icon: '🖱️', title: 'Basics', desc: 'Left-click to reveal · Right-click to flag\nMiddle-click to use Insight · Click a number to chord reveal' },
             { icon: '💣', title: 'Moving Mines', desc: 'After each move, some mines silently relocate\nto new unrevealed positions. The board is always shifting!' },
             { icon: '💥', title: 'Distortion Mines', desc: 'Triggers a 30s countdown instead of instant death.\nNearby cells become confused with unreliable numbers.' },
@@ -539,13 +539,16 @@ export class MainMenu {
             { icon: '🧲', title: 'Magnets', desc: 'Next click scans 3×3 area and marks a hidden mine.\nPauses countdown timer until your next move.' },
             { icon: '👁️', title: 'Insight', desc: 'Middle-click to safely reveal any cell. If it\'s a mine,\nit gets flagged — but a new mine spawns elsewhere.' },
             { icon: '🧬', title: 'Mutation Zone', desc: 'Appears after move 15 and grows over time.\nInside: numbers show safe neighbors instead of mines.' }, // ☣️
-            { icon: '🧭', title: 'Nomad Mode', desc: 'Explore the board with an avatar. You can only\nreveal cells adjacent to you. Click revealed cells to move.' },
-            { icon: '🌀', title: 'Teleport', desc: 'Press T then click a revealed cell to warp there (Nomad Mode only).\nAlso works via minimap. Limited charges — use wisely!' },
+            { icon: '🧭', title: 'Nomad Game Mode', titleColor: '#89fa9c', desc: 'Explore the board with an avatar. You can only\nreveal cells adjacent to you. Last 3 steps are free to retrace.' },
+            { icon: '🌀', title: 'Teleport (Nomad Only)', titleColor: '#8cb693', desc: 'Press T then click a revealed cell to warp there.\nAlso works via minimap. Limited charges — use wisely!' },
+            { icon: '⚡', title: 'Stamina (Nomad Only)', titleColor: '#8cb693', desc: 'Each move costs 1 stamina. Revealing cells is free.\nChord reveals restore stamina. Reach 0 = Game Over!' },
+            { icon: '🕳️', title: 'Tunnels (Nomad Only)', titleColor: '#8cb693', desc: '2 portal pairs on the board, each a different color.\nWalk onto one to warp to its partner. No stamina cost.' },
+            { icon: '🔮', title: 'Fuzzy Zone (Nomad Only)', titleColor: '#8cb693', desc: 'An amber zone where all numbers are off by ±1.\nStill playable, but chord reveals become risky!' },
         ];
 
-        const startY = 110;
+        const startY = 65;
         const colWidth = width / 2;
-        const rowHeight = 160;
+        const rowHeight = 140;
         const cols = 2;
 
         sections.forEach((sec, i) => {
@@ -565,7 +568,7 @@ export class MainMenu {
 
             const heading = new Text({
                 text: sec.title,
-                style: { fontSize: 25, fill: 0x63b3ed, fontFamily: 'monospace', fontWeight: 'bold' },
+                style: { fontSize: 25, fill: sec.titleColor ?? "#63b3ed", fontFamily: 'monospace', fontWeight: 'bold' },
             });
             heading.anchor.set(0.5, 0);
             heading.position.set(cx, cy - 10);
@@ -574,7 +577,7 @@ export class MainMenu {
 
             const desc = new Text({
                 text: sec.desc,
-                style: { fontSize: 20, fill: 0xaaaaaa, fontFamily: 'monospace', align: 'center', lineHeight: 22 },
+                style: { fontSize: 20, fill: "#aaaaaa", fontFamily: 'monospace', align: 'center', lineHeight: 22 },
             });
             desc.anchor.set(0.5, 0);
             desc.position.set(cx, cy + 30);
@@ -592,12 +595,12 @@ export class MainMenu {
             style: { fontSize: 25, fill: 0xf6ad55, fontFamily: 'monospace', align: 'center' },
         });
         tip.anchor.set(0.5, 0.5);
-        tip.position.set(width / 2, startY + Math.ceil(sections.length / cols) * rowHeight + 30);
+        tip.position.set(width / 2, startY + Math.ceil(sections.length / cols) * rowHeight + 50);
         tip.alpha = 0;
         overlay.addChild(tip);
         gsap.to(tip, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + sections.length * 0.08 });
 
-        const backBtn = MainMenu.createButton('Back', width / 2, height - 80, 200, 50, '#1a202c');
+        const backBtn = MainMenu.createButton('Back', width / 2, height - 50, 200, 50, '#1a202c');
         overlay.addChild(backBtn.container);
         backBtn.container.alpha = 1;
 

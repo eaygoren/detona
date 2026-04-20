@@ -115,6 +115,12 @@ export class TooltipManager {
         });
         hud.teleportText.on('pointerout', () => this.hide());
 
+        hud.staminaText.eventMode = 'static';
+        hud.staminaText.on('pointerover', () => {
+            this.show('Stamina: each move costs 1 stamina. Revealing cells is free. Chord reveals restore stamina equal to cells opened. Tunnels and teleport don\'t cost stamina. Reaches 0 = game over.', hud.staminaText.position.x, hud.staminaText.position.y);
+        });
+        hud.staminaText.on('pointerout', () => this.hide());
+
         // Grid cell tooltips
         gridContainer.on('pointermove', (e: FederatedPointerEvent) => {
             const local = gridContainer.toLocal(e.global);
@@ -144,6 +150,12 @@ export class TooltipManager {
                 this.show('Confused: scrambled by a Distortion Mine. Correct moves here give +5s instead of +3s.', cellCenterX, cellTopY);
             } else if (cell.state === CellState.Revealed && cell.mutated && !cell.mine) {
                 this.show('Mutated: number shows safe neighbor count instead of mine count.', cellCenterX, cellTopY);
+            } else if (cell.state === CellState.Revealed && cell.tunnel > 0) {
+                this.show('Tunnel: walk here to warp to the matching portal. No stamina cost.', cellCenterX, cellTopY);
+            } else if (cell.state === CellState.Revealed && cell.fuzzy && !cell.mine && cell.adjacentMines > 0) {
+                this.show('Fuzzy Zone: numbers here are off by ±1. Chord at your own risk.', cellCenterX, cellTopY);
+            } else if (cell.state === CellState.Revealed && board.isOnTrail(cx, cy)) {
+                this.show('Trail: walk back here for free — no stamina cost.', cellCenterX, cellTopY);
             } else {
                 this.hide();
             }

@@ -17,7 +17,9 @@ async function main() {
   sound.add('reveal', 'assets/sounds/reveal.mp3');
   sound.add('shield', 'assets/sounds/shield.mp3');
   sound.add('start', 'assets/sounds/start.mp3');
+  sound.add('teleport', 'assets/sounds/teleport.mp3');
   sound.add('theme', 'assets/sounds/theme.mp3');
+  sound.add('tunnel', 'assets/sounds/tunnel.mp3');
   sound.add('vision', 'assets/sounds/vision.mp3');
   sound.add('win', 'assets/sounds/win.mp3');
 

@@ -31,7 +31,23 @@ export class Board {
     private _teleportCharges: number;
     private readonly _teleportChargesMax: number;
 
-    constructor(width: number, height: number, mineCount: number, movingMines = 0, distortionMines = 0, shields = 0, magnets = 0, insights = 0, mutationZone = false, nomad = false, teleports = 0) {
+    // ── Stamina state ──────────────────────────────────────
+    private _stamina: number;
+    private readonly _staminaMax: number;
+
+    // ── Tunnel state ───────────────────────────────────────
+    private readonly _tunnelPairCount: number;
+    private _tunnelPairs: Array<[{x: number, y: number}, {x: number, y: number}]> = [];
+
+    // ── Fuzzy zone state ───────────────────────────────────
+    private readonly _fuzzyZoneSize: number;
+    private _fuzzyZone: { x: number; y: number; size: number } | null = null;
+
+    // ── Trail trail state ─────────────────────────────
+    private _trail: { x: number; y: number }[] = [];
+    private static readonly TRAIL_MAX = 3;
+
+    constructor(width: number, height: number, mineCount: number, movingMines = 0, distortionMines = 0, shields = 0, magnets = 0, insights = 0, mutationZone = false, nomad = false, teleports = 0, stamina = 0, tunnelPairs = 0, fuzzyZoneSize = 0) {
         this._width = width;
         this._height = height;
         this._mineCount = mineCount;
@@ -46,6 +62,10 @@ export class Board {
         this._nomadEnabled = nomad;
         this._teleportCharges = teleports;
         this._teleportChargesMax = teleports;
+        this._stamina = stamina;
+        this._staminaMax = stamina;
+        this._tunnelPairCount = tunnelPairs;
+        this._fuzzyZoneSize = fuzzyZoneSize;
         this.reset();
     }
 
@@ -70,6 +90,15 @@ export class Board {
     public get nomadEnabled(): boolean { return this._nomadEnabled; }
     public get nomadPos(): { x: number; y: number } | null { return this._nomadPos; }
     public get teleportCharges(): number { return this._teleportCharges; }
+    public get stamina(): number { return this._stamina; }
+    public get staminaMax(): number { return this._staminaMax; }
+    public get tunnelPairs(): Array<[{x: number, y: number}, {x: number, y: number}]> { return this._tunnelPairs; }
+    public get fuzzyZone(): { x: number; y: number; size: number } | null { return this._fuzzyZone; }
+    public get trail(): ReadonlyArray<{ x: number; y: number }> { return this._trail; }
+
+    public isOnTrail(x: number, y: number): boolean {
+        return this._trail.some(p => p.x === x && p.y === y);
+    }
 
     public isNomadAdjacent(x: number, y: number): boolean {
         if (!this._nomadEnabled) return true;
@@ -142,6 +171,10 @@ export class Board {
         this._moveCount = 0;
         this._nomadPos = null;
         this._teleportCharges = this._teleportChargesMax;
+        this._stamina = this._staminaMax;
+        this._tunnelPairs = [];
+        this._fuzzyZone = null;
+        this.clearTrails();
         this._cells = [];
         for (let y = 0; y < this._height; y++) {
             this._cells[y] = [];
@@ -151,6 +184,7 @@ export class Board {
                     shield: false, magnet: false, magnetMarked: false,
                     mutated: false, adjacentMines: 0, adjacentSafe: 0,
                     state: CellState.Hidden,
+                    tunnel: 0, fuzzy: false, fuzzyOffset: 0,
                 };
             }
         }
@@ -250,6 +284,7 @@ export class Board {
 
         // Nomad: move avatar to revealed cell
         if (this._nomadEnabled && directClick && this._nomadPos) {
+            this.pushTrail(this._nomadPos.x, this._nomadPos.y);
             this._nomadPos = { x, y };
         }
 
@@ -266,14 +301,20 @@ export class Board {
         if (isMutated) {
             if (cell.adjacentSafe === 0) return 'already';
         } else {
-            if (cell.adjacentMines === 0) return 'already';
+            const displayedMines = cell.fuzzy
+                ? Math.max(1, Math.min(8, cell.adjacentMines + cell.fuzzyOffset))
+                : cell.adjacentMines;
+            if (displayedMines === 0) return 'already';
         }
 
         let flagCount = 0;
         this.forEachNeighbor(x, y, (nx, ny) => {
             if (this._cells[ny][nx].state === CellState.Flagged) flagCount++;
         });
-        if (flagCount !== cell.adjacentMines) return 'already';
+        const effectiveMines = cell.fuzzy && !cell.mutated
+            ? Math.max(1, Math.min(8, cell.adjacentMines + cell.fuzzyOffset))
+            : cell.adjacentMines;
+        if (flagCount !== effectiveMines) return 'already';
 
         this.revealDepth++;
 
@@ -390,12 +431,25 @@ export class Board {
 
     // ── Nomad Actions ────────────────────────────────────────
 
-    public nomadMove(x: number, y: number): ResultType {
+    public nomadMove(x: number, y: number, freeStep = false): ResultType {
         if (!this._nomadEnabled || !this._nomadPos || this._gameOver) return 'already';
         const cell = this._cells[y][x];
         if (cell.state !== CellState.Revealed) return 'already';
+        if (!freeStep) {
+            if (this._staminaMax > 0 && this._stamina <= 0) return 'noStamina';
+            if (this._staminaMax > 0) this._stamina--;
+        }
         this._nomadPos = { x, y };
         return 'nomadMove';
+    }
+
+    public pushTrail(x: number, y: number) {
+        this._trail.push({ x, y });
+        if (this._trail.length > Board.TRAIL_MAX) this._trail.shift();
+    }
+
+    public clearTrails() {
+        this._trail = [];
     }
 
     /** BFS shortest path through revealed cells from current nomadPos to (tx,ty). Returns array of {x,y} steps (excluding start, including target), or empty if unreachable. */
@@ -414,13 +468,17 @@ export class Board {
         visited.add(startKey);
         queue.push(startKey);
 
+        // Prefer cardinal directions first, then diagonals
+        const dirs = [
+            [0, -1], [0, 1], [-1, 0], [1, 0],  // cardinal
+            [-1, -1], [1, -1], [-1, 1], [1, 1],  // diagonal
+        ];
+
         while (queue.length > 0) {
             const cur = queue.shift()!;
             const cx = cur % this._width;
             const cy = (cur - cx) / this._width;
-            for (let dy = -1; dy <= 1; dy++) {
-                for (let dx = -1; dx <= 1; dx++) {
-                    if (dx === 0 && dy === 0) continue;
+            for (const [dx, dy] of dirs) {
                     const nx = cx + dx;
                     const ny = cy + dy;
                     if (nx < 0 || nx >= this._width || ny < 0 || ny >= this._height) continue;
@@ -443,7 +501,6 @@ export class Board {
                         return path;
                     }
                     queue.push(nk);
-                }
             }
         }
         return [];
@@ -456,7 +513,41 @@ export class Board {
         if (cell.state !== CellState.Revealed) return 'already';
         this._teleportCharges--;
         this._nomadPos = { x, y };
+        this.clearTrails();
         return 'nomadTeleport';
+    }
+
+    public nomadTunnelTravel(x: number, y: number): ResultType {
+        if (!this._nomadEnabled || this._gameOver) return 'already';
+        const cell = this._cells[y][x];
+        if (cell.state !== CellState.Revealed) return 'already';
+        this._nomadPos = { x, y };
+        this.clearTrails();
+        return 'nomadTunnel';
+    }
+
+    public addStamina(amount: number) {
+        if (this._staminaMax > 0) {
+            this._stamina = Math.min(this._staminaMax * 2, this._stamina + amount);
+        }
+    }
+
+    public countRevealedCells(): number {
+        let count = 0;
+        for (let y = 0; y < this._height; y++)
+            for (let x = 0; x < this._width; x++)
+                if (this._cells[y][x].state === CellState.Revealed) count++;
+        return count;
+    }
+
+    public getTunnelPartner(x: number, y: number): { x: number; y: number } | null {
+        const cell = this._cells[y][x];
+        if (cell.tunnel === 0) return null;
+        for (const pair of this._tunnelPairs) {
+            if (pair[0].x === x && pair[0].y === y) return pair[1];
+            if (pair[1].x === x && pair[1].y === y) return pair[0];
+        }
+        return null;
     }
 
     // ── Placement ──────────────────────────────────────────
@@ -475,6 +566,8 @@ export class Board {
         this.placeDistortionMines();
         this.placeShields(safeX, safeY);
         this.placeMagnets(safeX, safeY);
+        this.placeTunnels();
+        this.placeFuzzyZone();
     }
 
     private placeDistortionMines() {
@@ -614,6 +707,9 @@ export class Board {
         let idx = 0;
         startCell.state = CellState.Revealed;
 
+        const tunnelsFound: [number, number][] = [];
+        if (startCell.tunnel > 0) tunnelsFound.push([x, y]);
+
         while (idx < queue.length) {
             const [cx, cy] = queue[idx++];
             const current = this._cells[cy][cx];
@@ -629,10 +725,16 @@ export class Board {
                     const neighbor = this._cells[ny][nx];
                     if (neighbor.state === CellState.Hidden && !neighbor.mine) {
                         neighbor.state = CellState.Revealed;
+                        if (neighbor.tunnel > 0) tunnelsFound.push([nx, ny]);
                         queue.push([nx, ny]);
                     }
                 });
             }
+        }
+
+        // Auto-reveal tunnel partners
+        for (const [tx, ty] of tunnelsFound) {
+            this.revealTunnelPartner(tx, ty);
         }
     }
 
@@ -747,6 +849,85 @@ export class Board {
             }
         }
         return result;
+    }
+
+    // ── Tunnel Placement ───────────────────────────────────
+
+    private placeTunnels() {
+        if (this._tunnelPairCount === 0) return;
+
+        const midX = Math.floor(this._width / 2);
+        const midY = Math.floor(this._height / 2);
+
+        // Divide board into 4 quadrants
+        const quadrants: { x: number; y: number }[][] = [[], [], [], []];
+        for (let y = 0; y < this._height; y++) {
+            for (let x = 0; x < this._width; x++) {
+                const c = this._cells[y][x];
+                if (c.mine || c.shield || c.magnet) continue;
+                const qi = (y < midY ? 0 : 2) + (x < midX ? 0 : 1);
+                quadrants[qi].push({ x, y });
+            }
+        }
+
+        // Shuffle each quadrant's candidates
+        quadrants.forEach(q => this.shuffle(q));
+
+        // Shuffle quadrant assignment so pairs aren't always the same diagonals
+        const qIndices = [0, 1, 2, 3];
+        this.shuffle(qIndices);
+
+        // Pair 1: qIndices[0] ↔ qIndices[1], Pair 2: qIndices[2] ↔ qIndices[3]
+        const pairAssignments: [number, number][] = [
+            [qIndices[0], qIndices[1]],
+            [qIndices[2], qIndices[3]],
+        ];
+
+        for (let p = 0; p < Math.min(this._tunnelPairCount, 2); p++) {
+            const [q1, q2] = pairAssignments[p];
+            if (quadrants[q1].length === 0 || quadrants[q2].length === 0) continue;
+
+            const pos1 = quadrants[q1][0];
+            const pos2 = quadrants[q2][0];
+
+            this._cells[pos1.y][pos1.x].tunnel = p + 1;
+            this._cells[pos2.y][pos2.x].tunnel = p + 1;
+
+            this._tunnelPairs.push([pos1, pos2]);
+        }
+    }
+
+    public revealTunnelPartner(x: number, y: number) {
+        const partner = this.getTunnelPartner(x, y);
+        if (!partner) return;
+        const partnerCell = this._cells[partner.y][partner.x];
+        if (partnerCell.state === CellState.Revealed) return;
+        partnerCell.state = CellState.Revealed;
+        // Do NOT flood fill from partner — surroundings stay hidden
+    }
+
+    // ── Fuzzy Zone Placement ───────────────────────────────
+
+    private placeFuzzyZone() {
+        if (this._fuzzyZoneSize === 0) return;
+
+        const size = this._fuzzyZoneSize;
+        const maxX = this._width - size;
+        const maxY = this._height - size;
+        if (maxX < 0 || maxY < 0) return;
+
+        const zx = Math.floor(Math.random() * (maxX + 1));
+        const zy = Math.floor(Math.random() * (maxY + 1));
+
+        this._fuzzyZone = { x: zx, y: zy, size };
+
+        for (let dy = 0; dy < size; dy++) {
+            for (let dx = 0; dx < size; dx++) {
+                const cell = this._cells[zy + dy][zx + dx];
+                cell.fuzzy = true;
+                cell.fuzzyOffset = Math.random() < 0.5 ? -1 : 1;
+            }
+        }
     }
 
     private shuffle<T>(arr: T[]) {

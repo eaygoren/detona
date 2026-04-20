@@ -23,6 +23,9 @@ export interface GameConfig {
     mutationZone: boolean;
     mode?: 'classic' | 'nomad';
     teleports?: number;
+    stamina?: number;
+    tunnels?: number;
+    fuzzyZoneSize?: number;
 }
 
 export interface Cell {
@@ -36,4 +39,7 @@ export interface Cell {
     adjacentMines: number;
     adjacentSafe: number;
     state: CellState;
+    tunnel: number;
+    fuzzy: boolean;
+    fuzzyOffset: number;
 }

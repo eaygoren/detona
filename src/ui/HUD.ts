@@ -15,6 +15,7 @@ export class HUD {
     public readonly mutationZoneText: Text;
     public readonly volumeText: Text;
     public readonly teleportText: Text;
+    public readonly staminaText: Text;
     public readonly gameLogo: Sprite;
 
     private muted = false;
@@ -57,12 +58,13 @@ export class HUD {
         this.timerText.anchor.set(1, 0.5);
         app.stage.addChild(this.timerText);
 
+        const isNomad = config.mode === 'nomad';
         this.mutationZoneText = new Text({
             text: mutationZone ? '🧬 15' : '',
-            style: { fontSize: 25, fill: 0x66ff66, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+            style: { fontSize: isNomad ? 20 : 25, fill: 0x66ff66, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
         });
         this.mutationZoneText.label = 'MutationZoneText';
-        this.mutationZoneText.anchor.set(1, 0.5);
+        this.mutationZoneText.anchor.set(isNomad ? 0.5 : 1, 0.5);
         this.mutationZoneText.visible = mutationZone;
         app.stage.addChild(this.mutationZoneText);
 
@@ -127,6 +129,16 @@ export class HUD {
         this.teleportText.visible = config.mode === 'nomad';
         app.stage.addChild(this.teleportText);
 
+        const stamina = (config as any).stamina ?? 0;
+        this.staminaText = new Text({
+            text: `⚡ ${stamina}`,
+            style: { fontSize: 20, fill: 0xfbbf24, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+        });
+        this.staminaText.label = 'StaminaText';
+        this.staminaText.anchor.set(0.5, 0.5);
+        this.staminaText.visible = config.mode === 'nomad' && stamina > 0;
+        app.stage.addChild(this.staminaText);
+
         // In Nomad mode, hide classic-only indicators
         if (config.mode === 'nomad') {
             this.movingMineText.visible = false;
@@ -171,6 +183,17 @@ export class HUD {
         this.teleportText.text = `🌀 ${charges}`;
     }
 
+    public updateNomadStamina(stamina: number) {
+        this.staminaText.text = `⚡ ${stamina}`;
+        if (stamina <= 3) {
+            this.staminaText.style.fill = 0xe53e3e;
+        } else if (stamina <= 6) {
+            this.staminaText.style.fill = 0xf6ad55;
+        } else {
+            this.staminaText.style.fill = 0xfbbf24;
+        }
+    }
+
     public reset(config: GameConfig) {
         this.timerText.style.fill = 0xffffff;
         this.timerText.text = '⏱ 0:00';
@@ -191,8 +214,13 @@ export class HUD {
         if (config.mode === 'nomad') {
             this.teleportText.text = `🌀 ${(config as any).teleports ?? 0}`;
             this.teleportText.visible = true;
+            const stamina = (config as any).stamina ?? 0;
+            this.staminaText.text = `⚡ ${stamina}`;
+            this.staminaText.style.fill = 0xfbbf24;
+            this.staminaText.visible = stamina > 0;
         } else {
             this.teleportText.visible = false;
+            this.staminaText.visible = false;
         }
     }
 
@@ -217,7 +245,7 @@ export class HUD {
             this.gameLogo.visible = false;
             this.mutationZoneText.visible = this.mutationZoneText.text !== '';
 
-            const nomadIndicators: Text[] = [this.insightText, this.magnetText, this.shieldText, this.teleportText];
+            const nomadIndicators: Text[] = [this.staminaText, this.insightText, this.magnetText, this.shieldText, this.teleportText];
             if (this.mutationZoneText.visible) nomadIndicators.push(this.mutationZoneText);
             const totalW = refW * 0.5;
             const startX = (refW - totalW) / 2;
