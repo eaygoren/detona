@@ -6,6 +6,10 @@ Aşağıdaki mekanikler henüz implement edilmedi. İleride değerlendirilecek f
 
 > **Achivement'lar eklenecek.**
 
+> **Magnet etkin olduğunda tarayacağı alan gösterilsin**
+
+> **Bombanın radius'u farklı boyutlarda olabilir (2x2, 3x3 gibi)**
+
 ---
 
 ## Tur 1

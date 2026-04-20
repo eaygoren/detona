@@ -434,10 +434,10 @@ export class MainMenu {
         overlay.addChild(title);
 
         const levels: { label: string; preset: string; color: string }[] = [
-            { label: 'Easy', preset: 'small', color: "#81c784" },
+            { label: 'Easy', preset: 'small', color: "#b1dbb4" },
             { label: 'Normal', preset: 'medium', color: "#4fc3f7" },
-            { label: 'Hard', preset: 'large', color: "#ff8a65" },
-            { label: 'Nightmare', preset: 'massive', color: "#d63a3a" },
+            { label: 'Hard', preset: 'large', color: "#ff7146" },
+            { label: 'Nightmare', preset: 'massive', color: "#8b1616" },
         ];
 
         const btnWidth = 300;
