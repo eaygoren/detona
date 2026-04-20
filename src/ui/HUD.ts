@@ -260,7 +260,7 @@ export class HUD {
         this.statusText.position.set(gridOffsetX + (gridWidth / 2) - 2, headerY - 5);
         this.volumeText.position.set(gridOffsetX + gridWidth + 7, gridOffsetY + 13);
         this.mutationZoneText.position.set(gridOffsetX - 9, gridOffsetY + 13);
-        this.gameLogo.position.set(gridOffsetX + (gridWidth / 2) - 5, headerY - 95 - (this.gameLogo.scale.y - 0.6) * 300);
+        this.gameLogo.position.set(gridOffsetX + (gridWidth / 2), headerY - 95 - (this.gameLogo.scale.y - 0.6) * 300);
 
         const footerY = gridOffsetY + gridHeight + 20;
         // Order: movingMine, insight, magnet, shield, distortion

@@ -76,4 +76,4 @@ Output: `releases/Detona.exe`
 
 ## Tech Stack
 
-**PixiJS · TypeScript · GSAP · @pixi/sound · Vite · Tauri**
+**[PixiJS](https://pixijs.com/) · [TypeScript](https://www.typescriptlang.org/) · [GSAP](https://gsap.com/) · [@pixi/sound](https://pixijs.io/sound/examples/) · [Vite](https://vite.dev/) · [Tauri](https://v2.tauri.app/)**
