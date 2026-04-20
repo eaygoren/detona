@@ -3,10 +3,13 @@ import gsap from 'gsap';
 import { GameConfig } from '../config';
 import { PRESETS, NOMAD_PRESETS } from '../shared';
 import type { GameConfig as GameConfigType } from '../shared';
+import { invoke } from '@tauri-apps/api/core';
 
 export class MainMenu {
     private app: Application;
     private container: Container;
+    private escHandler: ((e: KeyboardEvent) => void) | null = null;
+    private escBackStack: { label: string; action: () => void }[] = [];
 
     constructor(app: Application) {
         this.app = app;
@@ -54,8 +57,7 @@ export class MainMenu {
     }
 
     public show(): Promise<GameConfigType> {
-        const width = GameConfig.REFERENCE_RESOLUTION.width;
-        const height = GameConfig.REFERENCE_RESOLUTION.height;
+        const { width, height } = GameConfig.REFERENCE_RESOLUTION;
 
         const logo = Sprite.from('game_logo_large');
         logo.anchor.set(0.5, 0.5);
@@ -78,6 +80,12 @@ export class MainMenu {
         this.container.addChild(creditsBtn.container);
 
         return new Promise((resolve) => {
+            // Listen for ESC key
+            this.escHandler = (e: KeyboardEvent) => {
+                if (e.key === 'Escape') this.handleEsc();
+            };
+            window.addEventListener('keydown', this.escHandler);
+
             gsap.to(logo, { alpha: 1, duration: 0.5, ease: 'power2.out' });
             gsap.to(startBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.3 });
             gsap.to(howToPlayBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.4 });
@@ -97,8 +105,102 @@ export class MainMenu {
         });
     }
 
+    private cleanupExitListener() {
+        if (this.escHandler) {
+            window.removeEventListener('keydown', this.escHandler);
+            this.escHandler = null;
+        }
+    }
+
+    private handleEsc() {
+        // If exit confirm is already showing, ignore
+        if (this.container.children.some(c => c.label === 'ExitConfirmOverlay')) return;
+
+        // If there's an overlay with a back action, trigger it
+        if (this.escBackStack.length > 0) {
+            const { action } = this.escBackStack.pop()!;
+            action();
+            return;
+        }
+
+        // No overlay open — show exit confirm
+        this.showExitConfirm();
+    }
+
+    private showExitConfirm() {
+        // Don't stack multiple dialogs
+        if (this.container.children.some(c => c.label === 'ExitConfirmOverlay')) return;
+
+        const { width, height } = GameConfig.REFERENCE_RESOLUTION;
+
+        const overlay = new Container();
+        overlay.label = 'ExitConfirmOverlay';
+        overlay.alpha = 0;
+
+        const bg = new Graphics();
+        bg.rect(-width, -height, width * 3, height * 3).fill({ color: 0x000000, alpha: 0.85 });
+        bg.eventMode = 'static';
+        overlay.addChild(bg);
+
+        // Dialog box
+        const boxW = 460;
+        const boxH = 220;
+        const boxX = width / 2 - boxW / 2;
+        const boxY = height / 2 - boxH / 2;
+
+        const box = new Graphics();
+        box.roundRect(boxX, boxY, boxW, boxH, 12).fill({ color: 0x1a202c, alpha: 0.95 });
+        box.roundRect(boxX, boxY, boxW, boxH, 12).stroke({ width: 2, color: '#e53e3e' });
+        overlay.addChild(box);
+
+        const title = new Text({
+            text: 'Quit Game?',
+            style: { fontSize: 32, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold' },
+        });
+        title.anchor.set(0.5, 0.5);
+        title.position.set(width / 2, boxY + 55);
+        overlay.addChild(title);
+
+        const desc = new Text({
+            text: 'Are you sure you want to exit?',
+            style: { fontSize: 20, fill: 0xaaaaaa, fontFamily: 'monospace' },
+        });
+        desc.anchor.set(0.5, 0.5);
+        desc.position.set(width / 2, boxY + 100);
+        overlay.addChild(desc);
+
+        const btnW = 140;
+        const btnH = 48;
+        const gap = 30;
+
+        const yesBtn = MainMenu.createButton('Yes', width / 2 - btnW / 2 - gap, boxY + 170, btnW, btnH, '#e53e3e');
+        overlay.addChild(yesBtn.container);
+        yesBtn.container.alpha = 1;
+
+        const noBtn = MainMenu.createButton('No', width / 2 + btnW / 2 + gap, boxY + 170, btnW, btnH, '#1a202c');
+        overlay.addChild(noBtn.container);
+        noBtn.container.alpha = 1;
+
+        yesBtn.container.on('pointerdown', () => {
+            invoke('exit_app');
+            window.close();
+        });
+
+        noBtn.container.on('pointerdown', () => {
+            gsap.to(overlay, {
+                alpha: 0,
+                duration: 0.2,
+                ease: 'power2.in',
+                onComplete: () => overlay.destroy({ children: true }),
+            });
+        });
+
+        this.container.addChild(overlay);
+        gsap.to(overlay, { alpha: 1, duration: 0.2, ease: 'power2.out' });
+    }
+
     private showModeSelect(resolve: (config: GameConfigType) => void) {
-        const { width, height } = window.screen;
+        const { width, height } = GameConfig.REFERENCE_RESOLUTION;
 
         const overlay = new Container();
         overlay.label = 'ModeSelectOverlay';
@@ -161,11 +263,13 @@ export class MainMenu {
         gsap.to(nomadDesc, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.35 });
 
         classicBtn.container.on('pointerdown', () => {
+            this.escBackStack.pop();
             overlay.destroy({ children: true });
             this.showLevelSelect(resolve);
         });
 
         nomadBtn.container.on('pointerdown', () => {
+            this.escBackStack.pop();
             overlay.destroy({ children: true });
             this.showNomadLevelSelect(resolve);
         });
@@ -176,6 +280,7 @@ export class MainMenu {
         gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.4 });
 
         backBtn.container.on('pointerdown', () => {
+            this.escBackStack.pop();
             gsap.to(overlay, {
                 alpha: 0,
                 duration: 0.3,
@@ -186,10 +291,23 @@ export class MainMenu {
 
         this.container.addChild(overlay);
         gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
+
+        // Register ESC back action for mode select
+        this.escBackStack.push({
+            label: 'ModeSelectOverlay',
+            action: () => {
+                gsap.to(overlay, {
+                    alpha: 0,
+                    duration: 0.3,
+                    ease: 'power2.in',
+                    onComplete: () => overlay.destroy({ children: true }),
+                });
+            },
+        });
     }
 
     private showNomadLevelSelect(resolve: (config: GameConfigType) => void) {
-        const { width, height } = window.screen;
+        const { width, height } = GameConfig.REFERENCE_RESOLUTION;
 
         const overlay = new Container();
         overlay.label = 'NomadLevelSelectOverlay';
@@ -201,7 +319,7 @@ export class MainMenu {
         overlay.addChild(bg);
 
         const title = new Text({
-            text: '🧭 Nomad — Select Size',
+            text: '🧭 Nomad — Select Difficulty',
             style: {
                 fontSize: 45,
                 fill: 0xffffff,
@@ -246,6 +364,8 @@ export class MainMenu {
             });
 
             btn.container.on('pointerdown', () => {
+                this.escBackStack.length = 0;
+                this.cleanupExitListener();
                 gsap.to(this.container, {
                     alpha: 0,
                     duration: 0.3,
@@ -264,16 +384,26 @@ export class MainMenu {
         gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + levels.length * 0.1 });
 
         backBtn.container.on('pointerdown', () => {
+            this.escBackStack.pop();
             overlay.destroy({ children: true });
             this.showModeSelect(resolve);
         });
 
         this.container.addChild(overlay);
         gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
+
+        // Register ESC back action for nomad level select
+        this.escBackStack.push({
+            label: 'NomadLevelSelectOverlay',
+            action: () => {
+                overlay.destroy({ children: true });
+                this.showModeSelect(resolve);
+            },
+        });
     }
 
     private showLevelSelect(resolve: (config: GameConfigType) => void) {
-        const { width, height } = window.screen;
+        const { width, height } = GameConfig.REFERENCE_RESOLUTION;
 
         const overlay = new Container();
         overlay.label = 'LevelSelectOverlay';
@@ -337,6 +467,8 @@ export class MainMenu {
 
             btn.container.on('pointerdown', () => {
                 const config = PRESETS[lvl.preset];
+                this.escBackStack.length = 0;
+                this.cleanupExitListener();
                 gsap.to(this.container, {
                     alpha: 0,
                     duration: 0.3,
@@ -355,20 +487,26 @@ export class MainMenu {
         gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + levels.length * 0.1 });
 
         backBtn.container.on('pointerdown', () => {
-            gsap.to(overlay, {
-                alpha: 0,
-                duration: 0.3,
-                ease: 'power2.in',
-                onComplete: () => overlay.destroy({ children: true }),
-            });
+            this.escBackStack.pop();
+            overlay.destroy({ children: true });
+            this.showModeSelect(resolve);
         });
 
         this.container.addChild(overlay);
         gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
+
+        // Register ESC back action for level select
+        this.escBackStack.push({
+            label: 'LevelSelectOverlay',
+            action: () => {
+                overlay.destroy({ children: true });
+                this.showModeSelect(resolve);
+            },
+        });
     }
 
     private showHowToPlay() {
-        const { width, height } = window.screen;
+        const { width, height } = GameConfig.REFERENCE_RESOLUTION;
 
         const overlay = new Container();
         overlay.label = 'HowToPlayOverlay';
@@ -400,7 +538,7 @@ export class MainMenu {
             { icon: '🛡️', title: 'Shields', desc: 'Collect to survive a mine hit. Defuses the mine\nand removes it. Adds +15s during countdown.' },
             { icon: '🧲', title: 'Magnets', desc: 'Next click scans 3×3 area and marks a hidden mine.\nPauses countdown timer until your next move.' },
             { icon: '👁️', title: 'Insight', desc: 'Middle-click to safely reveal any cell. If it\'s a mine,\nit gets flagged — but a new mine spawns elsewhere.' },
-            { icon: '☣️', title: 'Mutation Zone', desc: 'Appears after move 15 and grows over time.\nInside: numbers show safe neighbors instead of mines.' },
+            { icon: '🧬', title: 'Mutation Zone', desc: 'Appears after move 15 and grows over time.\nInside: numbers show safe neighbors instead of mines.' }, // ☣️
             { icon: '🧭', title: 'Nomad Mode', desc: 'Explore the board with an avatar. You can only\nreveal cells adjacent to you. Click revealed cells to move.' },
             { icon: '🌀', title: 'Teleport', desc: 'Press T then click a revealed cell to warp there (Nomad Mode only).\nAlso works via minimap. Limited charges — use wisely!' },
         ];
@@ -466,18 +604,28 @@ export class MainMenu {
         this.container.addChild(overlay);
         gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
 
-        backBtn.container.on('pointerdown', () => {
+        const closeHowToPlay = () => {
             gsap.to(overlay, {
                 alpha: 0,
                 duration: 0.3,
                 ease: 'power2.in',
                 onComplete: () => overlay.destroy({ children: true }),
             });
+        };
+
+        backBtn.container.on('pointerdown', () => {
+            this.escBackStack.pop();
+            closeHowToPlay();
+        });
+
+        this.escBackStack.push({
+            label: 'HowToPlayOverlay',
+            action: closeHowToPlay,
         });
     }
 
     private showCredits() {
-        const { width, height } = window.screen;
+        const { width, height } = GameConfig.REFERENCE_RESOLUTION;
 
         const overlay = new Container();
         overlay.label = 'CreditsOverlay';
@@ -544,13 +692,23 @@ export class MainMenu {
         this.container.addChild(overlay);
         gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
 
-        backBtn.container.on('pointerdown', () => {
+        const closeCredits = () => {
             gsap.to(overlay, {
                 alpha: 0,
                 duration: 0.3,
                 ease: 'power2.in',
                 onComplete: () => overlay.destroy({ children: true }),
             });
+        };
+
+        backBtn.container.on('pointerdown', () => {
+            this.escBackStack.pop();
+            closeCredits();
+        });
+
+        this.escBackStack.push({
+            label: 'CreditsOverlay',
+            action: closeCredits,
         });
     }
 }

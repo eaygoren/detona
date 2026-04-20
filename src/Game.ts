@@ -25,6 +25,7 @@ export class Game {
   private distortion: DistortionEffect;
   private magnetCursor: string;
   private insightLocked = false;
+  private nomadMoving = false;
   private zoneOverlay: Graphics;
   private tickerFn: (() => void) | null = null;
   private onBack: (() => void) | null = null;
@@ -92,6 +93,7 @@ export class Game {
 
       this.nomadOverlay = new Graphics();
       this.nomadOverlay.label = 'NomadOverlay';
+      this.nomadOverlay.position.set(-1.5, -1.5);
       this.gridContainer.addChild(this.nomadOverlay);
 
       this.avatarSprite = new Text({
@@ -255,7 +257,7 @@ export class Game {
         const cell = this.board.cells[ny][nx];
         if (cell.state === CellState.Hidden) {
           this.nomadOverlay.rect(nx * cs + 1, ny * cs + 1, cs - 2, cs - 2)
-            .stroke({ width: 1.5, color: 0x63b3ed, alpha: 0.6 });
+            .stroke({ width: 1.5, color: "#7bff00", alpha: 0.6 });
         }
       }
     }
@@ -282,6 +284,61 @@ export class Game {
         }
       }
     }
+  }
+
+  private animateNomadPath(path: { x: number; y: number }[]) {
+    if (!this.avatarSprite || path.length === 0) return;
+    this.nomadMoving = true;
+
+    const cs = this.cellSize;
+    // Speed: faster for longer paths (cap per-step duration)
+    const stepDuration = Math.max(0.04, Math.min(0.1, 0.6 / path.length));
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        this.nomadMoving = false;
+        this.updateNomadOverlay();
+        this.updateMinimap();
+      },
+    });
+
+    path.forEach((step, i) => {
+      const tx = step.x * cs + cs / 2 - 1.5;
+      const ty = step.y * cs + cs / 2 - 1.5;
+
+      tl.call(() => {
+        // Move board state each step
+        this.board.nomadMove(step.x, step.y);
+        this.updateNomadFog();
+      }, [], i * stepDuration);
+
+      // Animate avatar position
+      tl.to(this.avatarSprite!, {
+        x: tx, y: ty,
+        duration: stepDuration,
+        ease: 'none',
+      }, i * stepDuration);
+
+      // Animate camera pivot smoothly
+      tl.to(this.gridContainer.pivot, {
+        x: step.x * cs + cs / 2,
+        y: step.y * cs + cs / 2,
+        duration: stepDuration,
+        ease: 'none',
+      }, i * stepDuration);
+    });
+
+    // Slight ease at the very end
+    tl.to(this.gridContainer.scale, {
+      x: this.nomadZoom, y: this.nomadZoom,
+      duration: 0.15, ease: 'power2.out',
+    }, '>-0.05');
+
+    // Gentle settle bounce on avatar
+    tl.fromTo(this.avatarSprite.scale, { x: 1.15, y: 0.9 }, {
+      x: 1, y: 1,
+      duration: 0.15, ease: 'back.out(2)',
+    }, '>-0.08');
   }
 
   private updateMinimap() {
@@ -404,7 +461,7 @@ export class Game {
       const cy = Math.floor(local.y / this.cellSize);
       if (cx < 0 || cx >= cols || cy < 0 || cy >= rows) return;
 
-      if (this.insightLocked) return;
+      if (this.insightLocked || this.nomadMoving) return;
 
       // Nomad: teleport mode — left click on revealed cell
       if (this.isNomadMode && this.teleportMode && e.button === 0) {
@@ -425,14 +482,10 @@ export class Game {
       // Nomad: left click on revealed cell = move avatar (free)
       if (this.isNomadMode && e.button === 0) {
         const cell = this.board.cells[cy][cx];
-        if (cell.state === CellState.Revealed) {
-          const result = this.board.nomadMove(cx, cy);
-          if (result === 'nomadMove') {
-            this.updateNomadCamera();
-            this.updateAvatarSprite();
-            this.updateNomadOverlay();
-            this.updateNomadFog();
-            this.updateMinimap();
+        if (cell.state === CellState.Revealed && !this.nomadMoving) {
+          const path = this.board.nomadFindPath(cx, cy);
+          if (path.length > 0) {
+            this.animateNomadPath(path);
             return;
           }
         }
@@ -712,6 +765,7 @@ export class Game {
     if (DEV_MODE) this.board.devInit();
     this.timerRunning = false;
     this.insightLocked = false;
+    this.nomadMoving = false;
     this.startTime = 0;
     this.lastDisplayedSecond = -1;
     this.countdownState = { active: false, remaining: 0, lastTick: 0, paused: false };

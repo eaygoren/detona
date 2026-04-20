@@ -5,6 +5,7 @@ import { Responsiveness } from './utils/Resposiveness';
 import { SplashScreen } from './ui/SplashScreen';
 import { MainMenu } from './ui/MainMenu';
 import gsap from 'gsap';
+import { GameConfig } from './config';
 
 async function main() {
   sound.add('collect', 'assets/sounds/collect.mp3');
@@ -48,7 +49,7 @@ async function main() {
 }
 
 async function startMenuLoop(app: Application) {
-  const { width, height } = window.screen;
+  const { width, height } = GameConfig.REFERENCE_RESOLUTION;
 
   const menu = new MainMenu(app);
   const selectedConfig = await menu.show();

@@ -398,6 +398,57 @@ export class Board {
         return 'nomadMove';
     }
 
+    /** BFS shortest path through revealed cells from current nomadPos to (tx,ty). Returns array of {x,y} steps (excluding start, including target), or empty if unreachable. */
+    public nomadFindPath(tx: number, ty: number): { x: number; y: number }[] {
+        if (!this._nomadPos) return [];
+        const sx = this._nomadPos.x;
+        const sy = this._nomadPos.y;
+        if (sx === tx && sy === ty) return [];
+
+        const key = (x: number, y: number) => y * this._width + x;
+        const visited = new Set<number>();
+        const parent = new Map<number, number>();
+        const queue: number[] = [];
+        const startKey = key(sx, sy);
+        const targetKey = key(tx, ty);
+        visited.add(startKey);
+        queue.push(startKey);
+
+        while (queue.length > 0) {
+            const cur = queue.shift()!;
+            const cx = cur % this._width;
+            const cy = (cur - cx) / this._width;
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                    if (dx === 0 && dy === 0) continue;
+                    const nx = cx + dx;
+                    const ny = cy + dy;
+                    if (nx < 0 || nx >= this._width || ny < 0 || ny >= this._height) continue;
+                    const nk = key(nx, ny);
+                    if (visited.has(nk)) continue;
+                    if (this._cells[ny][nx].state !== CellState.Revealed) continue;
+                    visited.add(nk);
+                    parent.set(nk, cur);
+                    if (nk === targetKey) {
+                        // Reconstruct path
+                        const path: { x: number; y: number }[] = [];
+                        let k = targetKey;
+                        while (k !== startKey) {
+                            const px = k % this._width;
+                            const py = (k - px) / this._width;
+                            path.push({ x: px, y: py });
+                            k = parent.get(k)!;
+                        }
+                        path.reverse();
+                        return path;
+                    }
+                    queue.push(nk);
+                }
+            }
+        }
+        return [];
+    }
+
     public nomadTeleport(x: number, y: number): ResultType {
         if (!this._nomadEnabled || this._gameOver) return 'already';
         if (this._teleportCharges <= 0) return 'already';

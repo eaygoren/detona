@@ -72,6 +72,8 @@ Output: `releases/Detona.exe`
 
 > Requires [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) (Rust, WebView2, etc.)
 
+> Rust setup: [`requirements/rustup-init.exe`](requirements/)
+
 ## Tech Stack
 
 **PixiJS · TypeScript · GSAP · @pixi/sound · Vite · Tauri**
