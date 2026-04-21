@@ -6,8 +6,14 @@ import { SplashScreen } from './ui/SplashScreen';
 import { MainMenu } from './ui/MainMenu';
 import gsap from 'gsap';
 import { GameConfig } from './config';
+import { Storage } from './utils/Storage';
+import { Achievement } from './utils/Achievement';
+import { Toast } from './ui/Toast';
 
 async function main() {
+  await Storage.getInstance().init();
+  Achievement.getInstance().init();
+
   sound.add('collect', 'assets/sounds/collect.mp3');
   sound.add('countdown', 'assets/sounds/countdown.mp3');
   sound.add('explosion', 'assets/sounds/explosion.mp3');
@@ -43,6 +49,8 @@ async function main() {
   const container = document.getElementById('pixi-container')!;
   container.appendChild(app.canvas);
   app.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  new Toast(app);
 
   const splash = new SplashScreen(app);
   await splash.show();

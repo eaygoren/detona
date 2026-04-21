@@ -27,6 +27,8 @@ export class Game {
   private insightLocked = false;
   private nomadMoving = false;
   private zoneOverlay: Graphics;
+  private magnetPreviewOverlay: Graphics;
+  private magnetPreviewCell: { x: number; y: number } | null = null;
   private tickerFn: (() => void) | null = null;
   private onBack: (() => void) | null = null;
   private backBtn: Container;
@@ -83,6 +85,11 @@ export class Game {
     this.zoneOverlay.position.set(-1.5, -1.5);
     this.gridContainer.addChild(this.zoneOverlay);
 
+    this.magnetPreviewOverlay = new Graphics();
+    this.magnetPreviewOverlay.label = 'MagnetPreviewOverlay';
+    this.magnetPreviewOverlay.position.set(-1.5, -1.5);
+    this.gridContainer.addChild(this.magnetPreviewOverlay);
+
     // Nomad visuals
     if (this.isNomadMode) {
       // Mask to prevent zoomed grid from covering HUD
@@ -125,6 +132,7 @@ export class Game {
     if (DEV_MODE) this.board.devInit();
     this.updateView();
     sound.play('theme', { volume: 0.5, loop: true });
+    this.broadcast.emit(EVENTS.GAME_STARTED, config.mines);
     this.layout();
     this.layoutFn = () => this.layout();
     this.broadcast.on(EVENTS.SCREEN_RESIZED, this.layoutFn);
@@ -357,6 +365,7 @@ export class Game {
             const partner = this.board.getTunnelPartner(finalPos.x, finalPos.y);
             if (partner && this.board.cells[partner.y][partner.x].state === CellState.Revealed) {
               this.board.nomadTunnelTravel(partner.x, partner.y);
+              this.broadcast.emit(EVENTS.TUNNEL_USED);
               this.playTunnelAnimation(partner);
             }
           }
@@ -538,6 +547,25 @@ export class Game {
     this.gridContainer.hitArea = new Rectangle(0, 0, gridW, gridH);
     this.gridContainer.cursor = 'pointer';
 
+    this.gridContainer.on('pointermove', (e: FederatedPointerEvent) => {
+      if (!this.board.magnetActive || this.board.gameOver) {
+        this.clearMagnetPreview();
+        return;
+      }
+      const local = this.gridContainer.toLocal(e.global);
+      const cx = Math.floor(local.x / this.cellSize);
+      const cy = Math.floor(local.y / this.cellSize);
+      if (cx < 0 || cx >= cols || cy < 0 || cy >= rows) {
+        this.clearMagnetPreview();
+        return;
+      }
+      this.drawMagnetPreview(cx, cy);
+    });
+
+    this.gridContainer.on('pointerout', () => {
+      this.clearMagnetPreview();
+    });
+
     // Nomad: mouse wheel zoom
     if (this.isNomadMode) {
       this.gridContainer.on('wheel', (e: WheelEvent) => {
@@ -650,7 +678,11 @@ export class Game {
         const prevZoneRadiusInsight = this.board.mutationZone?.radius ?? -1;
         const result = this.board.insightReveal(cx, cy);
 
-        if (result === 'win') this.timerRunning = false;
+        this.broadcast.emit(EVENTS.INSIGHT_USED);
+        if (result === 'win') {
+          this.timerRunning = false;
+          this.emitGameWon();
+        }
 
         // Play mutation sound on zone activation or growth from insight
         const curZoneRadiusInsight = this.board.mutationZone?.radius ?? -1;
@@ -724,6 +756,12 @@ export class Game {
 
         if (result === 'mine' || result === 'win') this.timerRunning = false;
 
+        if (result === 'mine') this.broadcast.emit(EVENTS.MINE_HIT);
+        else if (result === 'shielded') this.broadcast.emit(EVENTS.SHIELD_USED);
+        else if (result === 'distortion') this.broadcast.emit(EVENTS.DISTORTION_HIT);
+        else if (result === 'magnetPulse') this.broadcast.emit(EVENTS.MAGNET_USED);
+        else if (result === 'win') this.emitGameWon();
+
         // Play mutation sound on zone activation or growth
         const curZoneRadius = this.board.mutationZone?.radius ?? -1;
         if (curZoneRadius >= 0 && curZoneRadius !== prevZoneRadius) {
@@ -753,7 +791,14 @@ export class Game {
           this.updateMinimap();
         }
       } else if (e.button === 2) {
+        const cell = this.board.cells[cy][cx];
+        const wasFlagged = cell.state === CellState.Flagged;
+        const isMine = cell.mine;
         this.board.toggleFlag(cx, cy);
+        const nowFlagged = cell.state === CellState.Flagged;
+        if (wasFlagged !== nowFlagged) {
+          this.broadcast.emit(EVENTS.FLAG_PLACED, { isFlagging: nowFlagged, isMine });
+        }
         this.updateView();
       }
     });
@@ -824,6 +869,7 @@ export class Game {
     this.hud.update(this.board, this.config);
     this.gridContainer.cursor = this.board.magnetActive ? this.magnetCursor : (this.teleportMode ? 'crosshair' : 'pointer');
     this.drawZoneOverlay();
+    if (!this.board.magnetActive) this.clearMagnetPreview();
 
     if (this.isNomadMode) {
       this.hud.updateNomadTeleports(this.board.teleportCharges);
@@ -953,6 +999,35 @@ export class Game {
     }
   }
 
+  private drawMagnetPreview(cx: number, cy: number) {
+    if (this.magnetPreviewCell?.x === cx && this.magnetPreviewCell?.y === cy) return;
+    this.magnetPreviewCell = { x: cx, y: cy };
+    this.magnetPreviewOverlay.clear();
+
+    const cs = this.cellSize;
+    const x0 = Math.max(0, cx - 1);
+    const y0 = Math.max(0, cy - 1);
+    const x1 = Math.min(this.config.cols - 1, cx + 1);
+    const y1 = Math.min(this.config.rows - 1, cy + 1);
+
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const isCenter = x === cx && y === cy;
+        const px = x * cs;
+        const py = y * cs;
+        this.magnetPreviewOverlay
+          .roundRect(px + 1, py + 1, cs - 2, cs - 2, 4)
+          .fill({ color: isCenter ? 0x5ad6ff : 0x2bb8e6, alpha: isCenter ? 0.22 : 0.14 })
+          .stroke({ width: isCenter ? 2 : 1, color: isCenter ? 0x99f0ff : 0x66d9ff, alpha: 0.75 });
+      }
+    }
+  }
+
+  private clearMagnetPreview() {
+    this.magnetPreviewCell = null;
+    this.magnetPreviewOverlay.clear();
+  }
+
   private flashChangedNumbers(snapshot: Map<string, number>) {
     const changed: Sprite[] = [];
     for (let y = 0; y < this.config.rows; y++) {
@@ -972,6 +1047,19 @@ export class Game {
   }
 
   // ── Reset ──────────────────────────────────────────────
+
+  private emitGameWon() {
+    if (!this.config.preset) return;
+    const duration = this.startTime > 0 ? (Date.now() - this.startTime) / 1000 : 0;
+    this.broadcast.emit(EVENTS.GAME_WON, {
+      preset: this.config.preset,
+      duration,
+      flagsPlaced: 0,
+      incorrectFlags: 0,
+      wonDuringDistortion: this.countdownState.active,
+      isNomad: this.isNomadMode,
+    });
+  }
 
   private tryReset() {
     if (this.board.gameOver || this.timerRunning) {
@@ -998,6 +1086,7 @@ export class Game {
     this.distortion.deactivate(this.hud.gameLogo);
     gsap.killTweensOf(this.hud.staminaText);
     this.hud.staminaText.alpha = 1;
+    this.broadcast.emit(EVENTS.GAME_STARTED, this.config.mines);
 
     // Nomad reset
     if (this.isNomadMode) {

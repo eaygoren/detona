@@ -11,6 +11,18 @@ export const EVENTS = {
   SCREEN_RESIZED: "screen:resized",
   REGISTRY_ITEM_CHANGED: "registry:item:changed",
   ASSETS_LOADED: "assets:loaded",
+
+  GAME_STARTED: "game:started",
+  GAME_WON: "game:won",
+  MINE_HIT: "game:mine_hit",
+  FLAG_PLACED: "game:flag_placed",
+  DISTORTION_HIT: "game:distortion_hit",
+  SHIELD_USED: "game:shield_used",
+  MAGNET_USED: "game:magnet_used",
+  INSIGHT_USED: "game:insight_used",
+  TUNNEL_USED: "game:tunnel_used",
+
+  ACHIEVEMENT_UNLOCKED: "achievement:unlocked",
 } as const;
 
 export const GAP = 3;
@@ -40,15 +52,15 @@ export const MUTATED_NUMBER_COLORS: Record<number, number> = {
 export const TUNNEL_COLORS: number[] = [0x00bfff, 0xff6b35];
 
 export const PRESETS: Record<string, GameConfig> = {
-  small:   { cols: 9,  rows: 9,  mines: 10,  movingMines: 1, distortionMines: 1, shields: 1, magnets: 1, insights: 1, mutationZone: false },
-  medium:  { cols: 16, rows: 16, mines: 40,  movingMines: 2, distortionMines: 2, shields: 2, magnets: 2, insights: 2, mutationZone: true },
-  large:   { cols: 30, rows: 16, mines: 99,  movingMines: 3, distortionMines: 3, shields: 3, magnets: 3, insights: 3, mutationZone: true },
-  massive: { cols: 50, rows: 50, mines: 500, movingMines: 5, distortionMines: 5, shields: 5, magnets: 5, insights: 5, mutationZone: true },
+  small:   { preset: 'small',   cols: 9,  rows: 9,  mines: 10,  movingMines: 1, distortionMines: 1, shields: 1, magnets: 1, insights: 1, mutationZone: false },
+  medium:  { preset: 'medium',  cols: 16, rows: 16, mines: 40,  movingMines: 2, distortionMines: 2, shields: 2, magnets: 2, insights: 2, mutationZone: true },
+  large:   { preset: 'large',   cols: 30, rows: 16, mines: 99,  movingMines: 3, distortionMines: 3, shields: 3, magnets: 3, insights: 3, mutationZone: true },
+  massive: { preset: 'massive', cols: 50, rows: 50, mines: 500, movingMines: 5, distortionMines: 5, shields: 5, magnets: 5, insights: 5, mutationZone: true },
 };
 
 export const NOMAD_PRESETS: Record<string, GameConfig> = {
-  small:  { cols: 9,  rows: 9,  mines: 10, movingMines: 0, distortionMines: 0, shields: 1, magnets: 1, insights: 1, mutationZone: false, mode: 'nomad', teleports: 5, stamina: 15, tunnels: 2, fuzzyZoneSize: 3 },
-  medium: { cols: 16, rows: 16, mines: 40, movingMines: 0, distortionMines: 0, shields: 2, magnets: 2, insights: 2, mutationZone: true,  mode: 'nomad', teleports: 5, stamina: 25, tunnels: 2, fuzzyZoneSize: 4 },
+  small:  { preset: 'small',  cols: 9,  rows: 9,  mines: 10, movingMines: 0, distortionMines: 0, shields: 1, magnets: 1, insights: 1, mutationZone: false, mode: 'nomad', teleports: 5, stamina: 15, tunnels: 2, fuzzyZoneSize: 3 },
+  medium: { preset: 'medium', cols: 16, rows: 16, mines: 40, movingMines: 0, distortionMines: 0, shields: 2, magnets: 2, insights: 2, mutationZone: true,  mode: 'nomad', teleports: 5, stamina: 25, tunnels: 2, fuzzyZoneSize: 4 },
 };
 
 export const DEV_MODE = false;

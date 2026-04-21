@@ -1,4 +1,4 @@
-import { CellState, DeviceType } from './types';
+import { AchievementId, CellState, DeviceType } from './types';
 
 export interface ResponsiveConfig {
     isMobile: boolean;
@@ -11,6 +11,8 @@ export interface ResponsiveConfig {
     scale: number;
 }
 
+export type PresetName = 'small' | 'medium' | 'large' | 'massive';
+
 export interface GameConfig {
     cols: number;
     rows: number;
@@ -22,6 +24,7 @@ export interface GameConfig {
     insights: number;
     mutationZone: boolean;
     mode?: 'classic' | 'nomad';
+    preset?: PresetName;
     teleports?: number;
     stamina?: number;
     tunnels?: number;
@@ -42,4 +45,49 @@ export interface Cell {
     tunnel: number;
     fuzzy: boolean;
     fuzzyOffset: number;
+}
+
+export interface AchievementMeta {
+    id: AchievementId;
+    header: string;
+    description: string;
+    icon: string;
+}
+
+export interface GameWonPayload {
+    preset: PresetName;
+    duration: number;
+    flagsPlaced: number;
+    incorrectFlags: number;
+    wonDuringDistortion: boolean;
+    isNomad: boolean;
+}
+
+export interface GameRecord {
+    preset: PresetName;
+    won: boolean;
+    duration: number;
+    cellsRevealed: number;
+}
+
+export interface PlayerStats {
+    totalMinesHit: number;
+    totalInsightsUsed: number;
+    totalMagnetsUsed: number;
+    totalShieldsUsed: number;
+    totalTunnelsUsed: number;
+    distortionWins: number;
+    nomadCompletions: number;
+    presetWins: {
+        small: number;
+        medium: number;
+        large: number;
+        massive: number;
+    };
+}
+
+export interface PlayerData {
+    soundEnabled: boolean;
+    achievements: Partial<Record<AchievementId, number>>;
+    stats: PlayerStats;
 }

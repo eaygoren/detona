@@ -4,6 +4,9 @@ import { GameConfig } from '../config';
 import { PRESETS, NOMAD_PRESETS } from '../shared';
 import type { GameConfig as GameConfigType } from '../shared';
 import { invoke } from '@tauri-apps/api/core';
+import { ACHIEVEMENTS } from '../shared/achievements';
+import { Achievement } from '../utils/Achievement';
+import type { AchievementId } from '../shared/types';
 
 export class MainMenu {
     private app: Application;
@@ -76,7 +79,10 @@ export class MainMenu {
         const howToPlayBtn = MainMenu.createButton('How to Play', centerX, height / 2 + 80, btnWidth, btnHeight, "#1a202c");
         this.container.addChild(howToPlayBtn.container);
 
-        const creditsBtn = MainMenu.createButton('Credits', centerX, height / 2 + 160, btnWidth, btnHeight, "#1a202c");
+        const achievementsBtn = MainMenu.createButton('Achievements', centerX, height / 2 + 160, btnWidth, btnHeight, "#1a202c");
+        this.container.addChild(achievementsBtn.container);
+
+        const creditsBtn = MainMenu.createButton('Credits', centerX, height / 2 + 240, btnWidth, btnHeight, "#1a202c");
         this.container.addChild(creditsBtn.container);
 
         return new Promise((resolve) => {
@@ -89,7 +95,8 @@ export class MainMenu {
             gsap.to(logo, { alpha: 1, duration: 0.5, ease: 'power2.out' });
             gsap.to(startBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.3 });
             gsap.to(howToPlayBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.4 });
-            gsap.to(creditsBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.5 });
+            gsap.to(achievementsBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.5 });
+            gsap.to(creditsBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.6 });
 
             startBtn.container.on('pointerdown', () => {
                 this.showModeSelect(resolve);
@@ -97,6 +104,10 @@ export class MainMenu {
 
             howToPlayBtn.container.on('pointerdown', () => {
                 this.showHowToPlay();
+            });
+
+            achievementsBtn.container.on('pointerdown', () => {
+                this.showAchievements();
             });
 
             creditsBtn.container.on('pointerdown', () => {
@@ -713,5 +724,147 @@ export class MainMenu {
             label: 'CreditsOverlay',
             action: closeCredits,
         });
+    }
+
+    private showAchievements() {
+        const { width, height } = GameConfig.REFERENCE_RESOLUTION;
+
+        const overlay = new Container();
+        overlay.label = 'AchievementsOverlay';
+        overlay.alpha = 0;
+
+        const bg = new Graphics();
+        bg.rect(-width, -height, width * 3, height * 3).fill({ color: 0x0f0f23, alpha: 0.97 });
+        bg.eventMode = 'static';
+        overlay.addChild(bg);
+
+        const title = new Text({
+            text: 'Achievements',
+            style: { fontSize: 48, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold' },
+        });
+        title.anchor.set(0.5, 0.5);
+        title.position.set(width / 2, 50);
+        overlay.addChild(title);
+
+        const ach = Achievement.getInstance();
+        const ids = Object.keys(ACHIEVEMENTS) as AchievementId[];
+        const unlockedCount = ids.filter(id => ach.isUnlocked(id)).length;
+
+        const summary = new Text({
+            text: `${unlockedCount} / ${ids.length} unlocked`,
+            style: { fontSize: 22, fill: 0xf6c54a, fontFamily: 'monospace' },
+        });
+        summary.anchor.set(0.5, 0.5);
+        summary.position.set(width / 2, 100);
+        overlay.addChild(summary);
+
+        // Grid of cards
+        const cols = 3;
+        const cardW = 380;
+        const cardH = 95;
+        const gapX = 15;
+        const gapY = 15;
+        const gridW = cols * cardW + (cols - 1) * gapX;
+        const startX = (width - gridW) / 2;
+        const startY = 135;
+
+        // Scrollable container (simple — assume fits for now)
+        const grid = new Container();
+        grid.position.set(startX, startY);
+        overlay.addChild(grid);
+
+        ids.forEach((id, i) => {
+            const meta = ACHIEVEMENTS[id];
+            const isUnlocked = ach.isUnlocked(id);
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            const card = MainMenu.createAchievementCard(meta, isUnlocked, cardW, cardH);
+            card.position.set(col * (cardW + gapX), row * (cardH + gapY));
+            grid.addChild(card);
+        });
+
+        const btnW = 200;
+        const btnH = 50;
+        const backBtn = MainMenu.createButton('Back', width / 2, height - 20, btnW, btnH, "#1a202c");
+        overlay.addChild(backBtn.container);
+        backBtn.container.alpha = 1;
+
+        this.container.addChild(overlay);
+        gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
+
+        const close = () => {
+            gsap.to(overlay, {
+                alpha: 0,
+                duration: 0.3,
+                ease: 'power2.in',
+                onComplete: () => overlay.destroy({ children: true }),
+            });
+        };
+
+        backBtn.container.on('pointerdown', () => {
+            this.escBackStack.pop();
+            close();
+        });
+
+        this.escBackStack.push({
+            label: 'AchievementsOverlay',
+            action: close,
+        });
+    }
+
+    private static createAchievementCard(
+        meta: { id: string; header: string; description: string; icon: string },
+        unlocked: boolean,
+        w: number,
+        h: number,
+    ): Container {
+        const card = new Container();
+        card.label = `Ach:${meta.id}`;
+
+        const fillColor = unlocked ? 0x1a202c : 0x14141f;
+        const strokeColor = unlocked ? 0xf6c54a : 0x2d3748;
+
+        const bg = new Graphics();
+        bg.roundRect(0, 0, w, h, 10)
+            .fill({ color: fillColor, alpha: 0.95 })
+            .stroke({ width: 2, color: strokeColor });
+        card.addChild(bg);
+
+        const icon = new Text({
+            text: meta.icon,
+            style: { fontSize: 50, fontFamily: 'monospace', trim: true },
+        });
+        icon.anchor.set(0.5, 0.5);
+        icon.position.set(40, h / 2);
+        if (!unlocked) icon.alpha = 0.35;
+        card.addChild(icon);
+
+        const name = new Text({
+            text: unlocked ? meta.header : '???',
+            style: {
+                fontSize: 20,
+                fill: unlocked ? 0xffffff : 0x6b7280,
+                fontFamily: 'monospace',
+                fontWeight: 'bold',
+            },
+        });
+        name.position.set(80, 15);
+        card.addChild(name);
+
+        const desc = new Text({
+            text: unlocked ? meta.description : 'Locked — keep playing to discover',
+            style: {
+                fontSize: 15,
+                fill: unlocked ? 0xaaaaaa : 0x4a5568,
+                fontFamily: 'monospace',
+                fontStyle: unlocked ? 'normal' : 'italic',
+                wordWrap: true,
+                wordWrapWidth: 285,
+            },
+        });
+        desc.position.set(80, 45);
+        card.addChild(desc);
+
+        return card;
     }
 }
