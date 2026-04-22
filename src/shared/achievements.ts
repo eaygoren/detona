@@ -8,11 +8,23 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementMeta> = {
         description: "Win your first game",
         icon: "🏆",
     },
-    oops: {
-        id: 'oops',
-        header: "Oops!",
+    great_start: {
+        id: 'great_start',
+        header: "Great Start",
         description: "Hit a mine for the first time",
         icon: "💥",
+    },
+    afk: {
+        id: 'afk',
+        header: "AFK",
+        description: "Lose a game in Distortion mode by reaching 0",
+        icon: "💤",
+    },
+    radioactive: {
+        id: 'radioactive',
+        header: "Radioactive",
+        description: "Reveal 10 cells in Mutation zone",
+        icon: "☢️",
     },
     whats_happening: {
         id: 'whats_happening',
@@ -84,7 +96,7 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementMeta> = {
         id: 'was_that_human',
         header: "Was That.. Human?",
         description: "Win a game on the Nightmare difficulty in under 5 minutes",
-        icon: "👽",
+        icon: "🤖",
     },
     mine_collector: {
         id: 'mine_collector',
@@ -116,9 +128,9 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementMeta> = {
         description: "Win 25 games while under distortion effect",
         icon: "🌀",
     },
-    nomad: {
-        id: 'nomad',
-        header: "Nomad",
+    wandering_victor: {
+        id: 'wandering_victor',
+        header: "Wandering Victor",
         description: "Complete 25 games in Nomad mode",
         icon: "🧭",
     },
@@ -132,6 +144,6 @@ export const ACHIEVEMENTS: Record<AchievementId, AchievementMeta> = {
         id: 'prodigy',
         header: "Prodigy",
         description: "Unlock all achievements",
-        icon: "🌟",
+        icon: "🎖️",
     },
 };

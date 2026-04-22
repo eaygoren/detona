@@ -674,9 +674,14 @@ export class Game {
         }
 
         this.insightLocked = true;
+        const clickedWasMutated = cell.mutated;
 
         const prevZoneRadiusInsight = this.board.mutationZone?.radius ?? -1;
         const result = this.board.insightReveal(cx, cy);
+
+        if (clickedWasMutated && this.board.cells[cy][cx].state === CellState.Revealed) {
+          this.broadcast.emit(EVENTS.MUTATION_CELLS_REVEALED, 1);
+        }
 
         this.broadcast.emit(EVENTS.INSIGHT_USED);
         if (result === 'win') {
@@ -734,6 +739,8 @@ export class Game {
 
         const snapshot = this.board.snapshotRevealedNumbers();
         const prevZoneRadius = this.board.mutationZone?.radius ?? -1;
+        const clickedWasMutated = cell.mutated;
+        const clickedWasHidden = cell.state === CellState.Hidden;
 
         let result: string;
         if (cell.state === CellState.Revealed && cell.adjacentMines > 0) {
@@ -752,6 +759,10 @@ export class Game {
             this.timerRunning = true;
           }
           result = this.board.reveal(cx, cy, true);
+        }
+
+        if (clickedWasHidden && clickedWasMutated && this.board.cells[cy][cx].state === CellState.Revealed) {
+          this.broadcast.emit(EVENTS.MUTATION_CELLS_REVEALED, 1);
         }
 
         if (result === 'mine' || result === 'win') this.timerRunning = false;
@@ -824,6 +835,7 @@ export class Game {
         sound.resume('theme');
         this.countdownState.remaining = 0;
         this.timerRunning = false;
+        this.broadcast.emit(EVENTS.DISTORTION_TIMEOUT);
         this.board.triggerGameOver();
         this.hud.statusText.text = '💀';
         AnimationManager.stop(this.hud.timerText);

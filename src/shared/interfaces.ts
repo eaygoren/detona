@@ -72,6 +72,7 @@ export interface GameRecord {
 
 export interface PlayerStats {
     totalMinesHit: number;
+    totalMutationZoneCellsRevealed: number;
     totalInsightsUsed: number;
     totalMagnetsUsed: number;
     totalShieldsUsed: number;

@@ -26,8 +26,10 @@ export type ResultType =
 
 export type AchievementId =
     | 'first_win' // first win
-    | 'oops' // first time hitting a mine
+    | 'great_start' // first time hitting a mine
+    | 'afk' // lose a game in Distortion mode by reaching 0
     | 'whats_happening' // first time hitting a distortion mine
+    | 'radioactive' // reveal 10 cells in Mutation zone
     | 'flag_master' // win a game without placing any incorrect flags
     | 'no_flag_hero' // win a game without placing any flags
     | 'flag_abuser' // use more flags than the number of mines in a game
@@ -44,7 +46,7 @@ export type AchievementId =
     | 'magneto' // use 25 magnets
     | 'shield_wall' // use 25 shields
     | 'survivor' // win 25 games while under distortion effect
-    | 'nomad' // complete 25 games in Nomad mode
+    | 'wandering_victor' // complete 25 games in Nomad mode
     | 'tunnel_vision' // use 25 tunnels
     | 'prodigy' // unlock all achievements
     ;

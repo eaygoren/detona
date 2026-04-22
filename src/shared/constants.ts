@@ -17,6 +17,8 @@ export const EVENTS = {
   MINE_HIT: "game:mine_hit",
   FLAG_PLACED: "game:flag_placed",
   DISTORTION_HIT: "game:distortion_hit",
+  DISTORTION_TIMEOUT: "game:distortion_timeout",
+  MUTATION_CELLS_REVEALED: "game:mutation_cells_revealed",
   SHIELD_USED: "game:shield_used",
   MAGNET_USED: "game:magnet_used",
   INSIGHT_USED: "game:insight_used",

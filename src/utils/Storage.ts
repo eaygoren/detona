@@ -5,6 +5,7 @@ import type { PlayerData, PlayerStats } from '../shared/interfaces';
 
 const DEFAULT_STATS: PlayerStats = {
     totalMinesHit: 0,
+    totalMutationZoneCellsRevealed: 0,
     totalInsightsUsed: 0,
     totalMagnetsUsed: 0,
     totalShieldsUsed: 0,
@@ -59,7 +60,18 @@ export class Storage {
             if (this._store) {
                 const persisted = await this._store.get(key);
                 if (persisted !== undefined && persisted !== null) {
-                    value = persisted;
+                    if (key === 'stats') {
+                        value = {
+                            ...DEFAULT_STATS,
+                            ...persisted,
+                            presetWins: {
+                                ...DEFAULT_STATS.presetWins,
+                                ...(persisted as Partial<PlayerStats>).presetWins,
+                            },
+                        };
+                    } else {
+                        value = persisted;
+                    }
                 }
             }
             this._storage.set(key, value);

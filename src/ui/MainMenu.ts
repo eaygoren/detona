@@ -554,7 +554,7 @@ export class MainMenu {
             { icon: '🌀', title: 'Teleport (Nomad Only)', titleColor: '#8cb693', desc: 'Press T then click a revealed cell to warp there.\nAlso works via minimap. Limited charges — use wisely!' },
             { icon: '⚡', title: 'Stamina (Nomad Only)', titleColor: '#8cb693', desc: 'Each move costs 1 stamina. Revealing cells is free.\nChord reveals restore stamina. Reach 0 = Game Over!' },
             { icon: '🕳️', title: 'Tunnels (Nomad Only)', titleColor: '#8cb693', desc: '2 portal pairs on the board, each a different color.\nWalk onto one to warp to its partner. No stamina cost.' },
-            { icon: '🔮', title: 'Fuzzy Zone (Nomad Only)', titleColor: '#8cb693', desc: 'An amber zone where all numbers are off by ±1.\nStill playable, but chord reveals become risky!' },
+            { icon: '🎲', title: 'Fuzzy Zone (Nomad Only)', titleColor: '#8cb693', desc: 'An amber zone where all numbers are off by ±1.\nStill playable, but chord reveals become risky!' },
         ];
 
         const startY = 65;

@@ -4,8 +4,6 @@ Aşağıdaki mekanikler henüz implement edilmedi. İleride değerlendirilecek f
 
 ----------
 
-> **Achivement'lar eklenecek.**
-
 > **Bombanın radius'u farklı boyutlarda olabilir (2x2, 3x3 gibi)**
 
 ---
@@ -130,7 +128,7 @@ Tahtada bir avatarın var. Sadece avatarının bitişiğindeki hücreleri açabi
 **Aktif Alt mekanikler:**
 - **Stamina (⚡):** Her adım 1 stamina harcar. Stamina bitince game over. Chord reveal ile yeni açılan hücre başına +1 stamina kazanılır (maks: başlangıç × 2). HUD'da renkli gösterge (yeşil → turuncu → kırmızı).
 - **Tunnel Portals (🕳️):** Board'da 2 çift portal. Flood fill veya reveal ile keşfedilir, partner otomatik açılır. Üstüne yürüyerek veya üstündeyken tıklayarak ışınlanma (stamina maliyeti yok). Geri dönüş için aynı portale tekrar tıklanabilir. Minimap'te renkli gösterilir.
-- **Fuzzy Zone (🔮):** Rastgele kare alan, içindeki sayılar ±1 sapmalı gösterilir (amber arka plan). Chord burada riskli — fuzzy sayıya göre flag eşleşmesi yapılır. Mutation zone ile kesişirse mutation baskın: görsel overlay kesilir, mantık mutation'a tabi olur.
+- **Fuzzy Zone (🎲):** Rastgele kare alan, içindeki sayılar ±1 sapmalı gösterilir (amber arka plan). Chord burada riskli — fuzzy sayıya göre flag eşleşmesi yapılır. Mutation zone ile kesişirse mutation baskın: görsel overlay kesilir, mantık mutation'a tabi olur.
 - **Trail (👣):** Son 3 adımın mavi noktalarla işaretlenir (yeni → eski: alpha 0.8 → 0.5 → 0.25). Trail hücrelerine geri yürümek stamina harcamaz. Tunnel/teleport kullanınca trail sıfırlanır.
 
 **Planlanan Nomad alt mekanikleri:**

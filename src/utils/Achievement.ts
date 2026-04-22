@@ -60,6 +60,8 @@ export class Achievement {
         this._broadcast.on(EVENTS.GAME_STARTED, (totalMines: number) => this.onGameStarted(totalMines));
         this._broadcast.on(EVENTS.MINE_HIT, () => this.onMineHit());
         this._broadcast.on(EVENTS.DISTORTION_HIT, () => this.onDistortionHit());
+        this._broadcast.on(EVENTS.DISTORTION_TIMEOUT, () => this.onDistortionTimeout());
+        this._broadcast.on(EVENTS.MUTATION_CELLS_REVEALED, (count: number) => this.onMutationCellsRevealed(count));
         this._broadcast.on(EVENTS.SHIELD_USED, () => this.onShieldUsed());
         this._broadcast.on(EVENTS.MAGNET_USED, () => this.onMagnetUsed());
         this._broadcast.on(EVENTS.INSIGHT_USED, () => this.onInsightUsed());
@@ -100,12 +102,22 @@ export class Achievement {
 
     private onMineHit(): void {
         const stats = this.bumpStat('totalMinesHit', 1);
-        this.unlock('oops');
+        this.unlock('great_start');
         if (stats.totalMinesHit >= 100) this.unlock('mine_collector');
     }
 
     private onDistortionHit(): void {
         this.unlock('whats_happening');
+    }
+
+    private onDistortionTimeout(): void {
+        this.unlock('afk');
+    }
+
+    private onMutationCellsRevealed(count: number): void {
+        if (count <= 0) return;
+        const stats = this.bumpStat('totalMutationZoneCellsRevealed', count);
+        if (stats.totalMutationZoneCellsRevealed >= 10) this.unlock('radioactive');
     }
 
     private onShieldUsed(): void {
@@ -169,7 +181,7 @@ export class Achievement {
         else if (incorrectFlags === 0) this.unlock('flag_master');
 
         if (p.wonDuringDistortion && stats.distortionWins >= 25) this.unlock('survivor');
-        if (p.isNomad && stats.nomadCompletions >= 25) this.unlock('nomad');
+        if (p.isNomad && stats.nomadCompletions >= 25) this.unlock('wandering_victor');
 
         this._session = null;
     }
