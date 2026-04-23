@@ -1,5 +1,6 @@
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import gsap from 'gsap';
+import { sound } from '@pixi/sound';
 import { Broadcast } from '../utils/Broadcast';
 import { EVENTS } from '../shared/constants';
 import { GameConfig } from '../config';
@@ -54,6 +55,7 @@ export class Toast {
 
     private show(meta: AchievementMeta): void {
         this.ensureLayer();
+        sound.play('notification', { volume: 0.5 });
         const { width } = GameConfig.REFERENCE_RESOLUTION;
         const { card, height } = this.buildCard(meta);
         (card as any).cardHeight = height;

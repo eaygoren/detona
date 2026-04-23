@@ -32,7 +32,7 @@ export class TooltipManager {
         app.stage.addChild(this.container);
     }
 
-    public show(text: string, globalX: number, globalY: number) {
+    public show(text: string, globalX: number, globalY: number, isCellTooltip = false) {
         if (this.lastKey === text && this.container.visible) return;
         this.lastKey = text;
 
@@ -44,8 +44,10 @@ export class TooltipManager {
         this.bg.roundRect(0, 0, pw, ph, 5).fill({ color: 0x1a202c, alpha: 0.95 });
         this.bg.roundRect(0, 0, pw, ph, 5).stroke({ width: 1, color: 0x4a5568 });
 
-        let tx = globalX - (this.bg.width / 2);
-        let ty = globalY - ph - 20;
+        const offsetX = isCellTooltip ? ((this.bg.width / 3) + this.bg.width) : (this.bg.width / 2);
+        const offsetY = isCellTooltip ? ((ph / 2) + ph + 90) : (ph + 30);
+        let tx = globalX - offsetX;
+        let ty = globalY - offsetY;
         this.container.position.set(tx, ty);
 
         this.container.visible = true;
@@ -139,23 +141,23 @@ export class TooltipManager {
             const cellTopY = globalPt.y;
 
             if (cell.state === CellState.Hidden && cell.magnetMarked) {
-                this.show('Magnet Marked: a mine is pinned here and cannot be moved.', cellCenterX, cellTopY);
+                this.show('Magnet Marked: a mine is pinned here and cannot be moved.', cellCenterX, cellTopY, true);
             } else if (cell.state === CellState.Revealed && cell.mine && cell.distortion) {
-                this.show('Distortion Mine: not a real mine. Started countdown & confused nearby cells.', cellCenterX, cellTopY);
+                this.show('Distortion Mine: not a real mine. Started countdown & confused nearby cells.', cellCenterX, cellTopY, true);
             } else if (cell.state === CellState.Revealed && cell.shield) {
-                this.show('Shield: collected on reveal, absorbs one mine hit. +15s during countdown.', cellCenterX, cellTopY);
+                this.show('Shield: collected on reveal, absorbs one mine hit. +15s during countdown.', cellCenterX, cellTopY, true);
             } else if (cell.state === CellState.Revealed && cell.magnet) {
-                this.show('Magnet: scans 3x3 area and pins a mine. Pauses countdown until next click.', cellCenterX, cellTopY);
+                this.show('Magnet: scans 3x3 area and pins a mine. Pauses countdown until next click.', cellCenterX, cellTopY, true);
             } else if (cell.state === CellState.Revealed && cell.confused) {
-                this.show('Confused: scrambled by a Distortion Mine. Correct moves here give +5s instead of +3s.', cellCenterX, cellTopY);
+                this.show('Confused: scrambled by a Distortion Mine. Correct moves here give +5s instead of +3s.', cellCenterX, cellTopY, true);
             } else if (cell.state === CellState.Revealed && cell.mutated && !cell.mine) {
-                this.show('Mutated: number shows safe neighbor count instead of mine count.', cellCenterX, cellTopY);
+                this.show('Mutated: number shows safe neighbor count instead of mine count.', cellCenterX, cellTopY, true);
             } else if (cell.state === CellState.Revealed && cell.tunnel > 0) {
-                this.show('Tunnel: walk here to warp to the matching portal. No stamina cost.', cellCenterX, cellTopY);
+                this.show('Tunnel: walk here to warp to the matching portal. No stamina cost.', cellCenterX, cellTopY, true);
             } else if (cell.state === CellState.Revealed && cell.fuzzy && !cell.mine && cell.adjacentMines > 0) {
-                this.show('Fuzzy Zone: numbers here are off by ±1. Chord at your own risk.', cellCenterX, cellTopY);
+                this.show('Fuzzy Zone: numbers here are off by ±1. Chord at your own risk.', cellCenterX, cellTopY, true);
             } else if (cell.state === CellState.Revealed && board.isOnTrail(cx, cy)) {
-                this.show('Trail: walk back here for free — no stamina cost.', cellCenterX, cellTopY);
+                this.show('Trail: walk back here for free — no stamina cost.', cellCenterX, cellTopY, true);
             } else {
                 this.hide();
             }

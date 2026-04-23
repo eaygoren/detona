@@ -1,5 +1,6 @@
 import { Application, Container, Graphics, Sprite, Text } from 'pixi.js';
 import gsap from 'gsap';
+import { sound } from '@pixi/sound';
 import { GameConfig } from '../config';
 import { PRESETS, NOMAD_PRESETS } from '../shared';
 import type { GameConfig as GameConfigType } from '../shared';
@@ -48,12 +49,16 @@ export class MainMenu {
         btn.addChild(text);
 
         btn.on('pointerover', () => {
+            sound.play('ui-hover', { volume: 0.5 });
             gsap.to(bg, { tint: 0x2d3748, duration: 0.15 });
             gsap.to(btn.scale, { x: 1.1, y: 1.1, duration: 0.15 });
         });
         btn.on('pointerout', () => {
             gsap.to(bg, { tint: 0xffffff, duration: 0.15 });
             gsap.to(btn.scale, { x: 1, y: 1, duration: 0.15 });
+        });
+        btn.on('pointerdown', () => {
+            sound.play('ui-click', { volume: 0.25 });
         });
 
         return { container: btn, bg };
@@ -142,6 +147,8 @@ export class MainMenu {
         // Don't stack multiple dialogs
         if (this.container.children.some(c => c.label === 'ExitConfirmOverlay')) return;
 
+        sound.play('ui-close', { volume: 0.5 });
+
         const { width, height } = GameConfig.REFERENCE_RESOLUTION;
 
         const overlay = new Container();
@@ -197,14 +204,25 @@ export class MainMenu {
             window.close();
         });
 
-        noBtn.container.on('pointerdown', () => {
+        const close = () => {
+            sound.play('ui-close', { volume: 0.5 });
             gsap.to(overlay, {
                 alpha: 0,
                 duration: 0.2,
                 ease: 'power2.in',
                 onComplete: () => overlay.destroy({ children: true }),
             });
+        };
+
+        noBtn.container.on('pointerdown', () => {
+            close();
         });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                close();
+            }
+        }, { once: true });
 
         this.container.addChild(overlay);
         gsap.to(overlay, { alpha: 1, duration: 0.2, ease: 'power2.out' });
@@ -291,6 +309,7 @@ export class MainMenu {
         gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.4 });
 
         backBtn.container.on('pointerdown', () => {
+            sound.play('ui-close', { volume: 0.5 });
             this.escBackStack.pop();
             gsap.to(overlay, {
                 alpha: 0,
@@ -307,6 +326,7 @@ export class MainMenu {
         this.escBackStack.push({
             label: 'ModeSelectOverlay',
             action: () => {
+                sound.play('ui-close');
                 gsap.to(overlay, {
                     alpha: 0,
                     duration: 0.3,
@@ -395,6 +415,7 @@ export class MainMenu {
         gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + levels.length * 0.1 });
 
         backBtn.container.on('pointerdown', () => {
+            sound.play('ui-close', { volume: 0.5 });
             this.escBackStack.pop();
             this.showModeSelect(resolve);
             gsap.to(overlay, { alpha: 0, duration: 0.2, ease: 'power2.in', onComplete: () => overlay.destroy({ children: true }) });
@@ -407,6 +428,7 @@ export class MainMenu {
         this.escBackStack.push({
             label: 'NomadLevelSelectOverlay',
             action: () => {
+                sound.play('ui-close');
                 this.showModeSelect(resolve);
                 gsap.to(overlay, { alpha: 0, duration: 0.2, ease: 'power2.in', onComplete: () => overlay.destroy({ children: true }) });
             },
@@ -498,6 +520,7 @@ export class MainMenu {
         gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + levels.length * 0.1 });
 
         backBtn.container.on('pointerdown', () => {
+            sound.play('ui-close', { volume: 0.5 });
             this.escBackStack.pop();
             this.showModeSelect(resolve);
             gsap.to(overlay, { alpha: 0, duration: 0.2, ease: 'power2.in', onComplete: () => overlay.destroy({ children: true }) });
@@ -510,6 +533,7 @@ export class MainMenu {
         this.escBackStack.push({
             label: 'LevelSelectOverlay',
             action: () => {
+                sound.play('ui-close', { volume: 0.5 });
                 this.showModeSelect(resolve);
                 gsap.to(overlay, { alpha: 0, duration: 0.2, ease: 'power2.in', onComplete: () => overlay.destroy({ children: true }) });
             },
@@ -619,6 +643,7 @@ export class MainMenu {
         gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
 
         const closeHowToPlay = () => {
+            sound.play('ui-close', { volume: 0.5 });
             gsap.to(overlay, {
                 alpha: 0,
                 duration: 0.3,
@@ -707,6 +732,7 @@ export class MainMenu {
         gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
 
         const closeCredits = () => {
+            sound.play('ui-close', { volume: 0.5 });
             gsap.to(overlay, {
                 alpha: 0,
                 duration: 0.3,
@@ -793,6 +819,7 @@ export class MainMenu {
         gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
 
         const close = () => {
+            sound.play('ui-close', { volume: 0.5 });
             gsap.to(overlay, {
                 alpha: 0,
                 duration: 0.3,

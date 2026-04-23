@@ -131,6 +131,7 @@ export class Game {
 
     if (DEV_MODE) this.board.devInit();
     this.updateView();
+    sound.stop("menu");
     sound.play('theme', { volume: 0.5, loop: true });
     this.broadcast.emit(EVENTS.GAME_STARTED, config.mines);
     this.layout();
@@ -1163,6 +1164,7 @@ export class Game {
     };
 
     btn.on('pointerover', () => {
+      sound.play('ui-hover', { volume: 0.5 });
       if (hoverTl) hoverTl.kill();
       hoverTl = gsap.timeline();
       hoverTl.to(bgState, { w: expandedWidth, duration: 0.35, ease: 'power2.out', onUpdate: redrawBg }, 0);
@@ -1186,6 +1188,8 @@ export class Game {
     });
 
     btn.on('pointerdown', () => {
+      sound.play('ui-click', { volume: 0.25 });
+      sound.play('ui-close', { volume: 0.5 });
       btn.interactive = false;
       this.goBack();
     });

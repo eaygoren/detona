@@ -18,7 +18,9 @@ async function main() {
   sound.add('countdown', 'assets/sounds/countdown.mp3');
   sound.add('explosion', 'assets/sounds/explosion.mp3');
   sound.add('glitch', 'assets/sounds/glitch.mp3');
+  sound.add('menu', 'assets/sounds/menu.mp3');
   sound.add('mutation', 'assets/sounds/mutation.mp3');
+  sound.add('notification', 'assets/sounds/notification.mp3');
   sound.add('radar', 'assets/sounds/radar.mp3');
   sound.add('reveal', 'assets/sounds/reveal.mp3');
   sound.add('shield', 'assets/sounds/shield.mp3');
@@ -26,6 +28,9 @@ async function main() {
   sound.add('teleport', 'assets/sounds/teleport.mp3');
   sound.add('theme', 'assets/sounds/theme.mp3');
   sound.add('tunnel', 'assets/sounds/tunnel.mp3');
+  sound.add('ui-click', 'assets/sounds/ui-click.mp3');
+  sound.add('ui-close', 'assets/sounds/ui-close.mp3');
+  sound.add('ui-hover', 'assets/sounds/ui-hover.mp3');
   sound.add('vision', 'assets/sounds/vision.mp3');
   sound.add('win', 'assets/sounds/win.mp3');
 
@@ -59,6 +64,8 @@ async function main() {
 }
 
 async function startMenuLoop(app: Application) {
+  sound.play('menu', { volume: 0.25, loop: true });
+
   const { width, height } = GameConfig.REFERENCE_RESOLUTION;
 
   const menu = new MainMenu(app);
