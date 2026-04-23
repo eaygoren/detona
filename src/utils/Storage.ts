@@ -26,6 +26,29 @@ const DEFAULTS: Record<keyof PlayerData, any> = {
     stats: DEFAULT_STATS,
 };
 
+const createDefaultStats = (): PlayerStats => ({
+    totalMinesHit: 0,
+    totalMutationZoneCellsRevealed: 0,
+    totalInsightsUsed: 0,
+    totalMagnetsUsed: 0,
+    totalShieldsUsed: 0,
+    totalTunnelsUsed: 0,
+    distortionWins: 0,
+    nomadCompletions: 0,
+    presetWins: {
+        small: 0,
+        medium: 0,
+        large: 0,
+        massive: 0,
+    },
+});
+
+const createDefaultPlayerData = (): PlayerData => ({
+    soundEnabled: true,
+    achievements: {},
+    stats: createDefaultStats(),
+});
+
 export class Storage {
     private static _instance: Storage;
     private _storage: Map<string, any>;
@@ -55,8 +78,9 @@ export class Storage {
             this._store = null;
         }
 
+        const defaults = createDefaultPlayerData();
         for (const key of Object.keys(DEFAULTS) as (keyof PlayerData)[]) {
-            let value: any = DEFAULTS[key];
+            let value: any = defaults[key];
             if (this._store) {
                 const persisted = await this._store.get(key);
                 if (persisted !== undefined && persisted !== null) {
@@ -75,6 +99,25 @@ export class Storage {
                 }
             }
             this._storage.set(key, value);
+        }
+    }
+
+    public async resetUserData(): Promise<void> {
+        const defaults = createDefaultPlayerData();
+        for (const key of Object.keys(DEFAULTS) as (keyof PlayerData)[]) {
+            const oldValue = this._storage.get(key);
+            const newValue = defaults[key];
+            this._storage.set(key, newValue);
+
+            if (this._store) {
+                await this._store.set(key, newValue);
+            }
+
+            this.emitChange(key, newValue, oldValue);
+        }
+
+        if (this._store) {
+            await this._store.save();
         }
     }
 

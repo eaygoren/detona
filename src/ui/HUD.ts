@@ -2,6 +2,9 @@ import { Application, Text, Sprite } from 'pixi.js';
 import { GameConfig } from '../shared';
 import { Board } from '../board';
 import { sound } from '@pixi/sound';
+import { Storage } from '../utils/Storage';
+import { Broadcast } from '../utils/Broadcast';
+import { EVENTS } from '../shared/constants';
 
 export class HUD {
     public readonly mineCountText: Text;
@@ -19,8 +22,13 @@ export class HUD {
     public readonly gameLogo: Sprite;
 
     private muted = false;
+    private readonly storage: Storage;
+    private readonly broadcast: Broadcast;
+    private readonly registryListener: (payload: { key: string; newValue: any }) => void;
 
     constructor(app: Application, config: GameConfig, onReset: () => void) {
+        this.storage = Storage.getInstance();
+        this.broadcast = Broadcast.getInstance();
         const { mines, distortionMines, shields, magnets, insights, movingMines, mutationZone } = config;
 
         this.gameLogo = Sprite.from('game_logo_small');
@@ -78,6 +86,16 @@ export class HUD {
         this.volumeText.cursor = 'pointer';
         this.volumeText.on('pointerdown', () => this.toggleMute());
         app.stage.addChild(this.volumeText);
+
+        this.registryListener = (payload: { key: string; newValue: any }) => {
+            if (payload.key === 'soundEnabled') {
+                this.applySoundState(payload.newValue !== false);
+            }
+        };
+        this.broadcast.on(EVENTS.REGISTRY_ITEM_CHANGED, this.registryListener);
+
+        const soundEnabled = this.storage.getItem('soundEnabled') !== false;
+        this.applySoundState(soundEnabled);
 
         this.movingMineText = new Text({
             text: `🔀 ${movingMines}`,
@@ -147,13 +165,18 @@ export class HUD {
     }
 
     private toggleMute() {
-        this.muted = !this.muted;
-        if (this.muted) {
-            sound.muteAll();
-            this.volumeText.text = '🔇';
-        } else {
+        this.applySoundState(this.muted);
+        this.storage.setItem('soundEnabled', !this.muted);
+    }
+
+    private applySoundState(enabled: boolean) {
+        this.muted = !enabled;
+        if (enabled) {
             sound.unmuteAll();
             this.volumeText.text = '🔊';
+        } else {
+            sound.muteAll();
+            this.volumeText.text = '🔇';
         }
     }
 
@@ -222,6 +245,10 @@ export class HUD {
             this.teleportText.visible = false;
             this.staminaText.visible = false;
         }
+    }
+
+    public destroy() {
+        this.broadcast.off(EVENTS.REGISTRY_ITEM_CHANGED, this.registryListener);
     }
 
     public layout(

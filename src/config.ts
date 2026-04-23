@@ -16,6 +16,13 @@ export const SAFE_AREA = {
 
 export class GameConfig {
     /**
+     * @description Get the application version injected at build time from package.json.
+     */
+    public static get VERSION() {
+        return __APP_VERSION__;
+    }
+
+    /**
      * @description Get the reference resolution for the game.
      * @return An object containing the width and height of the reference resolution.
      */

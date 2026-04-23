@@ -25,6 +25,7 @@ export const EVENTS = {
   TUNNEL_USED: "game:tunnel_used",
 
   ACHIEVEMENT_UNLOCKED: "achievement:unlocked",
+  USER_DATA_DELETED: "user-data:deleted",
 } as const;
 
 export const GAP = 3;

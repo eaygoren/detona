@@ -1,13 +1,16 @@
 {
   "name": "detona",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "npm run dev",
     "build": "tsc && vite build",
     "dev": "vite",
+    "sync:version": "node scripts/sync-version.mjs",
+    "pretauri:dev": "npm run sync:version",
     "tauri:dev": "tauri dev",
+    "pretauri:build": "npm run sync:version",
     "tauri:build": "tauri build && node -e \"const fs=require('fs');fs.mkdirSync('releases',{recursive:true});fs.copyFileSync('tauri/target/release/Detona.exe','releases/Detona.exe');fs.rmSync('tauri/target',{recursive:true,force:true})\" && echo Copied to releases/ and cleaned target/"
   },
   "dependencies": {

@@ -1208,6 +1208,7 @@ export class Game {
     if (this.tickerFn) this.app.ticker.remove(this.tickerFn);
     if (this.countdownState.active) sound.stop('countdown');
     sound.stop('theme');
+    this.hud.destroy();
     this.broadcast.off(EVENTS.SCREEN_RESIZED, this.layoutFn);
     gsap.killTweensOf('*');
 

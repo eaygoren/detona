@@ -6,6 +6,15 @@ import { EVENTS } from '../shared/constants';
 import { GameConfig } from '../config';
 import type { AchievementMeta } from '../shared/interfaces';
 
+interface ToastPayload {
+    id: string;
+    title: string;
+    header: string;
+    description: string;
+    icon: string;
+    accentColor?: number;
+}
+
 const TOAST_WIDTH = 360;
 const MARGIN = 20;
 const STACK_GAP = 10;
@@ -25,7 +34,25 @@ export class Toast {
         this.layer = this.createLayer();
 
         Broadcast.getInstance().on(EVENTS.ACHIEVEMENT_UNLOCKED, (meta: AchievementMeta) => {
-            this.show(meta);
+            this.show({
+                id: meta.id,
+                title: 'Achievement Unlocked!',
+                header: meta.header,
+                description: meta.description,
+                icon: meta.icon,
+                accentColor: 0xf6c54a,
+            });
+        });
+
+        Broadcast.getInstance().on(EVENTS.USER_DATA_DELETED, () => {
+            this.show({
+                id: 'user-data-deleted',
+                title: 'Profile Reset',
+                header: 'User Data Deleted',
+                description: 'Achievements, stats, and settings were reset.',
+                icon: '🗑️',
+                accentColor: 0xe53e3e,
+            });
         });
     }
 
@@ -53,11 +80,11 @@ export class Toast {
         }
     }
 
-    private show(meta: AchievementMeta): void {
+    private show(payload: ToastPayload): void {
         this.ensureLayer();
         sound.play('notification', { volume: 0.5 });
         const { width } = GameConfig.REFERENCE_RESOLUTION;
-        const { card, height } = this.buildCard(meta);
+        const { card, height } = this.buildCard(payload);
         (card as any).cardHeight = height;
 
         const targetX = width - TOAST_WIDTH - MARGIN;
@@ -126,22 +153,22 @@ export class Toast {
         });
     }
 
-    private buildCard(meta: AchievementMeta): { card: Container; height: number } {
+    private buildCard(payload: ToastPayload): { card: Container; height: number } {
         const card = new Container();
-        card.label = `Toast:${meta.id}`;
+        card.label = `Toast:${payload.id}`;
 
         const title = new Text({
-            text: 'Achievement Unlocked!',
-            style: { fontSize: 15, fill: 0xf6c54a, fontFamily: 'monospace', fontWeight: 'bold' },
+            text: payload.title,
+            style: { fontSize: 15, fill: payload.accentColor ?? 0xf6c54a, fontFamily: 'monospace', fontWeight: 'bold' },
         });
 
         const name = new Text({
-            text: meta.header,
+            text: payload.header,
             style: { fontSize: 20, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold' },
         });
 
         const desc = new Text({
-            text: meta.description,
+            text: payload.description,
             style: {
                 fontSize: 15,
                 fill: 0xaaaaaa,
@@ -160,11 +187,11 @@ export class Toast {
         const bg = new Graphics();
         bg.roundRect(0, 0, TOAST_WIDTH, height, 10)
             .fill({ color: 0x1a202c, alpha: 0.96 })
-            .stroke({ width: 2, color: 0xf6c54a });
+            .stroke({ width: 2, color: payload.accentColor ?? 0xf6c54a });
         card.addChild(bg);
 
         const icon = new Text({
-            text: meta.icon,
+            text: payload.icon,
             style: { fontSize: 45, fontFamily: 'monospace', trim: true },
         });
         icon.anchor.set(0.5, 0.5);

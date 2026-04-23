@@ -7,6 +7,9 @@ import type { GameConfig as GameConfigType } from '../shared';
 import { invoke } from '@tauri-apps/api/core';
 import { ACHIEVEMENTS } from '../shared/achievements';
 import { Achievement } from '../utils/Achievement';
+import { Storage } from '../utils/Storage';
+import { Broadcast } from '../utils/Broadcast';
+import { EVENTS } from '../shared/constants';
 import type { AchievementId } from '../shared/types';
 
 export class MainMenu {
@@ -87,8 +90,19 @@ export class MainMenu {
         const achievementsBtn = MainMenu.createButton('Achievements', centerX, height / 2 + 160, btnWidth, btnHeight, "#1a202c");
         this.container.addChild(achievementsBtn.container);
 
-        const creditsBtn = MainMenu.createButton('Credits', centerX, height / 2 + 240, btnWidth, btnHeight, "#1a202c");
+        const settingsBtn = MainMenu.createButton('Settings', centerX, height / 2 + 240, btnWidth, btnHeight, "#1a202c");
+        this.container.addChild(settingsBtn.container);
+
+        const creditsBtn = MainMenu.createButton('Credits', centerX, height / 2 + 320, btnWidth, btnHeight, "#1a202c");
         this.container.addChild(creditsBtn.container);
+
+        const gameVersion = new Text({
+            text: `Version ${GameConfig.VERSION}`,
+            style: { fontSize: 18, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold' },
+        });
+        gameVersion.anchor.set(0.5, 0.5);
+        gameVersion.position.set(width / 2, height - 50);
+        this.container.addChild(gameVersion);
 
         return new Promise((resolve) => {
             // Listen for ESC key
@@ -101,7 +115,8 @@ export class MainMenu {
             gsap.to(startBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.3 });
             gsap.to(howToPlayBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.4 });
             gsap.to(achievementsBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.5 });
-            gsap.to(creditsBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.6 });
+            gsap.to(settingsBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.6 });
+            gsap.to(creditsBtn.container, { alpha: 1, duration: 0.5, ease: 'power2.out', delay: 0.7 });
 
             startBtn.container.on('pointerdown', () => {
                 this.showModeSelect(resolve);
@@ -113,6 +128,10 @@ export class MainMenu {
 
             achievementsBtn.container.on('pointerdown', () => {
                 this.showAchievements();
+            });
+
+            settingsBtn.container.on('pointerdown', () => {
+                this.showSettings();
             });
 
             creditsBtn.container.on('pointerdown', () => {
@@ -303,7 +322,7 @@ export class MainMenu {
             gsap.to(overlay, { alpha: 0, duration: 0.2, ease: 'power2.in', onComplete: () => overlay.destroy({ children: true }) });
         });
 
-        const backBtn = MainMenu.createButton('Back', centerX, height / 2 + 280, 200, 50, '#1a202c');
+        const backBtn = MainMenu.createButton('Back', centerX, 1030, 200, 50, '#1a202c');
         overlay.addChild(backBtn.container);
         backBtn.container.alpha = 0;
         gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.4 });
@@ -409,7 +428,7 @@ export class MainMenu {
             });
         });
 
-        const backBtn = MainMenu.createButton('Back', centerX, startY + totalH + 100, 200, 50, '#1a202c');
+        const backBtn = MainMenu.createButton('Back', centerX, 1030, 200, 50, '#1a202c');
         overlay.addChild(backBtn.container);
         backBtn.container.alpha = 0;
         gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + levels.length * 0.1 });
@@ -514,7 +533,7 @@ export class MainMenu {
             });
         });
 
-        const backBtn = MainMenu.createButton('Back', centerX, startY + totalH + 150, 200, 50, "#1a202c");
+        const backBtn = MainMenu.createButton('Back', centerX, 1030, 200, 50, "#1a202c");
         overlay.addChild(backBtn.container);
         backBtn.container.alpha = 0;
         gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + levels.length * 0.1 });
@@ -635,9 +654,9 @@ export class MainMenu {
         overlay.addChild(tip);
         gsap.to(tip, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + sections.length * 0.08 });
 
-        const backBtn = MainMenu.createButton('Back', width / 2, height - 50, 200, 50, '#1a202c');
+        const backBtn = MainMenu.createButton('Back', width / 2, 1030, 200, 50, '#1a202c');
         overlay.addChild(backBtn.container);
-        backBtn.container.alpha = 1;
+        gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 + (sections.length * 0.08) + 0.1 });
 
         this.container.addChild(overlay);
         gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
@@ -663,6 +682,214 @@ export class MainMenu {
         });
     }
 
+    private showSettings() {
+        const { width, height } = GameConfig.REFERENCE_RESOLUTION;
+
+        const overlay = new Container();
+        overlay.label = 'SettingsOverlay';
+        overlay.alpha = 0;
+
+        const bg = new Graphics();
+        bg.rect(-width, -height, width * 3, height * 3).fill({ color: 0x0f0f23, alpha: 0.95 });
+        bg.eventMode = 'static';
+        overlay.addChild(bg);
+
+        const title = new Text({
+            text: 'Settings',
+            style: {
+                fontSize: 48,
+                fill: 0xffffff,
+                fontFamily: 'monospace',
+                fontWeight: 'bold',
+                stroke: { color: '#000000', join: 'round', width: 5 },
+            },
+        });
+        title.anchor.set(0.5, 0.5);
+        title.position.set(width / 2, 340);
+        title.alpha = 0;
+        overlay.addChild(title);
+
+        const storage = Storage.getInstance();
+        let soundEnabled = storage.getItem('soundEnabled') !== false;
+
+        const soundBtn = MainMenu.createButton('', width / 2, 500, 320, 60, '#1a202c');
+        overlay.addChild(soundBtn.container);
+        soundBtn.container.alpha = 0;
+
+        const soundLabel = new Text({
+            text: 'Sound:',
+            style: { fontSize: 25, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold' },
+        });
+        soundLabel.anchor.set(1, 0.5);
+        soundLabel.position.set(width / 2 + 10, 500);
+        soundBtn.container.addChild(soundLabel);
+
+        const soundState = new Text({
+            text: 'ON',
+            style: { fontSize: 25, fill: 0xf6c54a, fontFamily: 'monospace', fontWeight: 'bold' },
+        });
+        soundState.anchor.set(0, 0.5);
+        soundState.position.set(width / 2 + 20, 500);
+        soundBtn.container.addChild(soundState);
+
+        const updateSoundLabel = () => {
+            soundState.text = soundEnabled ? 'ON' : 'OFF';
+            soundState.style.fill = soundEnabled ? 0xf6c54a : 0xe53e3e;
+        };
+        updateSoundLabel();
+
+        soundBtn.container.on('pointerdown', () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                sound.unmuteAll();
+            } else {
+                sound.muteAll();
+            }
+            storage.setItem('soundEnabled', soundEnabled);
+            updateSoundLabel();
+        });
+
+        const deleteBtn = MainMenu.createButton('Delete User Data', width / 2, 600, 320, 60, '#7f1d1d');
+        overlay.addChild(deleteBtn.container);
+        deleteBtn.container.alpha = 0;
+
+        deleteBtn.container.on('pointerdown', () => {
+            this.showDeleteProfileConfirm(async () => {
+                try {
+                    await invoke('delete_player_profile');
+                } catch (error) {
+                    console.warn('delete_player_profile failed, applying defaults anyway', error);
+                }
+                await storage.resetUserData();
+                sound.unmuteAll();
+                soundEnabled = true;
+                updateSoundLabel();
+                Broadcast.getInstance().emit(EVENTS.USER_DATA_DELETED);
+            });
+        });
+
+        const note = new Text({
+            text: 'Deleting user data removes local player data\n(achievements, stats, and saved settings).',
+            style: { fontSize: 18, fill: 0xaaaaaa, fontFamily: 'monospace', align: 'center', lineHeight: 24 },
+        });
+        note.anchor.set(0.5, 0.5);
+        note.position.set(width / 2, 680);
+        note.alpha = 0;
+        overlay.addChild(note);
+
+        const backBtn = MainMenu.createButton('Back', width / 2, 1030, 200, 50, '#1a202c');
+        overlay.addChild(backBtn.container);
+        backBtn.container.alpha = 0;
+
+        this.container.addChild(overlay);
+        gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
+        gsap.to(title, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 });
+        gsap.to(soundBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.2 });
+        gsap.to(deleteBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.3 });
+        gsap.to(note, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.4 });
+        gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.5 });
+
+        const close = () => {
+            sound.play('ui-close', { volume: 0.5 });
+            gsap.to(overlay, {
+                alpha: 0,
+                duration: 0.3,
+                ease: 'power2.in',
+                onComplete: () => overlay.destroy({ children: true }),
+            });
+        };
+
+        backBtn.container.on('pointerdown', () => {
+            this.escBackStack.pop();
+            close();
+        });
+
+        this.escBackStack.push({
+            label: 'SettingsOverlay',
+            action: close,
+        });
+    }
+
+    private showDeleteProfileConfirm(onConfirm: () => Promise<void>) {
+        const { width, height } = GameConfig.REFERENCE_RESOLUTION;
+
+        const overlay = new Container();
+        overlay.label = 'DeleteProfileConfirmOverlay';
+        overlay.alpha = 0;
+
+        const bg = new Graphics();
+        bg.rect(-width, -height, width * 3, height * 3).fill({ color: 0x000000, alpha: 0.85 });
+        bg.eventMode = 'static';
+        overlay.addChild(bg);
+
+        const boxW = 560;
+        const boxH = 260;
+        const boxX = width / 2 - boxW / 2;
+        const boxY = height / 2 - boxH / 2;
+
+        const box = new Graphics();
+        box.roundRect(boxX, boxY, boxW, boxH, 12).fill({ color: 0x1a202c, alpha: 0.95 });
+        box.roundRect(boxX, boxY, boxW, boxH, 12).stroke({ width: 2, color: '#e53e3e' });
+        overlay.addChild(box);
+
+        const title = new Text({
+            text: 'Delete User Data?',
+            style: { fontSize: 34, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold' },
+        });
+        title.anchor.set(0.5, 0.5);
+        title.position.set(width / 2, boxY + 62);
+        overlay.addChild(title);
+
+        const desc = new Text({
+            text: 'This permanently deletes your local player data\n(achievements, stats, and settings).',
+            style: { fontSize: 20, fill: 0xaaaaaa, fontFamily: 'monospace', align: 'center', lineHeight: 28 },
+        });
+        desc.anchor.set(0.5, 0.5);
+        desc.position.set(width / 2, boxY + 120);
+        overlay.addChild(desc);
+
+        const btnW = 140;
+        const btnH = 48;
+        const gap = 30;
+        const yesBtn = MainMenu.createButton('Yes', width / 2 - btnW / 2 - gap, boxY + 205, btnW, btnH, '#e53e3e');
+        const noBtn = MainMenu.createButton('No', width / 2 + btnW / 2 + gap, boxY + 205, btnW, btnH, '#1a202c');
+        overlay.addChild(yesBtn.container);
+        overlay.addChild(noBtn.container);
+        yesBtn.container.alpha = 1;
+        noBtn.container.alpha = 1;
+
+        const close = () => {
+            if (this.escBackStack.length > 0 && this.escBackStack[this.escBackStack.length - 1].label === 'DeleteProfileConfirmOverlay') {
+                this.escBackStack.pop();
+            }
+            sound.play('ui-close', { volume: 0.5 });
+            gsap.to(overlay, {
+                alpha: 0,
+                duration: 0.2,
+                ease: 'power2.in',
+                onComplete: () => overlay.destroy({ children: true }),
+            });
+        };
+
+        noBtn.container.on('pointerdown', close);
+        yesBtn.container.on('pointerdown', async () => {
+            try {
+                await onConfirm();
+                close();
+            } catch (error) {
+                console.error('Failed to delete user profile', error);
+            }
+        });
+
+        this.container.addChild(overlay);
+        gsap.to(overlay, { alpha: 1, duration: 0.2, ease: 'power2.out' });
+
+        this.escBackStack.push({
+            label: 'DeleteProfileConfirmOverlay',
+            action: close,
+        });
+    }
+
     private showCredits() {
         const { width, height } = GameConfig.REFERENCE_RESOLUTION;
 
@@ -676,7 +903,7 @@ export class MainMenu {
         overlay.addChild(bg);
 
         const centerX = width / 2;
-        let curY = height / 2 - 400;
+        let curY = height / 2 - 460;
         let delay = 0.1;
         const step = 0.08;
 
@@ -694,26 +921,40 @@ export class MainMenu {
             return t;
         };
 
-        addText('DETONA', { fontSize: 50, fill: 0xffffff, y: curY });
-        curY += 80;
+        const detonaLogo = Sprite.from('game_logo_small');
+        detonaLogo.anchor.set(0.5, 0);
+        detonaLogo.position.set(centerX, curY - 130);
+        detonaLogo.alpha = 0;
+        overlay.addChild(detonaLogo);
+        gsap.to(detonaLogo, { alpha: 1, duration: 0.3, ease: 'power2.out', delay });
+        curY += 60;
 
         addText('Advanced Minesweeper variant with dynamic mechanics,\npower-ups and countdown system.', { fontSize: 24, fill: 0xaaaaaa, y: curY, lineHeight: 32 });
-        curY += 100;
+        curY += 70;
 
         addText('—————————————————', { fontSize: 24, fill: 0x4a5568, y: curY });
+        curY += 40;
+
+        addText('Sounds', { fontSize: 30, fill: 0x63b3ed, y: curY });
         curY += 50;
+
+        addText('Serge Quadrado Music\nLesiakower from pixabay.com\nUniversfield from pixabay.com\nAudioAtlant from pixabay.com', { fontSize: 22, fill: 0xaaaaaa, y: curY });
+        curY += 115;
+
+        addText('—————————————————', { fontSize: 24, fill: 0x4a5568, y: curY });
+        curY += 40;
 
         addText('Tech Stack', { fontSize: 30, fill: 0x63b3ed, y: curY });
         curY += 50;
 
         addText('PixiJS · TypeScript · GSAP · @pixi/sound · Vite · Tauri', { fontSize: 22, fill: 0xaaaaaa, y: curY });
-        curY += 60;
+        curY += 40;
 
         addText('—————————————————', { fontSize: 24, fill: 0x4a5568, y: curY });
-        curY += 50;
+        curY += 40;
 
         addText('© 2026 Black Hope. All rights reserved.', { fontSize: 22, fill: 0x888888, y: curY });
-        curY += 70;
+        curY += 40;
 
         const blackHopeLogo = Sprite.from('black_hope_logo_small');
         blackHopeLogo.anchor.set(0.5, 0);
@@ -724,9 +965,9 @@ export class MainMenu {
 
         const btnWidth = 200;
         const btnHeight = 50;
-        const backBtn = MainMenu.createButton('Back', width / 2, height - 80, btnWidth, btnHeight, "#1a202c");
+        const backBtn = MainMenu.createButton('Back', width / 2, 1030, btnWidth, btnHeight, "#1a202c");
         overlay.addChild(backBtn.container);
-        backBtn.container.alpha = 1;
+        gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: delay + 0.1 });
 
         this.container.addChild(overlay);
         gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
@@ -769,7 +1010,8 @@ export class MainMenu {
             style: { fontSize: 48, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold' },
         });
         title.anchor.set(0.5, 0.5);
-        title.position.set(width / 2, 50);
+        title.position.set(width / 2, 30);
+        title.alpha = 0;
         overlay.addChild(title);
 
         const ach = Achievement.getInstance();
@@ -781,7 +1023,8 @@ export class MainMenu {
             style: { fontSize: 22, fill: 0xf6c54a, fontFamily: 'monospace' },
         });
         summary.anchor.set(0.5, 0.5);
-        summary.position.set(width / 2, 100);
+        summary.position.set(width / 2, 80);
+        summary.alpha = 0;
         overlay.addChild(summary);
 
         // Grid of cards
@@ -792,12 +1035,14 @@ export class MainMenu {
         const gapY = 15;
         const gridW = cols * cardW + (cols - 1) * gapX;
         const startX = (width - gridW) / 2;
-        const startY = 135;
+        const startY = 115;
 
         // Scrollable container (simple — assume fits for now)
         const grid = new Container();
         grid.position.set(startX, startY);
         overlay.addChild(grid);
+
+        const cardsByRow: Container[][] = [];
 
         ids.forEach((id, i) => {
             const meta = ACHIEVEMENTS[id];
@@ -806,17 +1051,33 @@ export class MainMenu {
             const row = Math.floor(i / cols);
             const card = MainMenu.createAchievementCard(meta, isUnlocked, cardW, cardH);
             card.position.set(col * (cardW + gapX), row * (cardH + gapY));
+            card.alpha = 0;
             grid.addChild(card);
+
+            if (!cardsByRow[row]) cardsByRow[row] = [];
+            cardsByRow[row].push(card);
         });
 
         const btnW = 200;
         const btnH = 50;
-        const backBtn = MainMenu.createButton('Back', width / 2, height - 20, btnW, btnH, "#1a202c");
+        const backBtn = MainMenu.createButton('Back', width / 2, 1030, btnW, btnH, "#1a202c");
         overlay.addChild(backBtn.container);
-        backBtn.container.alpha = 1;
+        backBtn.container.alpha = 0;
 
         this.container.addChild(overlay);
         gsap.to(overlay, { alpha: 1, duration: 0.3, ease: 'power2.out' });
+        gsap.to(title, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.1 });
+        gsap.to(summary, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: 0.2 });
+
+        cardsByRow.forEach((rowCards, rowIndex) => {
+            const delay = 0.3 + rowIndex * 0.1;
+            rowCards.forEach((card) => {
+                gsap.to(card, { alpha: 1, duration: 0.3, ease: 'power2.out', delay });
+            });
+        });
+
+        const lastRowDelay = cardsByRow.length > 0 ? 0.3 + (cardsByRow.length - 1) * 0.1 : 0.3;
+        gsap.to(backBtn.container, { alpha: 1, duration: 0.3, ease: 'power2.out', delay: lastRowDelay + 0.2 });
 
         const close = () => {
             sound.play('ui-close', { volume: 0.5 });

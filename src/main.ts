@@ -34,6 +34,13 @@ async function main() {
   sound.add('vision', 'assets/sounds/vision.mp3');
   sound.add('win', 'assets/sounds/win.mp3');
 
+  const soundEnabled = Storage.getInstance().getItem('soundEnabled') !== false;
+  if (soundEnabled) {
+    sound.unmuteAll();
+  } else {
+    sound.muteAll();
+  }
+
   await Assets.load({ alias: 'black_hope_logo_large', src: 'black_hope_logo_large.png' });
   await Assets.load({ alias: 'black_hope_logo_small', src: 'black_hope_logo_small.png' });
   await Assets.load({ alias: 'game_logo_large', src: 'assets/images/game_logo_large.png' });
