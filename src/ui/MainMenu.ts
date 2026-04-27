@@ -200,7 +200,7 @@ export class MainMenu {
             style: titleTextStyle.clone(),
         });
         title.anchor.set(0.5, 0.5);
-        title.position.set(width / 2, boxY + 55);
+        title.position.set(width / 2, boxY + 45);
         overlay.addChild(title);
 
         const descTextStyle = defaultTextStyle.clone();
@@ -694,7 +694,7 @@ export class MainMenu {
             style: titleTextStyle.clone(),
         });
         title.anchor.set(0.5, 0.5);
-        title.position.set(centerX, 340);
+        title.position.set(centerX, 250);
         title.alpha = 0;
         overlay.addChild(title);
 
@@ -743,7 +743,7 @@ export class MainMenu {
             updateSoundLabel();
         });
 
-        const deleteBtn = MainMenu.createButton('Delete User Data', centerX, 600, btnWidth, btnHeight, '#7f1d1d');
+        const deleteBtn = MainMenu.createButton('Delete User Data', centerX, 580, btnWidth, btnHeight, '#7f1d1d');
         overlay.addChild(deleteBtn.container);
         deleteBtn.container.alpha = 0;
 
@@ -767,11 +767,11 @@ export class MainMenu {
         noteTextStyle.fill = "#aaaaaa";
         noteTextStyle.lineHeight = 24;
         const note = new Text({
-            text: 'Deleting user data removes local player data\n(achievements, stats, and saved settings).',
+            text: 'Deleting user data removes\nyour local player data',
             style: noteTextStyle,
         });
         note.anchor.set(0.5, 0.5);
-        note.position.set(centerX, 680);
+        note.position.set(centerX, 660);
         note.alpha = 0;
         overlay.addChild(note);
 
@@ -843,7 +843,7 @@ export class MainMenu {
         descTextStyle.fill = "#aaaaaa";
         descTextStyle.lineHeight = 28;
         const desc = new Text({
-            text: 'This permanently deletes your local player data\n(achievements, stats, and settings).',
+            text: 'This permanently deletes your local player data\nsuch as achievements, stats, and settings.',
             style: descTextStyle,
         });
         desc.anchor.set(0.5, 0.5);
