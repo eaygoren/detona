@@ -4,7 +4,7 @@ import { Board } from '../board';
 import { sound } from '@pixi/sound';
 import { Storage } from '../utils/Storage';
 import { Broadcast } from '../utils/Broadcast';
-import { EVENTS } from '../shared/constants';
+import { defaultTextStyle, EVENTS } from '../shared/constants';
 
 export class HUD {
     public readonly mineCountText: Text;
@@ -39,17 +39,21 @@ export class HUD {
         this.gameLogo.scale.set(logoScale);
         app.stage.addChild(this.gameLogo);
 
+        const mineCountTextStyle = defaultTextStyle.clone();
+        mineCountTextStyle.fontSize = 25;
         this.mineCountText = new Text({
             text: `💣 ${mines}`,
-            style: { fontSize: 25, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+            style: mineCountTextStyle
         });
         this.mineCountText.label = 'MineCountText';
         this.mineCountText.anchor.set(0, 0.5);
         app.stage.addChild(this.mineCountText);
 
+        const statusTextStyle = defaultTextStyle.clone();
+        statusTextStyle.fontSize = 40;
         this.statusText = new Text({
             text: '😀',
-            style: { fontSize: 40, fill: 0xffffff, trim: true },
+            style: statusTextStyle
         });
         this.statusText.label = 'StatusText';
         this.statusText.anchor.set(0.5, 0.5);
@@ -58,27 +62,34 @@ export class HUD {
         this.statusText.on('pointerdown', () => onReset());
         app.stage.addChild(this.statusText);
 
+        const timerTextStyle = defaultTextStyle.clone();
+        timerTextStyle.fontSize = 25;
         this.timerText = new Text({
             text: '⏱ 0:00',
-            style: { fontSize: 25, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+            style: timerTextStyle
         });
         this.timerText.label = 'TimerText';
         this.timerText.anchor.set(1, 0.5);
         app.stage.addChild(this.timerText);
 
         const isNomad = config.mode === 'nomad';
+        const mutationZoneTextStyle = defaultTextStyle.clone();
+        mutationZoneTextStyle.fontSize = isNomad ? 20 : 25;
+        mutationZoneTextStyle.fill = "#66ff66";
         this.mutationZoneText = new Text({
             text: mutationZone ? '🧬 15' : '',
-            style: { fontSize: isNomad ? 20 : 25, fill: 0x66ff66, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+            style: mutationZoneTextStyle
         });
         this.mutationZoneText.label = 'MutationZoneText';
         this.mutationZoneText.anchor.set(isNomad ? 0.5 : 1, 0.5);
         this.mutationZoneText.visible = mutationZone;
         app.stage.addChild(this.mutationZoneText);
 
+        const volumeTextStyle = defaultTextStyle.clone();
+        volumeTextStyle.fontSize = 30;
         this.volumeText = new Text({
             text: '🔊',
-            style: { fontSize: 30, fill: 0xffffff, trim: true },
+            style: volumeTextStyle
         });
         this.volumeText.label = 'VolumeText';
         this.volumeText.anchor.set(0, 0.5);
@@ -97,50 +108,62 @@ export class HUD {
         const soundEnabled = this.storage.getItem('soundEnabled') !== false;
         this.applySoundState(soundEnabled);
 
+        const movingMineTextStyle = defaultTextStyle.clone();
+        movingMineTextStyle.fill = "#fc8181";
         this.movingMineText = new Text({
             text: `🔀 ${movingMines}`,
-            style: { fontSize: 20, fill: 0xfc8181, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+            style: movingMineTextStyle
         });
         this.movingMineText.label = 'MovingMineText';
         this.movingMineText.anchor.set(0.5, 0.5);
         app.stage.addChild(this.movingMineText);
 
+        const insightTextStyle = defaultTextStyle.clone();
+        insightTextStyle.fill = "#a78bfa";
         this.insightText = new Text({
             text: `👁️ ${insights}`,
-            style: { fontSize: 20, fill: 0xa78bfa, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+            style: insightTextStyle
         });
         this.insightText.label = 'InsightText';
         this.insightText.anchor.set(0.5, 0.5);
         app.stage.addChild(this.insightText);
 
+        const magnetTextStyle = defaultTextStyle.clone();
+        magnetTextStyle.fill = "#f6ad55";
         this.magnetText = new Text({
             text: `🧲 0/${magnets}`,
-            style: { fontSize: 20, fill: 0xf6ad55, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+            style: magnetTextStyle
         });
         this.magnetText.label = 'MagnetText';
         this.magnetText.anchor.set(0.5, 0.5);
         app.stage.addChild(this.magnetText);
 
+        const shieldTextStyle = defaultTextStyle.clone();
+        shieldTextStyle.fill = "#63b3ed";
         this.shieldText = new Text({
             text: `🛡️ 0/${shields}`,
-            style: { fontSize: 20, fill: 0x63b3ed, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+            style: shieldTextStyle,
         });
         this.shieldText.label = 'ShieldText';
         this.shieldText.anchor.set(0.5, 0.5);
         app.stage.addChild(this.shieldText);
 
+        const distortionMineTextStyle = defaultTextStyle.clone();
+        distortionMineTextStyle.fill = "#d6bcfa";
         this.distortionMineText = new Text({
             text: `💥 0/${distortionMines}`,
-            style: { fontSize: 20, fill: 0xd6bcfa, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+            style: distortionMineTextStyle,
         });
         this.distortionMineText.label = 'DistortionMineText';
         this.distortionMineText.anchor.set(0.5, 0.5);
         app.stage.addChild(this.distortionMineText);
 
         const teleports = (config as any).teleports ?? 0;
+        const teleportTextStyle = defaultTextStyle.clone();
+        teleportTextStyle.fill = "#a78bfa";
         this.teleportText = new Text({
             text: `🌀 ${teleports}`,
-            style: { fontSize: 20, fill: 0xa78bfa, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+            style: teleportTextStyle,
         });
         this.teleportText.label = 'TeleportText';
         this.teleportText.anchor.set(0.5, 0.5);
@@ -148,9 +171,11 @@ export class HUD {
         app.stage.addChild(this.teleportText);
 
         const stamina = (config as any).stamina ?? 0;
+        const staminaTextStyle = defaultTextStyle.clone();
+        staminaTextStyle.fill = "#fbbf24";
         this.staminaText = new Text({
             text: `⚡ ${stamina}`,
-            style: { fontSize: 20, fill: 0xfbbf24, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+            style: staminaTextStyle,
         });
         this.staminaText.label = 'StaminaText';
         this.staminaText.anchor.set(0.5, 0.5);

@@ -1,6 +1,7 @@
 import { Application, Container, Graphics, Text, Texture, Sprite } from 'pixi.js';
 import { GAP, NUMBER_COLORS, MUTATED_NUMBER_COLORS, TUNNEL_COLORS, CellState } from '../shared';
 import type { Cell } from '../shared';
+import { defaultTextStyle } from '../shared/constants';
 
 export class TextureManager {
     public static generateTextures(app: Application, cellSize: number): Map<string, Texture> {
@@ -11,9 +12,9 @@ export class TextureManager {
         // Hidden cell
         {
             const g = new Graphics();
-            g.roundRect(0, 0, inner, inner, r).fill(0x4a5568);
-            g.rect(0, 0, inner, 2).fill({ color: 0x718096, alpha: 0.4 });
-            g.rect(0, 0, 2, inner).fill({ color: 0x718096, alpha: 0.4 });
+            g.roundRect(0, 0, inner, inner, r).fill("#4a5568");
+            g.rect(0, 0, inner, 2).fill({ color: "#718096", alpha: 0.4 });
+            g.rect(0, 0, 2, inner).fill({ color: "#718096", alpha: 0.4 });
             textures.set('hidden', app.renderer.generateTexture(g));
             g.destroy();
         }
@@ -21,7 +22,7 @@ export class TextureManager {
         // Revealed empty
         {
             const g = new Graphics();
-            g.roundRect(0, 0, inner, inner, r).fill(0x2d3748);
+            g.roundRect(0, 0, inner, inner, r).fill("#2d3748");
             textures.set('revealed', app.renderer.generateTexture(g));
             g.destroy();
         }
@@ -29,10 +30,10 @@ export class TextureManager {
         // Flag
         {
             const g = new Graphics();
-            g.roundRect(0, 0, inner, inner, r).fill(0x4a5568);
+            g.roundRect(0, 0, inner, inner, r).fill("#4a5568");
             const poleX = inner * 0.4;
-            g.moveTo(poleX, inner * 0.2).lineTo(poleX, inner * 0.8).stroke({ width: 2, color: 0xcccccc });
-            g.poly([poleX, inner * 0.2, poleX + inner * 0.35, inner * 0.35, poleX, inner * 0.5]).fill(0xe53e3e);
+            g.moveTo(poleX, inner * 0.2).lineTo(poleX, inner * 0.8).stroke({ width: 2, color: "#cccccc" });
+            g.poly([poleX, inner * 0.2, poleX + inner * 0.35, inner * 0.35, poleX, inner * 0.5]).fill("#e53e3e");
             textures.set('flag', app.renderer.generateTexture(g));
             g.destroy();
         }
@@ -40,9 +41,9 @@ export class TextureManager {
         // Mine
         {
             const g = new Graphics();
-            g.roundRect(0, 0, inner, inner, r).fill(0x742a2a);
-            g.circle(inner / 2, inner / 2, inner * 0.3).fill(0x1a1a2e);
-            g.circle(inner * 0.4, inner * 0.4, inner * 0.08).fill(0x999999);
+            g.roundRect(0, 0, inner, inner, r).fill("#742a2a");
+            g.circle(inner / 2, inner / 2, inner * 0.3).fill("#1a1a2e");
+            g.circle(inner * 0.4, inner * 0.4, inner * 0.08).fill("#999999");
             textures.set('mine', app.renderer.generateTexture(g));
             g.destroy();
         }
@@ -51,17 +52,15 @@ export class TextureManager {
         for (let n = 1; n <= 8; n++) {
             const container = new Container();
             const bg = new Graphics();
-            bg.roundRect(0, 0, inner, inner, r).fill(0x2d3748);
+            bg.roundRect(0, 0, inner, inner, r).fill("#2d3748");
             container.addChild(bg);
 
+            const textStyle = defaultTextStyle.clone();
+            textStyle.fontSize = Math.max(8, Math.floor(inner * 0.7));
+            textStyle.fill = NUMBER_COLORS[n];
             const text = new Text({
                 text: String(n),
-                style: {
-                    fontSize: Math.max(8, Math.floor(inner * 0.7)),
-                    fill: NUMBER_COLORS[n],
-                    fontFamily: 'monospace',
-                    fontWeight: 'bold',
-                },
+                style: textStyle,
             });
             text.anchor.set(0.5);
             text.position.set(inner / 2, inner / 2);
@@ -75,17 +74,15 @@ export class TextureManager {
         for (let n = 1; n <= 8; n++) {
             const container = new Container();
             const bg = new Graphics();
-            bg.roundRect(0, 0, inner, inner, r).fill(0x1a3320);
+            bg.roundRect(0, 0, inner, inner, r).fill("#1a3320");
             container.addChild(bg);
 
+            const textStyle = defaultTextStyle.clone();
+            textStyle.fontSize = Math.max(8, Math.floor(inner * 0.7));
+            textStyle.fill = MUTATED_NUMBER_COLORS[n];
             const text = new Text({
                 text: String(n),
-                style: {
-                    fontSize: Math.max(8, Math.floor(inner * 0.7)),
-                    fill: MUTATED_NUMBER_COLORS[n],
-                    fontFamily: 'monospace',
-                    fontWeight: 'bold',
-                },
+                style: textStyle,
             });
             text.anchor.set(0.5);
             text.position.set(inner / 2, inner / 2);
@@ -98,7 +95,7 @@ export class TextureManager {
         // Mutated empty (0 safe neighbors — shouldn't happen often but just in case)
         {
             const g = new Graphics();
-            g.roundRect(0, 0, inner, inner, r).fill(0x1a3320);
+            g.roundRect(0, 0, inner, inner, r).fill("#1a3320");
             textures.set('mutRevealed', app.renderer.generateTexture(g));
             g.destroy();
         }
@@ -107,17 +104,15 @@ export class TextureManager {
         {
             const container = new Container();
             const bg = new Graphics();
-            bg.roundRect(0, 0, inner, inner, r).fill(0x3d2e5c);
+            bg.roundRect(0, 0, inner, inner, r).fill("#3d2e5c");
             container.addChild(bg);
 
+            const textStyle = defaultTextStyle.clone();
+            textStyle.fontSize = Math.max(8, Math.floor(inner * 0.7));
+            textStyle.fill = "#d6bcfa";
             const text = new Text({
                 text: '?',
-                style: {
-                    fontSize: Math.max(8, Math.floor(inner * 0.7)),
-                    fill: 0xd6bcfa,
-                    fontFamily: 'monospace',
-                    fontWeight: 'bold',
-                },
+                style: textStyle,
             });
             text.anchor.set(0.5);
             text.position.set(inner / 2, inner / 2);
@@ -130,9 +125,9 @@ export class TextureManager {
         // Distortion mine
         {
             const g = new Graphics();
-            g.roundRect(0, 0, inner, inner, r).fill(0x553c7a);
-            g.circle(inner / 2, inner / 2, inner * 0.3).fill(0x2d1f4e);
-            g.circle(inner * 0.4, inner * 0.4, inner * 0.08).fill(0xd6bcfa);
+            g.roundRect(0, 0, inner, inner, r).fill("#553c7a");
+            g.circle(inner / 2, inner / 2, inner * 0.3).fill("#2d1f4e");
+            g.circle(inner * 0.4, inner * 0.4, inner * 0.08).fill("#d6bcfa");
             textures.set('distortionMine', app.renderer.generateTexture(g));
             g.destroy();
         }
@@ -141,7 +136,7 @@ export class TextureManager {
         TUNNEL_COLORS.forEach((color, i) => {
             const container = new Container();
             const bg = new Graphics();
-            bg.roundRect(0, 0, inner, inner, r).fill(0x2d3748);
+            bg.roundRect(0, 0, inner, inner, r).fill("#2d3748");
             container.addChild(bg);
             const ring = new Graphics();
             ring.circle(inner / 2, inner / 2, inner * 0.35).stroke({ width: 3, color, alpha: 0.9 });
@@ -155,17 +150,15 @@ export class TextureManager {
         for (let n = 1; n <= 8; n++) {
             const container = new Container();
             const bg = new Graphics();
-            bg.roundRect(0, 0, inner, inner, r).fill(0x3d2e1a);
+            bg.roundRect(0, 0, inner, inner, r).fill("#3d2e1a");
             container.addChild(bg);
 
+            const textStyle = defaultTextStyle.clone();
+            textStyle.fontSize = Math.max(8, Math.floor(inner * 0.7));
+            textStyle.fill = NUMBER_COLORS[n];
             const text = new Text({
                 text: String(n),
-                style: {
-                    fontSize: Math.max(8, Math.floor(inner * 0.7)),
-                    fill: NUMBER_COLORS[n],
-                    fontFamily: 'monospace',
-                    fontWeight: 'bold',
-                },
+                style: textStyle,
             });
             text.anchor.set(0.5);
             text.position.set(inner / 2, inner / 2);
@@ -178,28 +171,31 @@ export class TextureManager {
         // Fuzzy revealed empty (amber-tinted)
         {
             const g = new Graphics();
-            g.roundRect(0, 0, inner, inner, r).fill(0x3d2e1a);
+            g.roundRect(0, 0, inner, inner, r).fill("#3d2e1a");
             textures.set('fuzzyRevealed', app.renderer.generateTexture(g));
             g.destroy();
         }
 
         // Shield pickup
-        textures.set('shield', TextureManager.createEmojiTile(app, inner, r, '🛡️', 0x1a3a5c, 0x63b3ed, 0.6));
+        textures.set('shield', TextureManager.createEmojiTile(app, inner, r, '🛡️', "#1a3a5c", "#63b3ed", 0.6));
 
         // Magnet pickup
-        textures.set('magnet', TextureManager.createEmojiTile(app, inner, r, '🧲', 0x747854, 0xf6ad55, 0.6));
+        textures.set('magnet', TextureManager.createEmojiTile(app, inner, r, '🧲', "#747854", "#f6ad55", 0.6));
 
         // Magnet-marked mine
         {
             const container = new Container();
             const bg = new Graphics();
-            bg.roundRect(0, 0, inner, inner, r).fill(0x4a5568);
-            bg.roundRect(1, 1, inner - 2, inner - 2, r).stroke({ width: 1, color: 0xf6ad55, alpha: 0.8 });
+            bg.roundRect(0, 0, inner, inner, r).fill("#4a5568");
+            bg.roundRect(1, 1, inner - 2, inner - 2, r).stroke({ width: 1, color: "#f6ad55", alpha: 0.8 });
             container.addChild(bg);
 
+            const textStyle = defaultTextStyle.clone();
+            textStyle.fontSize = Math.max(6, Math.floor(inner * 0.5));
+            textStyle.fill = "#f6ad55";
             const text = new Text({
                 text: '🧲',
-                style: { fontSize: Math.max(6, Math.floor(inner * 0.5)), fill: 0xf6ad55, fontFamily: 'monospace' },
+                style: textStyle,
             });
             text.anchor.set(0.5);
             text.position.set(inner / 2, inner / 2);
@@ -214,16 +210,19 @@ export class TextureManager {
 
     private static createEmojiTile(
         app: Application, inner: number, r: number,
-        emoji: string, bgColor: number, fillColor: number, sizeFactor: number,
+        emoji: string, bgColor: string, fillColor: string, sizeFactor: number,
     ): Texture {
         const container = new Container();
         const bg = new Graphics();
         bg.roundRect(0, 0, inner, inner, r).fill(bgColor);
         container.addChild(bg);
 
+        const textStyle = defaultTextStyle.clone();
+        textStyle.fontSize = Math.max(6, Math.floor(inner * sizeFactor));
+        textStyle.fill = fillColor;
         const text = new Text({
             text: emoji,
-            style: { fontSize: Math.max(6, Math.floor(inner * sizeFactor)), fill: fillColor, fontFamily: 'monospace' },
+            style: textStyle,
         });
         text.anchor.set(0.5);
         text.position.set(inner / 2, inner / 2);

@@ -9,7 +9,7 @@ import { sound } from '@pixi/sound';
 import gsap from 'gsap';
 import { GameConfig } from './config';
 import { Broadcast } from './utils/Broadcast';
-import { EVENTS } from './shared/constants';
+import { defaultTextStyle, EVENTS } from './shared/constants';
 
 export class Game {
   private app: Application;
@@ -103,9 +103,11 @@ export class Game {
       this.nomadOverlay.position.set(-1.5, -1.5);
       this.gridContainer.addChild(this.nomadOverlay);
 
+      const avatarTextStyle = defaultTextStyle.clone();
+      avatarTextStyle.fontSize = Math.floor(this.cellSize * 0.7);
       this.avatarSprite = new Text({
         text: '🧭',
-        style: { fontSize: Math.floor(this.cellSize * 0.7), trim: true },
+        style: avatarTextStyle,
       });
       this.avatarSprite.anchor.set(0.5, 0.5);
       this.avatarSprite.label = 'NomadAvatar';
@@ -170,7 +172,7 @@ export class Game {
         const maskRight = GameConfig.REFERENCE_RESOLUTION.width - 190;
         this.gridMask.clear();
         this.gridMask.rect(maskLeft, maskTop, maskRight - maskLeft, maskBottom - maskTop)
-          .fill({ color: 0xffffff });
+          .fill({ color: "#ffffff" });
       }
 
       // Minimap position
@@ -281,7 +283,7 @@ export class Game {
       const dotX = t.x * cs + cs - cs * 0.2;
       const dotY = t.y * cs + cs - cs * 0.2;
       const r = Math.max(2, cs * 0.08);
-      this.nomadOverlay.circle(dotX, dotY, r).fill({ color: 0xa78bfa, alpha });
+      this.nomadOverlay.circle(dotX, dotY, r).fill({ color: "#a78bfa", alpha });
     }
   }
 
@@ -425,20 +427,20 @@ export class Game {
     const cellH = size / rows;
 
     // Background
-    this.minimap.rect(0, 0, size, size).fill({ color: 0x0f0f23, alpha: 0.85 });
-    this.minimap.rect(0, 0, size, size).stroke({ width: 1, color: 0x4a5568 });
+    this.minimap.rect(0, 0, size, size).fill({ color: "#0f0f23", alpha: 0.85 });
+    this.minimap.rect(0, 0, size, size).stroke({ width: 1, color: "#4a5568" });
 
     // Cells
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
         const cell = this.board.cells[y][x];
-        let color = 0x2d3748; // hidden
+        let color = "#2d3748"; // hidden
         let alpha = 0.3;
         if (cell.state === CellState.Revealed) {
-          color = cell.mine ? 0xe53e3e : 0x4a5568;
+          color = cell.mine ? "#e53e3e" : "#4a5568";
           alpha = 0.8;
         } else if (cell.state === CellState.Flagged) {
-          color = 0xe53e3e;
+          color = "#e53e3e";
           alpha = 0.6;
         }
         this.minimap.rect(x * cellW, y * cellH, cellW - 0.5, cellH - 0.5)
@@ -452,13 +454,13 @@ export class Game {
       const ax = pos.x * cellW + cellW / 2;
       const ay = pos.y * cellH + cellH / 2;
       const r = Math.max(2, Math.min(cellW, cellH) * 0.8);
-      this.minimap.circle(ax, ay, r).fill({ color: 0x4fc3f7, alpha: 1 });
+      this.minimap.circle(ax, ay, r).fill({ color: "#4fc3f7", alpha: 1 });
     }
 
     // Tunnel portals on minimap
-    const tunnelColors = [0x00bfff, 0xff6b35];
+    const tunnelColors = ["#00bfff", "#ff6b35"];
     this.board.tunnelPairs.forEach((pair, idx) => {
-      const color = tunnelColors[idx] ?? 0x00bfff;
+      const color = tunnelColors[idx] ?? "#00bfff";
       for (const p of pair) {
         const cell = this.board.cells[p.y][p.x];
         if (cell.state === CellState.Revealed) {
@@ -472,12 +474,12 @@ export class Game {
     const fuzzy = this.board.fuzzyZone;
     if (fuzzy) {
       this.minimap.rect(fuzzy.x * cellW, fuzzy.y * cellH, fuzzy.size * cellW, fuzzy.size * cellH)
-        .stroke({ width: 1, color: 0xff8800, alpha: 0.5 });
+        .stroke({ width: 1, color: "#ff8800", alpha: 0.5 });
     }
 
     // Teleport mode indicator
     if (this.teleportMode) {
-      this.minimap.rect(0, 0, size, size).stroke({ width: 2, color: 0xa78bfa, alpha: 0.8 });
+      this.minimap.rect(0, 0, size, size).stroke({ width: 2, color: "#a78bfa", alpha: 0.8 });
     }
   }
 
@@ -789,7 +791,7 @@ export class Game {
         );
 
         if (result === 'shielded' || result === 'distortion') {
-          AnimationManager.showMinePopup(this.app.stage, this.hud.mineCountText.position, '-1', 0x63b3ed);
+          AnimationManager.showMinePopup(this.app.stage, this.hud.mineCountText.position, '-1', "#63b3ed");
         }
 
         this.flashChangedNumbers(snapshot);
@@ -857,10 +859,10 @@ export class Game {
         const secs = String(remaining % 60).padStart(2, '0');
         this.hud.timerText.text = `⏳ ${mins}:${secs}`;
         if (remaining <= 10) {
-          this.hud.timerText.style.fill = 0xe53e3e;
+          this.hud.timerText.style.fill = "#e53e3e";
           AnimationManager.shake(this.hud.timerText, 2, 0.05, -1);
         } else {
-          this.hud.timerText.style.fill = 0xf6ad55;
+          this.hud.timerText.style.fill = "#f6ad55";
           AnimationManager.stop(this.hud.timerText);
         }
       }
@@ -913,11 +915,11 @@ export class Game {
       const pw = (x1 - x0 + 1) * cs;
       const ph = (y1 - y0 + 1) * cs;
 
-      this.zoneOverlay.rect(px, py, pw, ph).fill({ color: 0x00ff00, alpha: 0.06 });
+      this.zoneOverlay.rect(px, py, pw, ph).fill({ color: "#00ff00", alpha: 0.06 });
 
       const dashLen = 4;
       const gapLen = 3;
-      const drawDashedLine = (sx: number, sy: number, ex: number, ey: number, color: number) => {
+      const drawDashedLine = (sx: number, sy: number, ex: number, ey: number, color: string) => {
         const dx = ex - sx;
         const dy = ey - sy;
         const len = Math.sqrt(dx * dx + dy * dy);
@@ -933,10 +935,10 @@ export class Game {
         }
       };
 
-      drawDashedLine(px, py, px + pw, py, 0x66ff66);
-      drawDashedLine(px + pw, py, px + pw, py + ph, 0x66ff66);
-      drawDashedLine(px + pw, py + ph, px, py + ph, 0x66ff66);
-      drawDashedLine(px, py + ph, px, py, 0x66ff66);
+      drawDashedLine(px, py, px + pw, py, "#66ff66");
+      drawDashedLine(px + pw, py, px + pw, py + ph, "#66ff66");
+      drawDashedLine(px + pw, py + ph, px, py + ph, "#66ff66");
+      drawDashedLine(px, py + ph, px, py, "#66ff66");
     }
 
     // Fuzzy zone overlay — clip around mutation zone if they overlap
@@ -960,7 +962,7 @@ export class Game {
       for (let y = fy0; y <= fy1; y++) {
         for (let x = fx0; x <= fx1; x++) {
           if (zone && x >= mx0 && x <= mx1 && y >= my0 && y <= my1) continue;
-          this.zoneOverlay.rect(x * cs, y * cs, cs, cs).fill({ color: 0xff8800, alpha: 0.06 });
+          this.zoneOverlay.rect(x * cs, y * cs, cs, cs).fill({ color: "#ff8800", alpha: 0.06 });
         }
       }
 
@@ -979,7 +981,7 @@ export class Game {
           const segEnd = Math.min(d + dashLen, len);
           this.zoneOverlay.moveTo(sx + ux * d, sy + uy * d)
             .lineTo(sx + ux * segEnd, sy + uy * segEnd)
-            .stroke({ width: 1.5, color: 0xff8800, alpha: 0.7 });
+            .stroke({ width: 1.5, color: "#ff8800", alpha: 0.7 });
           d = segEnd + gapLen;
         }
       };
@@ -1030,8 +1032,8 @@ export class Game {
         const py = y * cs;
         this.magnetPreviewOverlay
           .roundRect(px + 1, py + 1, cs - 2, cs - 2, 4)
-          .fill({ color: isCenter ? 0x5ad6ff : 0x2bb8e6, alpha: isCenter ? 0.22 : 0.14 })
-          .stroke({ width: isCenter ? 2 : 1, color: isCenter ? 0x99f0ff : 0x66d9ff, alpha: 0.75 });
+          .fill({ color: isCenter ? "#5ad6ff" : "#2bb8e6", alpha: isCenter ? 0.22 : 0.14 })
+          .stroke({ width: isCenter ? 2 : 1, color: isCenter ? "#99f0ff" : "#66d9ff", alpha: 0.75 });
       }
     }
   }
@@ -1124,13 +1126,13 @@ export class Game {
     btn.cursor = 'pointer';
 
     const bg = new Graphics();
-    bg.roundRect(0, 0, 50, 40, 6).fill({ color: 0x1a202c, alpha: 0.85 });
-    bg.roundRect(0, 0, 50, 40, 6).stroke({ width: 1.5, color: 0x4a5568 });
+    bg.roundRect(0, 0, 50, 40, 10).fill({ color: "#1a202c", alpha: 0.85 });
+    bg.roundRect(0, 0, 50, 40, 10).stroke({ width: 1.5, color: "#88c080" });
     btn.addChild(bg);
 
     const arrow = new Text({
       text: '←',
-      style: { fontSize: 20, fill: 0xcccccc, fontFamily: 'monospace', fontWeight: 'bold' },
+      style: { fontSize: 20, fill: "#cccccc", fontFamily: 'monospace', fontWeight: 'bold' },
     });
     arrow.anchor.set(0.5, 0.5);
     arrow.position.set(25, 20);
@@ -1143,7 +1145,7 @@ export class Game {
     for (const ch of fullText) {
       const t = new Text({
         text: ch,
-        style: { fontSize: 20, fill: 0xcccccc, fontFamily: 'monospace', fontWeight: 'bold' },
+        style: { fontSize: 20, fill: "#cccccc", fontFamily: 'monospace', fontWeight: 'bold' },
       });
       t.anchor.set(0, 0.5);
       t.position.set(offsetX, 20);
@@ -1159,8 +1161,8 @@ export class Game {
 
     const redrawBg = () => {
       bg.clear();
-      bg.roundRect(0, 0, bgState.w, 40, 6).fill({ color: 0x1a202c, alpha: 0.85 });
-      bg.roundRect(0, 0, bgState.w, 40, 6).stroke({ width: 1.5, color: 0x4a5568 });
+      bg.roundRect(0, 0, bgState.w, 40, 10).fill({ color: "#1a202c", alpha: 0.85 });
+      bg.roundRect(0, 0, bgState.w, 40, 10).stroke({ width: 1.5, color: "#88c080" });
     };
 
     btn.on('pointerover', () => {
@@ -1169,7 +1171,7 @@ export class Game {
       hoverTl = gsap.timeline();
       hoverTl.to(bgState, { w: expandedWidth, duration: 0.35, ease: 'power2.out', onUpdate: redrawBg }, 0);
       hoverTl.to(arrow, { alpha: 1, duration: 0.15 }, 0);
-      hoverTl.to(bg, { tint: 0x2d3748, duration: 0.15 }, 0);
+      hoverTl.to(bg, { tint: "#2d3748", duration: 0.15 }, 0);
       charTexts.forEach((t, i) => {
         hoverTl!.to(t, { alpha: 1, duration: 0.08 }, 0.05 + i * 0.025);
       });
@@ -1184,7 +1186,7 @@ export class Game {
       const collapseStart = charTexts.length * 0.02;
       hoverTl.to(bgState, { w: 50, duration: 0.1, ease: 'power2.in', onUpdate: redrawBg }, collapseStart);
       hoverTl.to(arrow, { alpha: 0.8, duration: 0.15 }, collapseStart);
-      hoverTl.to(bg, { tint: 0xffffff, duration: 0.15 }, collapseStart);
+      hoverTl.to(bg, { tint: "#ffffff", duration: 0.15 }, collapseStart);
     });
 
     btn.on('pointerdown', () => {

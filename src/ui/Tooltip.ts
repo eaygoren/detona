@@ -3,6 +3,7 @@ import { CellState } from '../shared';
 import { Board } from '../board';
 import { HUD } from './HUD';
 import gsap from 'gsap';
+import { defaultTextStyle } from '../shared/constants';
 
 export class TooltipManager {
     private container: Container;
@@ -21,9 +22,12 @@ export class TooltipManager {
         this.bg.label = 'TooltipBackground';
         this.container.addChild(this.bg);
 
+        const textStyle = defaultTextStyle.clone();
+        textStyle.wordWrap = true;
+        textStyle.wordWrapWidth = 400;
         this.text = new Text({
             text: '',
-            style: { fontSize: 20, fill: 0xffffff, fontFamily: 'monospace', wordWrap: true, wordWrapWidth: 400, trim: true },
+            style: textStyle
         });
         this.text.label = 'TooltipText';
         this.text.position.set(10, 10);
@@ -41,11 +45,11 @@ export class TooltipManager {
         this.bg.clear();
         const pw = this.text.width + 20;
         const ph = this.text.height + 20;
-        this.bg.roundRect(0, 0, pw, ph, 5).fill({ color: 0x1a202c, alpha: 0.95 });
-        this.bg.roundRect(0, 0, pw, ph, 5).stroke({ width: 1, color: 0x4a5568 });
+        this.bg.roundRect(0, 0, pw, ph, 10).fill({ color: 0x1a202c, alpha: 0.95 });
+        this.bg.roundRect(0, 0, pw, ph, 10).stroke({ width: 1, color: 0x4a5568 });
 
-        const offsetX = isCellTooltip ? ((this.bg.width / 3) + this.bg.width) : (this.bg.width / 2);
-        const offsetY = isCellTooltip ? ((ph / 2) + ph + 90) : (ph + 30);
+        const offsetX = isCellTooltip ? ((pw / 2) + 5) : (pw / 2);
+        const offsetY = isCellTooltip ? ((ph / 2)) : (ph + 30);
         let tx = globalX - offsetX;
         let ty = globalY - offsetY;
         this.container.position.set(tx, ty);

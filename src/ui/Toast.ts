@@ -2,7 +2,7 @@ import { Application, Container, Graphics, Text } from 'pixi.js';
 import gsap from 'gsap';
 import { sound } from '@pixi/sound';
 import { Broadcast } from '../utils/Broadcast';
-import { EVENTS } from '../shared/constants';
+import { defaultTextStyle, EVENTS } from '../shared/constants';
 import { GameConfig } from '../config';
 import type { AchievementMeta } from '../shared/interfaces';
 
@@ -22,7 +22,8 @@ const PADDING_X = 14;
 const PADDING_Y = 12;
 const ICON_AREA = 75;
 const TEXT_LEFT = 75;
-const DESC_WRAP_WIDTH = 270;
+const DESC_WRAP_WIDTH = 300
+;
 
 export class Toast {
     private app: Application;
@@ -157,26 +158,35 @@ export class Toast {
         const card = new Container();
         card.label = `Toast:${payload.id}`;
 
+        const titleTextStyle = defaultTextStyle.clone();
+        titleTextStyle.fontSize = 16;
+        titleTextStyle.fill = payload.accentColor ?? "#f6c54a";
+        titleTextStyle.fontWeight = 'bold';
         const title = new Text({
             text: payload.title,
-            style: { fontSize: 15, fill: payload.accentColor ?? 0xf6c54a, fontFamily: 'monospace', fontWeight: 'bold' },
+            style: titleTextStyle,
         });
 
+        const nameTextStyle = defaultTextStyle.clone();
+        nameTextStyle.fontSize = 20;
+        nameTextStyle.fill = "#ffffff";
+        nameTextStyle.fontWeight = 'bold';
         const name = new Text({
             text: payload.header,
-            style: { fontSize: 20, fill: 0xffffff, fontFamily: 'monospace', fontWeight: 'bold' },
+            style: nameTextStyle,
         });
 
+        const descTextStyle = defaultTextStyle.clone();
+        descTextStyle.fontSize = 17;
+        descTextStyle.fill = "#aaaaaa";
+        descTextStyle.wordWrap = true;
+        descTextStyle.wordWrapWidth = DESC_WRAP_WIDTH;
+        descTextStyle.align = 'left';
         const desc = new Text({
             text: payload.description,
-            style: {
-                fontSize: 15,
-                fill: 0xaaaaaa,
-                fontFamily: 'monospace',
-                wordWrap: true,
-                wordWrapWidth: DESC_WRAP_WIDTH,
-            },
+            style: descTextStyle
         });
+        desc.anchor.set(0, 0.5);
 
         const titleY = PADDING_Y;
         const nameY = titleY + title.height + 6;
@@ -190,21 +200,23 @@ export class Toast {
             .stroke({ width: 2, color: payload.accentColor ?? 0xf6c54a });
         card.addChild(bg);
 
+        const iconTextStyle = defaultTextStyle.clone();
+        iconTextStyle.fontSize = 45;
         const icon = new Text({
             text: payload.icon,
-            style: { fontSize: 45, fontFamily: 'monospace', trim: true },
+            style: iconTextStyle
         });
         icon.anchor.set(0.5, 0.5);
         icon.position.set(35, height / 2);
         card.addChild(icon);
 
-        title.position.set(TEXT_LEFT, titleY);
+        title.position.set(TEXT_LEFT, titleY - 2);
         card.addChild(title);
 
         name.position.set(TEXT_LEFT, nameY);
         card.addChild(name);
 
-        desc.position.set(TEXT_LEFT, descY);
+        desc.position.set(TEXT_LEFT, descY + 18);
         card.addChild(desc);
 
         // PADDING_X kept for future use (e.g., right-edge accent)

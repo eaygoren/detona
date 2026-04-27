@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { sound } from '@pixi/sound';
 import type { HUD } from '../ui/HUD';
 import type { DistortionEffect } from './distortion';
+import { defaultTextStyle } from '../shared/constants';
 
 export class AnimationManager {
     private static _renderableObjects: Set<Renderable | Container> = new Set();
@@ -84,9 +85,11 @@ export class AnimationManager {
         _isMine: boolean,
         onComplete: () => void,
     ) {
+        const emojiTextStyle = defaultTextStyle.clone();
+        emojiTextStyle.fontSize = cellSize * 0.75;
         const emoji = new Text({
             text: '👁️',
-            style: { fontSize: cellSize * 0.75, trim: true },
+            style: emojiTextStyle
         });
         emoji.anchor.set(0.5, 0.5);
         emoji.position.set((cellX * cellSize + cellSize / 2) - 2, (cellY * cellSize + cellSize / 2) - 2);
@@ -115,10 +118,13 @@ export class AnimationManager {
         tl.to(emoji.scale, { x: 0.5, y: 0.5, duration: 0.2, ease: 'power2.in' }, '<');
     }
 
-    public static showMinePopup(stage: Container, anchorText: { x: number; y: number }, count: string, color = 0xe53e3e) {
+    public static showMinePopup(stage: Container, anchorText: { x: number; y: number }, count: string, color = "#e53e3e") {
+        const popupTextStyle = defaultTextStyle.clone();
+        popupTextStyle.fontSize = 25;
+        popupTextStyle.fill = color;
         const popup = new Text({
             text: `💣 ${count}`,
-            style: { fontSize: 25, fill: color, fontFamily: 'monospace', fontWeight: 'bold', trim: true },
+            style: popupTextStyle
         });
         popup.anchor.set(0.5, 0.5);
         popup.position.set(anchorText.x + 36, anchorText.y);
@@ -150,7 +156,7 @@ export class AnimationManager {
                     const b = (color & 0xff) + (0xff - (color & 0xff)) * progress;
                     sprite.tint = (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b);
                 },
-                onComplete: () => { sprite.tint = 0xffffff; },
+                onComplete: () => { sprite.tint = "#ffffff"; },
             });
         }
     }

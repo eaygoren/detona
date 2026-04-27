@@ -1,3 +1,4 @@
+import { TextStyle } from 'pixi.js';
 import type { GameConfig } from './interfaces';
 
 // Orientation types for the game, used to determine layout and scaling based on device orientation
@@ -51,6 +52,44 @@ export const MUTATED_NUMBER_COLORS: Record<number, number> = {
   7: 0x00804d,
   8: 0x006633,
 };
+
+export const buttonTextStyle: TextStyle = new TextStyle({
+  fontSize: 25,
+  fill: "#ffffff",
+  fontFamily: 'monospace',
+  fontWeight: 'bold',
+  align: 'center',
+  padding: 40,
+  stroke: {
+    color: '#000000',
+    join: 'round',
+    width: 4
+  }
+});
+
+export const titleTextStyle: TextStyle = new TextStyle({
+  fontSize: 45,
+  fill: "#ffffff",
+  fontFamily: 'monospace',
+  fontWeight: 'bold',
+  align: 'center',
+  padding: 40,
+  stroke: {
+    color: '#000000',
+    join: 'round',
+    width: 5
+  }
+});
+
+export const defaultTextStyle: TextStyle = new TextStyle({
+  fontSize: 20,
+  fill: "#ffffff",
+  fontFamily: 'monospace',
+  fontWeight: 'normal',
+  align: 'center',
+  trim: true,
+  padding: 40
+});
 
 export const TUNNEL_COLORS: number[] = [0x00bfff, 0xff6b35];
 
