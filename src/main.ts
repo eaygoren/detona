@@ -41,8 +41,8 @@ async function main() {
     sound.muteAll();
   }
 
-  await Assets.load({ alias: 'black_hope_logo_large', src: 'black_hope_logo_large.png' });
-  await Assets.load({ alias: 'black_hope_logo_small', src: 'black_hope_logo_small.png' });
+  await Assets.load({ alias: 'black_hope_logo_large', src: 'assets/images/black_hope_logo_large.png' });
+  await Assets.load({ alias: 'black_hope_logo_small', src: 'assets/images/black_hope_logo_small.png' });
   await Assets.load({ alias: 'game_logo_large', src: 'assets/images/game_logo_large.png' });
   await Assets.load({ alias: 'game_logo_small', src: 'assets/images/game_logo_small.png' });
 

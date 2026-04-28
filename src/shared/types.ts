@@ -1,5 +1,7 @@
 export type DeviceType = 'mobile' | 'tablet' | 'desktop';
 
+export type PresetName = 'small' | 'medium' | 'large' | 'massive';
+
 export enum CellState {
     Hidden,
     Revealed,

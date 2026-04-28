@@ -2,12 +2,11 @@ import { Broadcast } from './Broadcast';
 import { Storage } from './Storage';
 import { EVENTS } from '../shared/constants';
 import { ACHIEVEMENTS } from '../shared/achievements';
-import type { AchievementId } from '../shared/types';
+import type { AchievementId, PresetName } from '../shared/types';
 import type {
     AchievementMeta,
     GameWonPayload,
     PlayerStats,
-    PresetName,
 } from '../shared/interfaces';
 
 interface FlagPayload {

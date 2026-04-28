@@ -1,4 +1,4 @@
-import { AchievementId, CellState, DeviceType } from './types';
+import { AchievementId, CellState, DeviceType, PresetName } from './types';
 
 export interface ResponsiveConfig {
     isMobile: boolean;
@@ -10,8 +10,6 @@ export interface ResponsiveConfig {
     orientation: string;
     scale: number;
 }
-
-export type PresetName = 'small' | 'medium' | 'large' | 'massive';
 
 export interface GameConfig {
     cols: number;

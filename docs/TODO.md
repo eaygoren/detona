@@ -4,7 +4,13 @@ Aşağıdaki mekanikler henüz implement edilmedi. İleride değerlendirilecek f
 
 ----------
 
+## Oynanış Geliştirmeleri
 > **Bombanın radius'u farklı boyutlarda olabilir (2x2, 3x3 gibi)**
+
+## Bilinen Buglar
+> **Nomad Mode'da magnet alınca tıklanmıyor**
+
+> **Countdownda mayına bastım ana menüye gidince gsap patladı (bir objenin tweeni kill edilmiyor)**
 
 ---
 
