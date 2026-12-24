@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="mint" cx=".32" cy=".12" r=".98">
+  <stop offset="0" stop-color="#baffed"/>
+  <stop offset="0.333" stop-color="#4de4d1"/>
+  <stop offset="0.667" stop-color="#139eae"/>
+  <stop offset="1" stop-color="#23539d"/>
+</radialGradient>
+<linearGradient id="green" x2="0" y2="1">
+  <stop offset="0" stop-color="#baffed"/>
+  <stop offset="0.5" stop-color="#56ebcf"/>
+  <stop offset="1" stop-color="#21aaa9"/>
+</linearGradient>
+</defs>
+<g transform="translate(19 38) rotate(-14)">
+<path d="M-9 5C-9 0 -12 -5 -11 -11C-10 -21 -3 -25 3 -22C12 -18 11 -5 8 4Q7 6 5 6H-7Q-9 6 -9 5Z" fill="url(#mint)"/>
+<path d="M-8 12Q-8 10 -6 10H5Q7 10 7 12V15C7 25 -8 25 -8 15Z" fill="url(#mint)"/>
+<path d="M-7 -10Q-7 -16 -3 -18" fill="none" stroke="#ffffff8a" stroke-width="2.7"/>
+</g>
+<g transform="translate(45 26) rotate(14) scale(-1 1)">
+<path d="M-9 5C-9 0 -12 -5 -11 -11C-10 -21 -3 -25 3 -22C12 -18 11 -5 8 4Q7 6 5 6H-7Q-9 6 -9 5Z" fill="url(#green)"/>
+<path d="M-8 12Q-8 10 -6 10H5Q7 10 7 12V15C7 25 -8 25 -8 15Z" fill="url(#green)"/>
+<path d="M-7 -10Q-7 -16 -3 -18" fill="none" stroke="#ffffff8a" stroke-width="2.7"/>
+</g>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" shape-rendering="geometricPrecision" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<linearGradient id="g0" x2="1" y2="0">
+<stop offset="0.000" stop-color="#98ceff"/>
+<stop offset="0.500" stop-color="#e2f7ff"/>
+<stop offset="1.000" stop-color="#97c6ef"/>
+</linearGradient>
+<linearGradient id="g1" x2="0" y2="1">
+<stop offset="0.000" stop-color="#ffd451"/>
+<stop offset="0.500" stop-color="#f59939"/>
+<stop offset="1.000" stop-color="#ffd365"/>
+</linearGradient>
+<linearGradient id="g2" x2=".65" y2="1">
+<stop offset="0.000" stop-color="#fff9ff"/>
+<stop offset="0.333" stop-color="#e5e5f8"/>
+<stop offset="0.667" stop-color="#c4bfdf"/>
+<stop offset="1.000" stop-color="#8d84ae"/>
+</linearGradient>
+<linearGradient id="g3" x2=".65" y2="1">
+<stop offset="0.000" stop-color="#fff9ff"/>
+<stop offset="0.333" stop-color="#e5e5f8"/>
+<stop offset="0.667" stop-color="#c4bfdf"/>
+<stop offset="1.000" stop-color="#8d84ae"/>
+</linearGradient>
+</defs>
+<path d="M13 7Q13 24 26 31Q28 32 26 33Q13 40 13 56H51Q51 40 38 33Q36 32 38 31Q51 24 51 7Z" fill="url(#g0)" stroke="#ccf2ff" stroke-width="2"/>
+<path d="M17 14H47C47 24 34 26 33 32L33 43Q45 47 46 54H18Q19 47 31 43L31 32C30 26 17 24 17 14" fill="url(#g1)"/>
+<path d="M19 11Q20 20 24 22M41 41Q45 44 46 49" fill="none" stroke="#fff" stroke-width="2.6"/>
+<rect x="10" y="3" width="44" height="6" rx="3" fill="url(#g2)"/>
+<rect x="10" y="55" width="44" height="6" rx="3" fill="url(#g3)"/>
+</svg>

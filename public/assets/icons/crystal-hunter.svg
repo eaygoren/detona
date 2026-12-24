@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="glow" cx="0.52" cy="0.07" r="1.1">
+<stop offset="0.000" stop-color="#86e5ff"/>
+<stop offset="0.500" stop-color="#58afff"/>
+<stop offset="1.000" stop-color="#4464db"/>
+</radialGradient>
+<linearGradient id="tip" x2="0" y2="1">
+<stop offset="0.000" stop-color="#9bfaff"/>
+<stop offset="0.500" stop-color="#52caff"/>
+<stop offset="1.000" stop-color="#5a95ff"/>
+</linearGradient>
+<linearGradient id="side" x2=".65" y2="1">
+<stop offset="0.000" stop-color="#74d7ff"/>
+<stop offset="0.500" stop-color="#4290fc"/>
+<stop offset="1.000" stop-color="#304bb6"/>
+</linearGradient>
+<radialGradient id="ice" cx="0.32" cy="0.18" r="0.84">
+<stop offset="0.000" stop-color="#d3fcff"/>
+<stop offset="0.500" stop-color="#68d4fd"/>
+<stop offset="1.000" stop-color="#3596ef"/>
+</radialGradient>
+</defs>
+<path d="M29 4Q32 2 35 4L55 20Q58 22 57 26L50 44Q49 46 47 48L35 60Q32 62 29 60L17 48Q15 46 14 44L7 26Q6 22 9 20Z" fill="url(#side)"/>
+<path d="M7 24Q6.8 22 9 20L29 4Q32 2 35 4L55 20Q57 22 57 24L42 25H22Z" fill="url(#tip)"/>
+<path d="M32 3 43 25H21Z" fill="url(#ice)"/>
+<path d="M21 25H43L33.8 60.6Q32 61.5 30.2 60.6Z" fill="url(#glow)"/>
+<path d="M7 24 21 25 30.2 60.6 17 48Q15 46 14 44L7 26Z" fill="#d3fcff36"/>
+<path d="M12 21 28 8" fill="none" stroke="#ffffff65" stroke-width="2.8"/>
+<path d="M34 23Q36 21 35.5 24L34 32H39Q41 32 40 34L29 47Q27 49 28 46L30 37H25Q23 37 24 35Z" fill="#ffffff"/>
+</svg>

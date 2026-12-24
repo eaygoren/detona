@@ -1,0 +1,150 @@
+/* The side columns share one width. Reserve enough space for three zoom targets. */
+#app:has(.mobile-classic) {
+    --edge: max(clamp(12px, 10vw - 53px, 36px), env(safe-area-inset-left), env(safe-area-inset-right));
+    --channel: clamp(12px, 3.2vw - 9px, 22px);
+    --top: max(4dvh, env(safe-area-inset-top));
+    --safe-height: calc(100dvh - var(--top) - max(4dvh, env(safe-area-inset-bottom)));
+    --minimum-side: clamp(134px, 21vw, 150px);
+    --width: min(var(--safe-height), 100vw - 2 * (var(--edge) + var(--channel) + var(--minimum-side)));
+    --group: min(240px, (100vw - var(--width)) / 2 - var(--edge) - var(--channel));
+    --gutter: calc((100vw - var(--width)) / 2 - var(--group) - var(--channel));
+    --pad-top: calc(var(--top) + (var(--safe-height) - var(--width)) / 2);
+    --button: clamp(44px, var(--width) * 0.128, 54px);
+    --brand: min(var(--group) * 0.9, var(--width) * 0.445, 210px);
+    --stack: clamp(134px, var(--width) * 0.505, 242px);
+}
+.mobile-classic {
+    grid-template-columns: var(--group) var(--width) var(--group);
+    grid-template-rows: var(--button) repeat(2, minmax(0, 1fr)) var(--stack);
+    column-gap: var(--channel);
+    padding-block: var(--pad-top) calc(100dvh - var(--pad-top) - var(--width));
+    font-size: clamp(14px, min(var(--group) / 12, var(--width) / 22.5), 18px);
+    isolation: isolate;
+}
+.mobile-classic::before { z-index: -1; }
+.mobile-classic .viewport {
+    --rim: clamp(3px, round(nearest, var(--width) / 72, 1px), 7px);
+    grid-area: 1 / 2 / -1 / 3;
+    position: relative;
+    inset: auto;
+}
+/* Mask subpixel remnants of adjacent tiles along the zoomed board edge. */
+.mobile-classic .viewport::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid #11172a;
+    pointer-events: none;
+}
+
+/* The logo stays mounted in the HUD during rotation and distortion effects. */
+.mobile-classic .hud .game-logo {
+    grid-area: 1 / 1 / -1 / 2;
+    place-self: start center;
+    width: var(--brand);
+    margin-top: calc(var(--brand) * -0.04);
+}
+.mobile-info {
+    grid-area: 1 / 1 / -1 / 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: calc(var(--brand) * 0.45);
+}
+.mobile-classic .classic-title { text-align: center; }
+.mobile-classic .classic-title b { font-size: 1em; }
+.mobile-classic .classic-title small { font-size: 0.86em; }
+.mobile-classic .classic-panel {
+    height: clamp(64px, var(--width) * 0.235, 108px);
+    padding-inline: 0.5em;
+}
+.mobile-classic .classic-stat + .classic-stat { border-left: 1px solid #39435b80; }
+.mobile-classic .classic-stat { font-size: 0.89em; }
+.mobile-classic .classic-zoom { flex: none; }
+
+/* The two counters share the space between navigation and the tools. */
+.mobile-classic .hud > :not(.game-logo), .mobile-actions { grid-column: 3; }
+.mobile-classic::after {
+    content: '';
+    grid-area: 2 / 3 / 4 / 4;
+    margin-block: min(5dvh, var(--width) * 0.05);
+    align-self: stretch;
+    border-block: 1px solid #343a5270;
+    pointer-events: none;
+}
+.mobile-classic .hud :is(.mines, .timer) {
+    justify-self: start;
+    font-size: min(1.35em, var(--group) * 0.127);
+    margin-left: max(0px, (var(--group) - 150px) * 0.16);
+}
+.mobile-classic .mines { grid-row: 2; align-self: end; margin-bottom: 0.16em; }
+.mobile-classic .timer { grid-row: 3; align-self: start; margin-top: 0.16em; }
+.mobile-classic .hud .status {
+    grid-row: 2 / 4;
+    justify-self: end;
+    font-size: min(2.85em, var(--group) * 0.28);
+    margin-right: max(0px, (var(--group) - 150px) * 0.16);
+}
+.mobile-actions {
+    grid-row: 4;
+    grid-template-rows: repeat(3, 1fr);
+    font-size: 1.06em;
+}
+.mobile-actions button {
+    display: grid;
+    grid-template-columns: 1.55em 3.6em;
+    gap: 0.6em;
+    text-align: left;
+}
+.mobile-actions .reveal-symbol { justify-self: center; }
+.mobile-classic .tooltip { max-width: min(25em, 65vw); }
+#app:has(.mobile-classic) .toast { max-width: min(360px, 100vw - 2 * var(--gutter)); }
+
+@media (min-width: 800px) and (max-height: 579px) {
+    .mobile-classic .classic-title {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.45em;
+        font-size: 0.96em;
+    }
+    .mobile-classic .classic-title b { padding-right: 0.45em; border-right: 1px solid #444b68; }
+}
+
+@media (max-height: 350px), (max-width: 610px) {
+    #app:has(.mobile-classic) { --brand: min(var(--group) * 0.8, var(--width) * 0.36); }
+    .mobile-classic .classic-panel { padding-block: 0.3em; }
+    .mobile-classic .classic-stat { font-size: 0.86em; }
+    .mobile-classic::after { margin-block: 0.45em; }
+}
+
+/* Tablets have room for row labels and a larger reset target. */
+@media (min-width: 850px) and (min-height: 580px) {
+    #app:has(.mobile-classic) {
+        --edge: max(2vw, env(safe-area-inset-left), env(safe-area-inset-right));
+        --channel: clamp(16px, 1.8vw, 30px);
+        --minimum-side: clamp(176px, 17vw, 222px);
+    }
+    .mobile-classic .classic-title b { font-size: 1.25em; }
+    .mobile-classic .classic-title small { font-size: 0.95em; }
+    .mobile-classic .classic-panel { height: min(var(--width) * 0.287, 215px); padding-inline: 0.65em; }
+    .mobile-classic .classic-stat { font-size: 0.84em; }
+    .mobile-classic .classic-stat + .classic-stat { border-left: none; }
+}
+@media (min-width: 960px) and (min-height: 580px) {
+    .mobile-classic .hud :is(.mines, .timer) {
+        justify-self: center;
+        width: 4.7em;
+        font-size: 1.55em;
+        margin-left: 0;
+        transform: translateY(1.7em);
+    }
+    .mobile-classic .hud .status {
+        justify-self: center;
+        margin: 0;
+        font-size: 4em;
+        transform: translateY(-0.7em);
+    }
+}
+

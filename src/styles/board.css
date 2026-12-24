@@ -1,0 +1,137 @@
+.viewport {
+    position: absolute;
+    width: var(--board-width);
+    height: var(--board-height);
+    left: 50%;
+    top: 605px;
+    translate: -50% -50%;
+}
+.camera, .board { width: var(--board-width); height: var(--board-height); }
+.board {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--step));
+    grid-auto-rows: var(--step);
+    --inner: calc(var(--step) - 3px);
+    touch-action: none;
+    cursor: pointer;
+    contain: layout style;
+}
+.board.scanning { cursor: url('/assets/icons/magnet.svg') 16 16, crosshair; }
+.board.targeting { cursor: crosshair; }
+.cell { position: relative; cursor: inherit; }
+.tile {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--inner);
+    height: var(--inner);
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    font-size: round(down, calc(var(--inner) * 0.7), 1px);
+    font-weight: 700;
+    text-shadow: 0 1px 1px #101423;
+    line-height: 1;
+    background: #2d3748;
+    border-radius: var(--radius);
+}
+.tile.hidden, .marked, .reveal-cover { background: var(--border); }
+.tile.hidden, .reveal-cover { box-shadow: inset 2px 2px 0 #71809666; }
+.reveal-cover {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+}
+.tile.flag { background: var(--border) url('/assets/icons/board-flag.svg') center / 83% no-repeat; }
+.tile.mine { background: #742a2a url('/assets/icons/board-mine.svg') center / 88% no-repeat; }
+.tile.distortion { background: #553c7a url('/assets/icons/board-distortion.svg') center / 88% no-repeat; }
+.confused { background: #3d2e5c; color: var(--lavender); }
+.n1 { color: #4fc3f7; }
+.n2 { color: #81c784; }
+.n3 { color: #e57373; }
+.n4 { color: #ba68c8; }
+.n5 { color: #ff8a65; }
+.n6 { color: #4dd0e1; }
+.n7 { color: #f06292; }
+.n8 { color: #90a4ae; }
+.mutated { background: #1a3320; }
+.mutated.n1 { color: #66ff66; }
+.mutated.n2 { color: #33cc33; }
+.mutated.n3 { color: #00e680; }
+.mutated.n4 { color: #00cc99; }
+.mutated.n5 { color: #00b377; }
+.mutated.n6 { color: #009966; }
+.mutated.n7 { color: #00804d; }
+.mutated.n8 { color: #006633; }
+.fuzzy { background: #3d2e1a; }
+.shield, .magnet { font-size: calc(var(--inner) * 0.6); }
+.shield { background: #1a3a5c; }
+.magnet { background: #747854; }
+.marked { box-shadow: inset 0 0 0 1.5px #f6ad55cc; font-size: calc(var(--inner) * 0.5); }
+.tunnel1 { --portal: #00bfff; }
+.tunnel2 { --portal: #ff6b35; }
+.tunnel3 { --portal: #ce94ff; }
+.tunnel4 { --portal: #81ee79; }
+:is(.tunnel1, .tunnel2, .tunnel3, .tunnel4)::before {
+    content: '';
+    width: 63%;
+    height: 63%;
+    border: 3px solid var(--portal);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--portal) 32%, transparent 35%);
+}
+.zone::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: -1.5px 1.5px 1.5px -1.5px;
+    background: var(--zone-bg);
+    border: 0 dashed var(--zone-edge);
+    z-index: 1;
+}
+.mutation-zone { --zone-bg: #00ff000f; --zone-edge: #66ff66b3; }
+.fuzzy-zone { --zone-bg: #ff88000f; --zone-edge: #ff8800b3; }
+.edge-left::before { border-left-width: 2px; }
+.edge-top::before { border-top-width: 2px; }
+.edge-right::before { border-right-width: 2px; }
+.edge-bottom::before { border-bottom-width: 2px; }
+.adjacent .tile { box-shadow: inset 0 0 0 1.5px #7bff0099; }
+.cell[data-preview] .tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    border: 1px solid #66d9ffbf;
+    background: #2bb8e62e;
+}
+.cell[data-preview="center"] .tile::after { border: 2px solid #99f0ffbf; background: #5ad6ff38; }
+.nomad .viewport {
+    inset: 65px 190px 45px 160px;
+    translate: none;
+    width: auto;
+    height: auto;
+    overflow: hidden;
+}
+.nomad .camera {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-origin: 0 0;
+}
+.avatar, .insight-eye {
+    position: absolute;
+    pointer-events: none;
+    left: -1.5px;
+    top: -1.5px;
+    width: var(--step);
+    height: var(--step);
+    margin: calc(var(--step) * -0.5);
+    display: grid;
+    place-items: center;
+    z-index: 2;
+    font-size: calc(var(--step) * 0.7);
+}
+.insight-eye { font-size: calc(var(--step) * 0.75); }

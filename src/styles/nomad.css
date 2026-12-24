@@ -1,0 +1,125 @@
+/* Nomad movement and feedback. The controls share the existing board camera. */
+.nomad .viewport { bottom: 116px; }
+.nomad .indicators { top: auto; bottom: 0; font-size: 23px; }
+.nomad-tools, .nomad-zoom, .nomad-feedback {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    z-index: 3;
+}
+.nomad-tools { bottom: 58px; left: 50%; translate: -50% 0; width: 960px; }
+.nomad-tools button { flex: 1; }
+.nomad-zoom { right: 35px; top: 288px; width: 150px; }
+.nomad-tools button, .nomad-zoom button, .nomad-warning button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    border: 1px solid #424b65;
+    background: #191f34;
+    border-radius: 0.7em;
+    padding: 0 1em;
+    height: 48px;
+    font-weight: 700;
+    touch-action: manipulation;
+}
+.nomad-zoom button { flex: 1; padding: 0; font-size: 1.3em; }
+.nomad-tools button:disabled { opacity: 0.44; cursor: default; }
+.nomad-tools button[aria-pressed="true"] {
+    background: #203843;
+    color: #90ede4;
+    border-color: #66d8ca;
+}
+.nomad-tools button.risky { background: #523020; border-color: var(--amber); }
+@media (hover: hover) {
+    .nomad-tools button:enabled:hover, .nomad-zoom button:hover,
+    .nomad-warning button:hover { filter: brightness(1.32); }
+}
+.nomad-tools button:enabled:active, .nomad-zoom button:active { scale: 0.95; }
+.nomad-feedback {
+    left: 50%;
+    top: 72px;
+    translate: -50% 0;
+    pointer-events: none;
+    color: var(--gold);
+    font-weight: 700;
+    background: #191f34;
+    padding: 0.45em 0.95em;
+    border-radius: 1em;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px #07081266;
+}
+.nomad-feedback:empty { display: none; }
+.nomad.exhausted .nomad-feedback {
+    top: 50%;
+    translate: -50% -50%;
+    font-size: 1.6em;
+    border: 1px solid var(--gold);
+}
+.nomad.exhausted .avatar { opacity: 0.45; }
+@media (prefers-reduced-motion: no-preference) {
+    .nomad.exhausted .avatar { animation: nomad-tired 500ms both; }
+    .nomad.exhausted .nomad-feedback { animation: appear 500ms both; }
+}
+@keyframes nomad-tired { to { scale: 0.6; rotate: -25deg; } }
+.nomad-warning {
+    margin: auto;
+    border: 1px solid #484f6c;
+    border-radius: 20px;
+    background: #151932;
+    padding: 24px;
+    color: var(--cream);
+    width: min(92vw, 380px);
+    text-align: center;
+    font-size: 17px;
+}
+.nomad-warning::backdrop { background: #07081acd; }
+.nomad-warning .icon { font-size: 34px; margin-bottom: 10px; }
+.nomad-warning h2 { font-size: 24px; color: var(--gold); }
+.nomad-warning p { margin: 12px 0 20px; }
+.nomad-warning button { display: inline-flex; margin: 3px; font-size: 15px; }
+.nomad-warning button:last-child { color: #ffada9; border-color: #9d5666; }
+
+.nomad .trail::after, .nomad .trail-link {
+    position: absolute;
+    background: #59eee2;
+    box-shadow: 0 0 5px #49ffebaa;
+    pointer-events: none;
+    z-index: 1;
+}
+.nomad .trail::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    left: 75%;
+    top: 75%;
+    translate: -50% -50%;
+    border-radius: 50%;
+}
+.nomad .trail-2::after { opacity: 0.65; }
+.nomad .trail-3::after { opacity: 0.35; }
+.nomad .trail-link { height: 2px; transform-origin: left center; translate: 0 -50%; }
+.nomad .tile[data-clue]::after {
+    content: attr(data-clue);
+    color: #fff;
+    font-size: 21px;
+    text-shadow: var(--outline);
+}
+.nomad .tile[data-clue] .icon, .nomad .tile[data-clue]::before {
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border-width: 2px;
+}
+.nomad .board:has(.cell:hover .tunnel1) .tunnel1,
+.nomad .board:has(.cell:hover .tunnel2) .tunnel2,
+.nomad .board:has(.cell:hover .tunnel3) .tunnel3,
+.nomad .board:has(.cell:hover .tunnel4) .tunnel4 {
+    box-shadow: inset 0 0 0 2px var(--portal), 0 0 12px var(--portal);
+    opacity: 1 !important;
+}

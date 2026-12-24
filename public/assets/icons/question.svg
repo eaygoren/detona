@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" shape-rendering="geometricPrecision" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<radialGradient id="g0" cx="0.42" cy="0.04" r="1.05">
+<stop offset="0.000" stop-color="#ff9292"/>
+<stop offset="0.333" stop-color="#ff5570"/>
+<stop offset="0.667" stop-color="#f32468"/>
+<stop offset="1.000" stop-color="#c42662"/>
+</radialGradient>
+<radialGradient id="g1" cx="0.42" cy="0.04" r="1.05">
+<stop offset="0.000" stop-color="#ff9292"/>
+<stop offset="0.333" stop-color="#ff5570"/>
+<stop offset="0.667" stop-color="#f32468"/>
+<stop offset="1.000" stop-color="#c42662"/>
+</radialGradient>
+</defs>
+<path d="M19 21C19 4 46 3 46 20C46 33 32 29 32 41" fill="none" stroke="url(#g0)" stroke-width="9"/>
+<circle cx="32" cy="54" r="5" fill="url(#g1)"/>
+<ellipse cx="30.6" cy="51.9" rx="1.6" ry="1.05" fill="#ffffffa0"/>
+</svg>

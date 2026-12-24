@@ -8,8 +8,8 @@ export default defineConfig({
   },
   base: './',
   server: {
-    port: 8080,
-    open: true,
+    port: 8081,
+    strictPort: true,
     host: true
   },
 });

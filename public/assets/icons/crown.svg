@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" shape-rendering="geometricPrecision" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<radialGradient id="g0" cx="0.42" cy="0.12" r="1.1">
+<stop offset="0.000" stop-color="#fff7a5"/>
+<stop offset="0.333" stop-color="#ffd452"/>
+<stop offset="0.667" stop-color="#ff983e"/>
+<stop offset="1.000" stop-color="#eb6555"/>
+</radialGradient>
+<radialGradient id="g1" cx="0.42" cy="0.12" r="1.1">
+<stop offset="0.000" stop-color="#fff7a5"/>
+<stop offset="0.333" stop-color="#ffd452"/>
+<stop offset="0.667" stop-color="#ff983e"/>
+<stop offset="1.000" stop-color="#eb6555"/>
+</radialGradient>
+<radialGradient id="g2" cx="0.42" cy="0.01" r="1.24">
+<stop offset="0.000" stop-color="#72eaff"/>
+<stop offset="0.333" stop-color="#46acff"/>
+<stop offset="0.667" stop-color="#5368f7"/>
+<stop offset="1.000" stop-color="#5333b4"/>
+</radialGradient>
+<radialGradient id="g3" cx="0.42" cy="0.12" r="1.1">
+<stop offset="0.000" stop-color="#fff7a5"/>
+<stop offset="0.333" stop-color="#ffd452"/>
+<stop offset="0.667" stop-color="#ff983e"/>
+<stop offset="1.000" stop-color="#eb6555"/>
+</radialGradient>
+<radialGradient id="g4" cx="0.42" cy="0.04" r="1.05">
+<stop offset="0.000" stop-color="#ff9292"/>
+<stop offset="0.333" stop-color="#ff5570"/>
+<stop offset="0.667" stop-color="#f32468"/>
+<stop offset="1.000" stop-color="#c42662"/>
+</radialGradient>
+</defs>
+<path d="M7 18L21 28L32 13L43 28L57 18L52 49Q52 53 47 53H17Q12 53 12 49Z" fill="url(#g0)" stroke="#ffa839" stroke-width="2"/>
+<circle cx="7" cy="17" r="4" fill="url(#g1)"/>
+<ellipse cx="5.88" cy="15.32" rx="1.28" ry="0.84" fill="#ffffffa0"/>
+<circle cx="17" cy="40" r="3.4" fill="url(#g2)"/>
+<ellipse cx="16.048" cy="38.572" rx="1.088" ry="0.714" fill="#ffffffa0"/>
+<g transform="translate(64 0) scale(-1 1)">
+<circle cx="7" cy="17" r="4" fill="url(#g1)"/>
+<ellipse cx="5.88" cy="15.32" rx="1.28" ry="0.84" fill="#ffffffa0"/>
+<circle cx="17" cy="40" r="3.4" fill="url(#g2)"/>
+<ellipse cx="16.048" cy="38.572" rx="1.088" ry="0.714" fill="#ffffffa0"/>
+</g>
+<circle cx="32" cy="12" r="4.6" fill="url(#g3)"/>
+<ellipse cx="30.712" cy="10.068" rx="1.472" ry="0.9659999999999999" fill="#ffffffa0"/>
+<circle cx="32" cy="39" r="6" fill="url(#g4)"/>
+<ellipse cx="30.32" cy="36.48" rx="1.92" ry="1.26" fill="#ffffffa0"/>
+<path d="M16 49H48" fill="none" stroke="#fff1ab8c" stroke-width="2.8"/>
+</svg>

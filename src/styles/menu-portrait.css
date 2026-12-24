@@ -1,0 +1,43 @@
+.mobile-menu {
+    --menu-width: min(88vw, 650px);
+    --choice-width: min(74vw, 36dvh);
+    --menu-gap: 1.8dvh;
+    --menu-text: clamp(15px, 1.95dvh, 22px);
+}
+.mobile-menu h1 {
+    font-size: min(9vw, 4.6dvh);
+}
+.mobile-menu .main-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+.mobile-menu .main-logo { width: min(100%, 43dvh); }
+.mobile-menu .version { font-size: var(--menu-text); }
+
+.mobile-menu .return {
+    width: min(56vw, max(176px, 24dvh));
+    font-size: min(5.5vw, 2.7dvh);
+}
+.mobile-menu .modes p:first-of-type { margin-bottom: var(--menu-gap); }
+
+/* Keep headings and navigation outside the scrolling area. */
+.mobile-menu .achievements {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    gap: 1dvh;
+}
+.mobile-menu .achievement-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4dvh;
+}
+.mobile-menu .card {
+    min-height: 12dvh;
+    padding: 0.8em 0.8em 0.8em 0;
+    grid-template-columns: min(20vw, 10dvh) 1fr;
+}
+.mobile-menu .card .icon { font-size: min(12vw, 6dvh); }
+.mobile-menu .credits-logo { width: min(75%, 32dvh); }
+.mobile-menu .studio-logo { width: min(60%, 24dvh); }

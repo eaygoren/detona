@@ -1,0 +1,291 @@
+/* The report shares the game's stacking context so achievement toasts stay visible. */
+.expedition-summary {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+        max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    overflow: auto;
+    color: var(--cream);
+    background: #06091bd6;
+    text-align: center;
+    font-size: clamp(14px, min(3.8vw, 2.45dvh), 18px);
+    font-variant-numeric: tabular-nums;
+    -webkit-text-size-adjust: 100%;
+}
+.expedition-summary[open] { display: flex; }
+.report-card {
+    --accent: #78efbd;
+    --tint: #20746555;
+    width: min(100%, 30em);
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "header header" "metrics metrics" "journey energy" "items items" "actions actions";
+    gap: 1em .8em;
+    padding: 1.4em;
+    border: 1px solid #4b5473;
+    border-radius: 1.6em;
+    background: radial-gradient(ellipse 80% 38% at 50% 0, var(--tint), transparent),
+        linear-gradient(160deg, #222941, #13182e 80%);
+    box-shadow: inset 0 1px #ffffff12, 0 1.6em 4em #04071999;
+}
+.report-card[data-result="mine"] { --accent: #ff9890; --tint: #a4364559; }
+.report-card[data-result="exhausted"] { --accent: #ffcf77; --tint: #9f67294d; }
+.report-card:has(.report-awards) {
+    grid-template-areas: "header header" "metrics metrics" "journey energy" "items items" "awards awards" "actions actions";
+    gap: .7em .8em;
+    padding-block: 1em;
+    font-size: min(1em, max(13px, 2.16dvh));
+}
+.report-awards { grid-area: awards; min-width: 0; }
+.report-awards h3 { color: var(--gold); font-size: .96em; }
+.award-heading { display: flex; justify-content: center; align-items: center; gap: .55em; }
+.report-card .award-heading button {
+    display: grid;
+    place-items: center;
+    min-height: 2em;
+    min-width: 2.75em;
+    border-radius: .72em;
+    color: var(--gold);
+}
+.award-heading button::before {
+    content: '';
+    width: .42em;
+    height: .42em;
+    border-top: .15em solid;
+    border-right: .15em solid;
+    transform: translateX(-12%) rotate(45deg);
+}
+.award-heading .award-prev::before { transform: translateX(12%) rotate(-135deg); }
+.award-list {
+    display: flex;
+    justify-content: safe center;
+    gap: .35em;
+    padding: .4em .3em;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+}
+.report-card .award-list button {
+    scroll-snap-align: center;
+    flex: 0 0 calc((100% - .7em) / 3);
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: .22em;
+    padding: .34em .15em;
+    background: #151b31;
+    border-color: #404a67;
+}
+.award-list .icon { width: 2em; height: 2em; }
+.award-list span { font-size: .77em; line-height: 1.1; text-wrap: balance; }
+.report-card .award-list [aria-pressed=true] { border-color: var(--gold); background: #373042; }
+.award-detail { color: #c6cfe3; font-size: .83em; min-height: 2.4em; text-wrap: balance; }
+.award-position {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .36em;
+    margin-top: .25em;
+}
+.award-position span { width: .4em; height: .4em; border-radius: 50%; background: #626d8c; }
+.award-position .active { background: var(--gold); scale: 1.3; }
+.report-card header { grid-area: header; }
+.report-card header .icon { width: 3.6em; height: 3.6em; filter: drop-shadow(0 .22em .22em #090c22a8); }
+.report-card h2 {
+    color: var(--accent);
+    font-size: 1.78em;
+    line-height: 1.06;
+    margin: .24em 0 .25em;
+    text-shadow: 0 .1em #0c1125;
+    letter-spacing: -.025em;
+}
+.report-card header p { font-size: .89em; font-weight: 600; color: #c3cce4; }
+.report-metrics, .report-items {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    align-items: center;
+    grid-area: metrics;
+    border-radius: 1em;
+    background: #0e1428aa;
+    border: 1px solid #383f5c;
+    padding: .7em 0;
+}
+.report-metric {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    gap: 0 .58em;
+    text-align: left;
+}
+.report-metric + .report-metric, .report-items > div + div { border-left: 1px solid #38405c; }
+.report-metric .icon { grid-row: 1 / 3; width: 2em; height: 2em; }
+.report-metric span, .report-items span { font-size: .78em; color: #b8c5df; font-weight: 600; }
+.report-metric strong { font-size: 1.52em; line-height: 1.12; color: #ffcf74; }
+.report-metric + .report-metric strong { color: #78e5df; }
+.report-section { grid-area: journey; text-align: left; padding: 0 .36em; }
+.report-section + .report-section { grid-area: energy; }
+.report-section h3 {
+    display: flex;
+    align-items: center;
+    gap: .4em;
+    font-size: 1em;
+    margin-bottom: .55em;
+}
+.report-section h3::after { content: ''; flex: 1; height: 1px; background: #3c4562; }
+.report-section h3 .icon { width: 1.48em; height: 1.48em; }
+.report-section dl { display: grid; grid-template-columns: 1fr auto; gap: .46em .3em; font-size: .9em; }
+.report-section dt { color: #c6cfe3; }
+.report-section dd { font-weight: 700; text-align: right; }
+.report-section + .report-section dd:first-of-type { color: #ffb87b; }
+.report-section + .report-section dd:nth-of-type(2) { color: #71e6b7; }
+.report-section + .report-section dt:nth-of-type(n+3) {
+    display: flex;
+    align-items: center;
+    gap: .35em;
+    padding-left: .2em;
+    color: #d7e5f3;
+    font-weight: 600;
+}
+.report-section + .report-section dt:nth-of-type(n+3)::before {
+    content: '';
+    flex: 0 0 .42em;
+    height: .5em;
+    margin-top: -.25em;
+    border-left: 2px solid #71e6b7;
+    border-bottom: 2px solid #71e6b7;
+    border-bottom-left-radius: .22em;
+}
+.report-items { grid-area: items; }
+.report-items .icon { width: 1.48em; height: 1.48em; margin-right: .24em; vertical-align: -.38em; }
+.report-items small { font-size: .82em; color: #acbad7; }
+.report-items span { display: block; margin-top: .28em; }
+.report-card footer {
+    grid-area: actions;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .4em .7em;
+}
+.report-card button {
+    background: #252d46;
+    border: 1px solid #4b5574;
+    min-height: 2.8em;
+    border-radius: .85em;
+    font-weight: 700;
+    touch-action: manipulation;
+}
+.report-card .report-play, .nomad.reviewing .nomad-tools .show-summary {
+    background: linear-gradient(#2b5657, #1b393e);
+    border-color: #72dac0;
+    color: #95ffe3;
+}
+.report-card .report-view {
+    grid-column: 1 / -1;
+    color: #c4d4f5;
+    background: none;
+    border: none;
+    min-height: 2.2em;
+    margin-bottom: -.55em;
+    font-size: .92em;
+}
+.report-card button:active { scale: .97; }
+@media (hover: hover) {
+    .report-card button:hover { filter: brightness(1.24); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .expedition-summary[open] { animation: appear 230ms ease-out; }
+}
+@media (max-width: 480px), (max-height: 600px) {
+    .report-card { gap: .85em .7em; padding: 1em; }
+    .report-card header .icon { width: 3em; height: 3em; }
+    .report-card h2 { font-size: 1.57em; }
+    .report-section { padding: 0; }
+    .report-card button { min-height: 42px; }
+    .report-card .report-view { min-height: 38px; }
+}
+@media (max-height: 625px) {
+    .report-card:has(.report-awards) { gap: .45em .65em; padding-block: .7em; }
+    .report-card:has(.report-awards) header .icon { width: 2.35em; height: 2.35em; }
+    .report-card:has(.report-awards) :is(.report-items, .report-metrics) { padding-block: .45em; }
+}
+@media (orientation: landscape) and (min-width: 540px) and ((max-height: 545px) or ((pointer: coarse) and (max-height: 579px))) {
+    .expedition-summary { font-size: clamp(12px, min(2.18vw, 3.95dvh), 17px); }
+    .report-card {
+        width: min(100%, 50em);
+        grid-template-columns: 1.25fr 1fr 1fr;
+        grid-template-areas: "header journey energy" "metrics journey energy" "actions items items";
+        gap: .68em 1.1em;
+    }
+    .report-card h2 { font-size: 1.38em; }
+    .report-card:has(.report-awards) {
+        grid-template-areas: "header journey energy" "metrics journey energy" "actions items items" "awards awards awards";
+        font-size: min(1em, max(11.5px, 3.45dvh));
+        padding-block: .65em;
+        gap: .4em .8em;
+        width: min(100%, 55em);
+    }
+    .report-card .award-list button { display: flex; align-items: center; justify-content: center; gap: .5em; }
+    .report-card .award-list span { font-size: .9em; }
+    .award-heading { gap: 2em; }
+    .award-list { padding-block: .25em; }
+    .award-detail { min-height: 1.2em; }
+    .report-metric { display: flex; flex-direction: column; }
+    .report-metric .icon { display: none; }
+    .report-metric strong { font-size: 1.22em; }
+    .report-section { align-self: center; }
+    .report-card footer { gap: .14em .42em; }
+    .report-card button { min-height: max(36px, 2.6em); }
+    .report-items { align-self: stretch; }
+    .report-section dl { row-gap: .56em; }
+}
+
+/* On phones the report fills the safe viewport. Keep the intrinsic row heights
+   as a minimum and share any spare room between the sections and their rows. */
+@media (max-width: 579px), (max-height: 579px) {
+    .mobile-nomad + .expedition-summary {
+        --edge: clamp(8px, 3vmin, 16px);
+        padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
+            max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+    }
+    .mobile-nomad + .expedition-summary .report-card {
+        width: 100%;
+        min-height: 100%;
+        row-gap: clamp(.35em, 7dvh - 2.72em, 1.8em);
+    }
+    .landscape-nomad + .expedition-summary .report-card {
+        row-gap: clamp(.35em, 7dvh - 15px, 1.5em);
+    }
+    .mobile-nomad + .expedition-summary :is(.report-card header, .report-awards) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: space-evenly;
+    }
+    .mobile-nomad + .expedition-summary header .icon { justify-self: center; }
+    .mobile-nomad + .expedition-summary .award-detail { align-content: center; }
+    .mobile-nomad + .expedition-summary .report-section {
+        align-self: stretch;
+        display: grid;
+        grid-template-rows: auto 1fr;
+    }
+    .mobile-nomad + .expedition-summary .report-section dl { align-content: space-between; }
+}
+
+/* Substitute review actions for the five disabled tools in their existing slot. */
+.nomad.reviewing .nomad-feedback { display: none; }
+.nomad.reviewing .nomad-tools { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+.nomad.reviewing .nomad-tools button { grid-column: auto; flex-direction: row; gap: .45em; }
+.nomad.reviewing .nomad-tools .icon { width: 1.55em; height: 1.55em; }
+.landscape-nomad.reviewing .nomad-tools { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+.nomad.reviewing .fatal-mine .tile {
+    background-color: #d44448;
+    box-shadow: inset 0 0 0 3px #ffdb96, 0 0 12px #fd774d;
+}
+.nomad.reviewing .cell { cursor: zoom-in; }

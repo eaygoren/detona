@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" shape-rendering="geometricPrecision" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<linearGradient id="g0" x2="0" y2="1">
+<stop offset="0.000" stop-color="#135546"/>
+<stop offset="1.000" stop-color="#55c397"/>
+</linearGradient>
+<radialGradient id="g1" cx="0.38" cy="0.08" r="0.96">
+<stop offset="0.000" stop-color="#91ffc0"/>
+<stop offset="0.333" stop-color="#44d394"/>
+<stop offset="0.667" stop-color="#15976e"/>
+<stop offset="1.000" stop-color="#097061"/>
+</radialGradient>
+</defs>
+<path d="M32 30Q29 52 43 59" fill="none" stroke="url(#g0)" stroke-width="4"/>
+<g transform="rotate(0 32 29)">
+<path d="M32 29C29 28 17 19 18 11C19 1 29 2 32 8C37 -1 49 5 45 15Q42 23 32 29Z" fill="url(#g1)"/>
+<path d="M32 27L32 12" fill="none" stroke="#13775d51" stroke-width="1.6"/>
+<path d="M22 13Q21 8 25 8" fill="none" stroke="#e8ffb951" stroke-width="2.4"/>
+</g>
+<g transform="rotate(90 32 29)">
+<path d="M32 29C29 28 17 19 18 11C19 1 29 2 32 8C37 -1 49 5 45 15Q42 23 32 29Z" fill="url(#g1)"/>
+<path d="M32 27L32 12" fill="none" stroke="#13775d51" stroke-width="1.6"/>
+<path d="M22 13Q21 8 25 8" fill="none" stroke="#e8ffb951" stroke-width="2.4"/>
+</g>
+<g transform="rotate(180 32 29)">
+<path d="M32 29C29 28 17 19 18 11C19 1 29 2 32 8C37 -1 49 5 45 15Q42 23 32 29Z" fill="url(#g1)"/>
+<path d="M32 27L32 12" fill="none" stroke="#13775d51" stroke-width="1.6"/>
+<path d="M22 13Q21 8 25 8" fill="none" stroke="#e8ffb951" stroke-width="2.4"/>
+</g>
+<g transform="rotate(270 32 29)">
+<path d="M32 29C29 28 17 19 18 11C19 1 29 2 32 8C37 -1 49 5 45 15Q42 23 32 29Z" fill="url(#g1)"/>
+<path d="M32 27L32 12" fill="none" stroke="#13775d51" stroke-width="1.6"/>
+<path d="M22 13Q21 8 25 8" fill="none" stroke="#e8ffb951" stroke-width="2.4"/>
+</g>
+<circle cx="32" cy="29" r="3" fill="#20ad6d"/>
+</svg>

@@ -1,0 +1,73 @@
+/* Every row uses the same two outer grid lines, including the board's frame. */
+#app:has(.mobile-classic) {
+    --edge: max(4vw, env(safe-area-inset-left), env(safe-area-inset-right));
+    --pad-top: max(3.6dvh, env(safe-area-inset-top));
+    --pad-bottom: max(3.6dvh, env(safe-area-inset-bottom));
+    --nav: clamp(44px, 6.55dvh, 68px);
+    --button: clamp(44px, 5.2dvh, 56px);
+    --group: clamp(136px, 38.5vw, 194px);
+    --counter: clamp(46px, 6.6dvh, 72px);
+    --panels: clamp(132px, 18dvh, 194px);
+    --actions: clamp(48px, 6.6dvh, 68px);
+    --available: calc(100dvh - var(--pad-top) - var(--pad-bottom) - var(--nav)
+        - var(--button) - var(--counter) - var(--panels) - var(--actions));
+    --width: min(100vw - 2 * var(--edge), var(--available) - 5 * 1dvh);
+    --gutter: calc((100vw - var(--width)) / 2);
+}
+.mobile-classic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: var(--nav) var(--button) var(--counter) var(--width) var(--panels) var(--actions);
+    column-gap: 0.65em;
+    align-content: space-between;
+    padding-block: var(--pad-top) var(--pad-bottom);
+    font-size: clamp(13px, var(--width) / 22.6, 20px);
+}
+.mobile-info { display: contents; }
+.mobile-classic .hud > *, .mobile-classic .classic-title, .classic-zoom,
+.mobile-classic .viewport, .mobile-actions { grid-column: 1 / -1; }
+
+.mobile-classic .hud .game-logo {
+    grid-row: 1;
+    justify-self: start;
+    width: min(44%, var(--nav) * 2.8);
+    /* The first solid column of the artwork is at x=26 in the 437px image. */
+    transform-origin: left center;
+    transform: translateX(-5.95%);
+}
+.mobile-classic .classic-title {
+    grid-row: 2;
+    justify-self: start;
+}
+.classic-zoom { grid-row: 2; }
+.mobile-classic .hud :is(.mines, .timer, .status) { grid-row: 3; }
+.mobile-classic .hud :is(.mines, .timer) {
+    font-size: min(6.6vw, 3.3dvh, 36px);
+}
+.mobile-classic .mines { justify-self: start; }
+.mobile-classic .timer { justify-self: end; }
+.mobile-classic .hud .status {
+    justify-self: center;
+    font-size: calc(var(--counter) * 0.86);
+}
+.mobile-classic .viewport {
+    --rim: clamp(3px, round(nearest, 1.27vw, 1px), 7px);
+    grid-row: 4;
+}
+.mobile-classic .classic-panel {
+    grid-row: 5;
+}
+.mobile-classic .powers { grid-column: 1; }
+.mobile-classic .field { grid-column: 2; }
+.mobile-actions {
+    grid-row: 6;
+    grid-template-columns: repeat(3, 1fr);
+}
+
+/* Short phones and near-square screens keep a single icon row per panel. */
+@media (max-height: 740px), (max-width: 349px), (min-aspect-ratio: 3/5) {
+    #app:has(.mobile-classic) {
+        --panels: clamp(72px, 12dvh, 105px);
+        --pad-top: max(2dvh, env(safe-area-inset-top));
+        --pad-bottom: max(2.4dvh, env(safe-area-inset-bottom));
+    }
+}

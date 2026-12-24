@@ -1,0 +1,213 @@
+/* Two equal rails keep the camera centered, including on screens with a cutout. */
+.landscape-nomad {
+    --edge: max(clamp(8px, 10vw - 53px, 36px), env(safe-area-inset-left), env(safe-area-inset-right));
+    --channel: clamp(9px, 3.2vw - 9px, 22px);
+    --top: max(4dvh, env(safe-area-inset-top));
+    --safe-height: calc(100dvh - var(--top) - max(4dvh, env(safe-area-inset-bottom)));
+    --minimum: clamp(124px, 21vw, 155px);
+    --square: min(var(--safe-height), 100vw - 2 * (var(--edge) + var(--channel) + var(--minimum)));
+    --side: min(244px, (100vw - var(--square)) / 2 - var(--edge) - var(--channel));
+    --rim: clamp(3px, round(nearest, var(--square) / 72, 1px), 7px);
+    --button: clamp(40px, min(var(--side) / 3, var(--square) * .14), 44px);
+    --space: clamp(6px, (var(--square) - 280px) * .14, 14px);
+    --counts: clamp(48px, var(--square) * .18, 76px);
+    --brand: min(100%, var(--square) * .46);
+    --map: min(var(--side) * .56, var(--square) * .28);
+    --kit: var(--button);
+    display: grid;
+    grid-template-columns: var(--side) var(--square) var(--side);
+    grid-template-rows: var(--button) var(--counts) var(--kit)
+        calc(var(--square) - var(--button) - var(--kit) - var(--counts) - 3 * var(--space));
+    grid-template-areas: "left board nav" "left board counts" "left board kit" "left board tools";
+    gap: var(--space) var(--channel);
+    justify-content: center;
+    align-content: start;
+    padding: calc(var(--top) + (var(--safe-height) - var(--square)) / 2) var(--edge) 0;
+    font-size: clamp(13px, min(var(--side) / 12, var(--square) / 22), 18px);
+}
+.landscape-nomad .hud .game-logo {
+    grid-area: left;
+    place-self: start center;
+    width: var(--brand);
+    transform: translateY(-18%);
+}
+.landscape-navigation {
+    grid-area: left;
+    height: 100%;
+    padding-top: min(calc(var(--side) * .35), calc(var(--square) * .16));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.landscape-nomad .nomad-title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .45em;
+    white-space: nowrap;
+    font-size: min(1em, var(--side) / 11.5);
+}
+.landscape-nomad .nomad-title b { font-size: 1em; }
+.landscape-nomad .nomad-title small { font-size: .82em; padding-left: .55em; border-left: 1px solid #454964; }
+.landscape-nomad .nomad-zoom { flex: none; }
+.landscape-nomad .tooltip { max-width: min(23em, 63vw); font-size: max(.9em, 13px); white-space: pre-line; }
+
+/* Projected stamina replaces the capacity while a route is held. */
+.landscape-energy {
+    height: clamp(92px, var(--square) * .303, 140px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: .33em .58em;
+}
+.landscape-energy .mobile-stat { flex: 1; font-size: .88em; }
+.landscape-energy .mobile-stat strong { margin-left: auto; }
+.landscape-energy .mobile-stat strong:has(.stamina-after:not([hidden])) small { display: none; }
+.landscape-energy .stamina-after { color: #ff965e; }
+.landscape-energy .stamina-after.recovery { color: #60e5a5; }
+.landscape-energy .stamina-track { height: .56em; margin: .24em 0 .42em; }
+.landscape-energy .stamina-strip { margin: 0 0 .18em; height: 2.12em; font-size: max(11px, .76em); }
+.landscape-energy .return-trail { justify-content: space-between; padding: 0 .5em; }
+.landscape-energy .route-summary { line-height: 1; }
+.landscape-energy .route-summary > :not(.route-note) { font-size: min(1em, max(10px, 8cqw)); }
+.landscape-energy .route-summary > * + * { padding-left: .38em; }
+.landscape-energy .route-summary:has(.route-note:not(:empty)) > :not(.route-note) { display: none; }
+.landscape-energy .route-summary .route-note { padding: 0; }
+/* Split a debit and a pickup onto their own line on narrow rails. */
+@container (max-width: 156px) {
+    .landscape-energy .route-summary[data-pickup] .route-energy {
+        flex-basis: 100%;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+    }
+}
+.landscape-energy .route-summary[data-pickup] { flex-wrap: wrap; }
+.landscape-nomad:not(.exhausted) .nomad-feedback { font-size: max(10px, .9em); }
+.landscape-supplies {
+    display: grid;
+    grid-template-columns: var(--map) 1fr;
+    height: var(--map);
+    gap: .46em;
+}
+.landscape-map { padding: .31em; }
+.landscape-supplies .pack-powers { flex-direction: column; padding: 0 .5em; }
+.landscape-supplies .mobile-stat {
+    width: 100%;
+    flex: 1;
+    gap: .16em;
+    font-size: .88em;
+    justify-content: space-between;
+}
+.landscape-supplies .mobile-stat + .mobile-stat { border-top: 1px solid #353c54; }
+
+/* Top right controls and the five actions below the kit. */
+.landscape-nomad .hud :is(.mines,.timer,.status) { grid-area: counts; }
+.landscape-nomad::after {
+    content: '';
+    grid-area: counts;
+    align-self: stretch;
+    border-block: 1px solid #37405a94;
+    pointer-events: none;
+}
+.landscape-nomad .hud :is(.mines,.timer) {
+    display: flex;
+    align-items: center;
+    gap: .24em;
+    margin-left: .32em;
+    justify-self: start;
+    font-size: min(var(--side) * .118, var(--counts) * .316);
+    text-shadow: 0 .075em #5a3019;
+}
+.landscape-nomad .hud :is(.mines,.timer) > .icon { width: 1.11em; height: 1.11em; margin: 0; }
+.landscape-nomad .mines { align-self: center; translate: 0 -56%; }
+.landscape-nomad .timer { align-self: center; translate: 0 56%; }
+.landscape-nomad .hud .status { justify-self: end; margin-right: .15em; font-size: min(2.7em, var(--side) * .23); }
+.landscape-nomad .pack-items {
+    grid-area: kit;
+    height: 100%;
+    gap: .25em;
+    container-type: inline-size;
+}
+.landscape-nomad .pack-items .mobile-stat { flex: 1; gap: .12em; font-size: .88em; }
+.landscape-nomad .pack-items .expedition-kit {
+    height: 100%;
+    margin: 0;
+    padding: 0 .48em;
+    font-size: min(.83em, 6.6cqw);
+}
+.landscape-nomad .kit-campfire { gap: .25em; }
+@container (max-width: 178px) {
+    .landscape-nomad .pack-items .expedition-kit { width: 56%; font-size: .94em; }
+    .landscape-nomad .kit-campfire .kit-label { display: none; }
+}
+.landscape-nomad .nomad-tools {
+    grid-area: tools;
+    display: grid;
+    width: 100%;
+    height: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr)) var(--button);
+    gap: clamp(5px, var(--square) * .019, 10px);
+}
+.landscape-nomad .nomad-tools button { gap: .16em; font-size: .9em; }
+.landscape-nomad .nomad-tools .icon { width: 1.85em; height: 1.85em; }
+.landscape-nomad .nomad-tools button:last-child { grid-column: 1 / -1; flex-direction: row; gap: .5em; }
+.landscape-nomad .nomad-tools button:last-child .icon { width: 1.56em; height: 1.56em; }
+.landscape-nomad .charge-badge { top: .32em; right: .42em; font-size: .84em; }
+
+/* Short phones keep all five actions and a directly accessible campfire. */
+@media (max-width: 759px), (max-height: 350px) {
+    .landscape-nomad { --space: clamp(5px, (var(--square) - 270px) * .14, 10px); }
+    .landscape-energy { padding: .29em .45em; }
+    .landscape-energy .mobile-stat { font-size: .9em; gap: .16em; }
+    .landscape-energy .return-trail { padding-inline: .32em; }
+    .landscape-energy .return-trail strong::before { font-size: .72em; }
+    .landscape-supplies { gap: .36em; }
+    .landscape-map { padding: .22em; }
+    .landscape-map .map-expand { right: -.28em; bottom: -.28em; }
+    .landscape-supplies .pack-powers { padding: 0 .27em; }
+    .landscape-nomad .charge-badge { top: .24em; right: .26em; }
+    .landscape-nomad .hud :is(.mines,.timer) { margin-left: .1em; }
+}
+@media (max-width: 610px), (max-height: 330px) {
+    .landscape-nomad { --button: 40px; --space: 5px; --counts: 46px; --brand: min(86%, 108px); }
+    .landscape-navigation { padding-top: 2.8em; }
+    .landscape-energy { height: 88px; padding: 2px 4px; }
+    .landscape-energy .mobile-stat { font-size: .84em; }
+    .landscape-energy .return-trail strong::before { display: none; }
+    .landscape-supplies .mobile-stat { font-size: .8em; }
+    .landscape-nomad .nomad-tools .icon { width: 1.62em; height: 1.62em; }
+}
+
+@media (max-height: 305px) {
+    .landscape-nomad { --button: 36px; --space: 4px; --map: min(var(--side) * .56, var(--square) * .25); }
+    .landscape-nomad .nomad-tools button { gap: 0; }
+}
+
+/* Tablets have room for a larger map and named resource rows. */
+@media (min-width: 950px) and (min-height: 580px) {
+    .landscape-nomad {
+        --edge: max(2vw, env(safe-area-inset-left), env(safe-area-inset-right));
+        --channel: clamp(15px, 1.8vw, 28px);
+        --minimum: clamp(183px, 17.6vw, 224px);
+        --button: clamp(46px, var(--square) * .08, 56px);
+        --counts: clamp(76px, var(--square) * .16, 116px);
+        --kit: clamp(84px, var(--square) * .16, 118px);
+        --space: clamp(12px, var(--square) * .033, 28px);
+        --map: min(var(--side) * .94, var(--square) * .24);
+    }
+    .landscape-energy { height: calc(var(--square) * .21); }
+    .landscape-supplies { grid-template-columns: 1fr; height: auto; gap: .8em; }
+    .landscape-map { width: var(--map); height: var(--map); justify-self: center; }
+    .landscape-supplies .pack-powers { height: calc(var(--square) * .18); }
+    .landscape-nomad .pack-items { flex-direction: column; gap: .48em; }
+    .landscape-nomad .pack-items .expedition-kit { width: 100%; height: 48%; font-size: .94em; }
+    .landscape-nomad .pack-items .mobile-stat { width: 100%; padding: 0 .5em; }
+    .landscape-nomad :is(.pack-items, .pack-powers) .mobile-stat { gap: .42em; }
+    .landscape-nomad :is(.pack-items, .pack-powers) .mobile-stat::before { content: attr(data-label); }
+    .landscape-nomad :is(.pack-items, .pack-powers) .icon { order: -1; }
+    .landscape-nomad :is(.pack-items, .pack-powers) strong { margin-left: auto; }
+    .landscape-nomad .nomad-tools button { gap: .5em; }
+    .landscape-nomad .nomad-tools .icon { width: 2.4em; height: 2.4em; }
+}

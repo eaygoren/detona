@@ -1,0 +1,105 @@
+.dev-preview {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 12px 12px;
+    background: #090914;
+    color-scheme: dark;
+}
+
+.dev-preview-toolbar,
+.dev-preview-switch {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.dev-preview-toolbar {
+    justify-self: end;
+    max-width: 100%;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 4px 16px #0004;
+    font-size: 14px;
+}
+
+.dev-preview-mobile { display: contents; }
+.dev-preview-switch { flex-wrap: nowrap; gap: 2px; }
+.dev-preview-toolbar :is(button, select) {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font: inherit;
+    color: #d8dfec;
+    cursor: pointer;
+}
+
+.dev-preview-toolbar select {
+    background: var(--background);
+    border-color: var(--border);
+    max-width: 100%;
+}
+
+.dev-preview-toolbar button:hover,
+.dev-preview-toolbar select:hover { background-color: #2d3748; }
+.dev-preview-toolbar button[aria-pressed="true"] {
+    background: #88c08020;
+    color: #a9e49f;
+    border-color: var(--primary);
+}
+
+.dev-preview-toolbar output {
+    min-width: 11ch;
+    text-align: center;
+    color: var(--gold);
+}
+
+.dev-preview-toolbar [data-fullscreen] {
+    background: var(--background);
+    border-color: var(--border);
+    color: white;
+}
+
+@media (max-width: 720px) {
+    .dev-preview { padding: 6px; gap: 6px; }
+    .dev-preview-toolbar {
+        justify-self: stretch;
+        justify-content: space-between;
+        font-size: 13px;
+        gap: 4px;
+    }
+    .dev-preview-toolbar :is(button, select) { padding-inline: 6px; }
+}
+
+.dev-preview-stage {
+    position: relative;
+    overflow: hidden;
+    background: #090914;
+}
+
+.dev-preview-stage iframe {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--preview-width);
+    height: var(--preview-height);
+    transform: translate(-50%, -50%) scale(var(--preview-scale));
+    border: 0;
+    background: var(--background);
+    box-shadow: 0 0 0 1px var(--border), 0 12px 28px #0008;
+}
+
+.dev-preview-stage:fullscreen iframe {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    box-shadow: none;
+}

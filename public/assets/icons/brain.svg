@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" shape-rendering="geometricPrecision" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<radialGradient id="g0" cx="0.37" cy="0.06" r="1.15">
+<stop offset="0.000" stop-color="#ffbcb1"/>
+<stop offset="0.333" stop-color="#ff84b1"/>
+<stop offset="0.667" stop-color="#f848a6"/>
+<stop offset="1.000" stop-color="#b53294"/>
+</radialGradient>
+</defs>
+<path d="M5 35C2 29 6 23 11 20Q12 12 21 11C26 4 39 5 44 11Q54 12 56 22C62 26 63 36 59 40Q59 50 48 51L47 57Q44 60 39 51H30Q22 51 21 46C13 47 4 45 5 35Z" fill="url(#g0)"/>
+<path d="M7 34Q9 28 15 28Q13 20 21 18M22 44Q20 37 29 36Q37 36 36 29M32 49Q31 44 37 43Q42 42 43 37Q50 40 56 35M45 13Q45 20 39 20Q32 20 33 26M25 10Q30 11 30 16M50 23Q45 22 45 28M23 25Q29 25 27 30" fill="none" stroke="#b01d735b" stroke-width="3"/>
+<path d="M9 32Q11 27 16 27M23 43Q22 37 29 37M34 24Q36 20 40 21M16 19Q17 16 22 15M29 10Q34 8 39 10" fill="none" stroke="#ffdce75e" stroke-width="2.7"/>
+</svg>

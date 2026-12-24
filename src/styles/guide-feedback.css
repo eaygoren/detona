@@ -1,0 +1,62 @@
+/* Guide-only feedback. The real boards and their route colors remain independent. */
+.example-board [data-cue=detail] { --cue: #a9bad8; }
+.example-board [data-cue=target] { --cue: #ffd272; }
+.example-board [data-cue=danger] { --cue: #ff7284; }
+.example-board [data-cue=special] { --cue: #ceabff; }
+.example-board [data-cue=trail] { --cue: #59eee2; }
+.example-map-target {
+    position: absolute;
+    width: calc(100% / var(--cols));
+    height: calc(100% / var(--rows));
+}
+.example-tap, .example-portal, .example-sparks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+}
+.example-tap, .example-portal {
+    inset: 8%;
+    border: max(2px, calc(var(--inner) * .055)) solid var(--cue);
+    border-radius: 50%;
+    box-shadow: 0 0 7px var(--cue), inset 0 0 5px var(--cue);
+}
+.example-portal.teleport {
+    --cue: #ceabff;
+    inset: 5% 14%;
+    background: radial-gradient(ellipse, #f8eaffc9, #be87ff55 52%, transparent 70%);
+}
+.example-portal.tunnel {
+    --cue: #5bdcff;
+    border-block-color: transparent;
+    box-shadow: 0 0 8px #34caff99, inset 0 0 9px #34caff88;
+}
+.example-sparks i {
+    position: absolute;
+    width: 12%;
+    aspect-ratio: 1;
+    background: #cfffff;
+    clip-path: polygon(50% 0, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0 50%, 35% 35%);
+}
+.example-sparks.spark-ember i {
+    width: 8%;
+    border-radius: 50%;
+    background: #ffcf6e;
+    clip-path: none;
+    box-shadow: 0 0 5px #ff873f;
+}
+.example-counters [data-feedback=gain] { --feedback: #7bf4c9; }
+.example-counters [data-feedback=spend] { --feedback: #ffc273; }
+.example-counters [data-feedback=danger] { --feedback: #ff8093; }
+.example-counters [data-feedback=change] { --feedback: #acdeff; }
+@media (prefers-reduced-motion: no-preference) {
+    .example-counters > [data-feedback] { animation: example-counter 760ms ease-out; }
+}
+@keyframes example-counter {
+    18%, 38% {
+        color: var(--feedback);
+        border-color: var(--feedback);
+        background-color: color-mix(in srgb, var(--feedback) 15%, #11172c);
+        box-shadow: 0 0 .48em color-mix(in srgb, var(--feedback) 22%, transparent);
+    }
+}

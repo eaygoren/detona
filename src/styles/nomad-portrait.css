@@ -1,0 +1,147 @@
+/* Keep controls usable even when a very short screen constrains the square. */
+.portrait-nomad {
+    --top: max(2.9dvh, env(safe-area-inset-top));
+    --bottom: max(2.9dvh, env(safe-area-inset-bottom));
+    --edge: max(4vw, env(safe-area-inset-left), env(safe-area-inset-right));
+    --nav: clamp(44px, 6.1dvh, 64px);
+    --button: clamp(44px, 5.16dvh, 54px);
+    --counters: clamp(44px, 5.64dvh, 60px);
+    --energy-height: clamp(76px, 10.33dvh, 102px);
+    --pack: clamp(88px, 12.32dvh, 140px);
+    --tools: clamp(54px, 7.04dvh, 72px);
+    --group: clamp(138px, 38.5vw, 196px);
+    --available: calc(100dvh - var(--top) - var(--bottom) - var(--nav) - var(--button)
+        - var(--counters) - var(--energy-height) - var(--pack) - var(--tools) - 36px);
+    --square: min(100vw - 2 * var(--edge), var(--available));
+    --width: min(100vw - 2 * var(--edge), max(302px, var(--square)));
+    --rim: clamp(4px, round(nearest, 1.27vw, 1px), 7px);
+    grid-template-columns: minmax(0, 1fr) var(--group);
+    grid-template-rows: var(--nav) var(--button) var(--counters) var(--energy-height) var(--square) var(--pack) var(--tools);
+    grid-template-areas: "logo nav" "title zoom" "counts counts" "energy energy" "board board" "pack pack" "tools tools";
+    align-content: space-between;
+    padding: var(--top) calc((100vw - var(--width)) / 2) var(--bottom);
+    font-size: clamp(13px, var(--width) / 22.6, 20px);
+}
+.portrait-nomad .hud .game-logo {
+    grid-area: logo;
+    width: min(100%, var(--nav) * 3.38);
+    transform: translateX(-5.95%);
+}
+.portrait-nomad .hud :is(.mines,.timer,.status) { grid-area: counts; }
+.portrait-nomad .hud :is(.mines,.timer) {
+    display: flex;
+    align-items: center;
+    gap: .23em;
+    font-size: min(6.4vw, 3dvh, 34px);
+    text-shadow: 0 .075em #5a3019;
+}
+.portrait-nomad .hud :is(.mines,.timer) > .icon { width: 1.14em; height: 1.14em; margin: 0; }
+.portrait-nomad .mines { justify-self: start; }
+.portrait-nomad .timer { justify-self: end; }
+.portrait-nomad .hud .status { justify-self: center; font-size: calc(.9 * var(--counters)); }
+/* The preview and transient messages share the return-trail slot. */
+.portrait-energy {
+    grid-area: energy;
+    padding: .4em .75em;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.portrait-energy .stamina-track { height: .62em; margin: 0; }
+.portrait-energy .stamina-strip { height: 2em; margin: 0; font-size: .81em; }
+.portrait-energy .return-trail { justify-content: space-between; padding-inline: .75em; }
+.portrait-energy .route-summary:has(.route-note:not(:empty)) {
+    flex-wrap: nowrap;
+    font-size: 1em;
+    justify-content: space-around;
+}
+.portrait-energy .route-summary .route-note {
+    flex-basis: auto;
+    color: #c5cfe6;
+    padding-left: .7em;
+    border-left: 1px solid #37435c;
+}
+.portrait-energy .route-summary .route-note b { color: var(--gold); }
+.portrait-energy .route-summary:not([data-state="ready"]) .route-note { color: #ff899c; }
+.portrait-energy .route-summary[data-state="short"] .route-free { display: none; }
+.portrait-energy .route-summary[data-state="blocked"] .route-note { border: none; padding: 0; }
+.portrait-nomad .tooltip { max-width: min(var(--width), 25em); font-size: max(.9em, 13px); white-space: pre-line; }
+
+/* Pack, map and tools stay in the thumb area. */
+.portrait-supplies { grid-area: pack; gap: .62em; height: 100%; }
+.portrait-pack {
+    flex: 1;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    padding: .16em .5em;
+    container-type: inline-size;
+}
+.pack-items .mobile-stat { flex: 1; margin-right: .35em; }
+.portrait-nomad .pack-items .expedition-kit {
+    height: 82%;
+    margin: 0;
+    padding: 0 .58em;
+    font-size: min(.87em, 6cqw);
+}
+.pack-items .expedition-kit .kit-campfire { gap: .36em; }
+.pack-powers { border-top: 1px solid #333b54; }
+.pack-powers button { flex: 1; gap: .25em; font-size: min(.94em, 6.5cqw); }
+.pack-powers button + button {
+    background: linear-gradient(#37435c, #37435c) left center / 1px 38% no-repeat;
+}
+.portrait-map { width: var(--pack); padding: .31em; }
+.portrait-nomad .nomad-tools {
+    grid-area: tools;
+    width: 100%;
+    height: 100%;
+    gap: .37em;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+/* Keep the logo and title side by side on short phones. */
+@media (max-height: 740px) {
+    .portrait-nomad {
+        --top: max(10px, env(safe-area-inset-top));
+        --bottom: max(10px, env(safe-area-inset-bottom));
+        --edge: max(6vw, env(safe-area-inset-left), env(safe-area-inset-right));
+        --nav: 44px;
+        --button: 44px;
+        --counters: 0px;
+        --energy-height: 69px;
+        --pack: 83px;
+        --tools: 52px;
+        --group: 138px;
+        --available: calc(100dvh - var(--top) - var(--bottom) - var(--nav) - var(--button)
+            - var(--energy-height) - var(--pack) - var(--tools) - 25px);
+        grid-template-columns: minmax(0, 1fr) 7.7em var(--group);
+        grid-template-rows: var(--nav) var(--button) var(--energy-height) var(--square) var(--pack) var(--tools);
+        grid-template-areas: "logo title nav" "counts counts zoom" "energy energy energy"
+            "board board board" "pack pack pack" "tools tools tools";
+        font-size: clamp(13px, var(--width) / 23.5, 16px);
+    }
+    .portrait-nomad .hud .game-logo { width: min(100%, 112px); }
+    .portrait-nomad .nomad-title { padding: 0 0 0 .5em; border-left: 1px solid #384157; }
+    .portrait-nomad .nomad-title b { font-size: 1.14em; }
+    .portrait-nomad .hud .mines, .portrait-nomad .hud .timer { font-size: min(1.28em, 5vw); gap: .13em; }
+    .portrait-nomad .hud .timer { margin-right: .55em; }
+    .portrait-nomad .hud .status { font-size: 2.25em; translate: -48% 0; }
+    .portrait-energy { padding: 4px 9px; }
+    .portrait-energy .stamina-strip { height: 22px; font-size: .86em; }
+    .portrait-pack { padding-block: 0; }
+    .portrait-nomad .nomad-tools button { gap: .18em; font-size: .85em; }
+    .portrait-nomad .nomad-tools .icon { width: 1.92em; height: 1.92em; }
+}
+@media (max-width: 349px) and (max-height: 740px) {
+    .portrait-nomad { --edge: 3vw; --group: 132px; }
+    .portrait-nomad .hud .mines, .portrait-nomad .hud .timer { font-size: 1.15em; }
+}
+@media (max-height: 740px) {
+    .portrait-nomad[data-nomad-preset="massive"] .nomad-title small {
+        font-size: .8em;
+        word-spacing: -.16em;
+        white-space: nowrap;
+    }
+    .portrait-nomad:is([data-nomad-preset="large"], [data-nomad-preset="massive"]) .hud .mines {
+        font-size: 1.12em;
+    }
+}

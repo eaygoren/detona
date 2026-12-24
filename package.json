@@ -6,23 +6,28 @@
   "scripts": {
     "start": "npm run dev",
     "build": "tsc && vite build",
+    "test": "vitest run",
+    "test:guide": "npm run build && node --test tests/browser/guide.mjs",
+    "balance:nomad": "vitest run tests/nomad-balance.test.ts --mode balance",
     "dev": "vite",
     "sync:version": "node scripts/sync-version.mjs",
     "pretauri:dev": "npm run sync:version",
     "tauri:dev": "tauri dev",
     "pretauri:build": "npm run sync:version",
-    "tauri:build": "tauri build && node -e \"const fs=require('fs');fs.mkdirSync('releases',{recursive:true});fs.copyFileSync('tauri/target/release/Detona.exe','releases/Detona.exe');fs.rmSync('tauri/target',{recursive:true,force:true})\" && echo Copied to releases/ and cleaned target/"
+    "tauri:build": "tauri build --no-bundle && node scripts/package-windows.mjs"
   },
   "dependencies": {
-    "@pixi/sound": "^6.0.1",
     "@tauri-apps/api": "^2.10.1",
     "@tauri-apps/plugin-store": "^2.4.2",
     "gsap": "^3.14.2",
-    "pixi.js": "^8.8.1"
+    "howler": "^2.2.4"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.10.1",
+    "@types/howler": "^2.2.13",
+    "playwright-core": "1.66.1",
     "typescript": "~5.7.3",
-    "vite": "^6.2.0"
+    "vite": "^6.2.0",
+    "vitest": "^3.2.7"
   }
 }

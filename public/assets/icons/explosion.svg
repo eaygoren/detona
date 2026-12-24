@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" shape-rendering="geometricPrecision" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<linearGradient id="g0" x2=".65" y2="1">
+<stop offset="0.000" stop-color="#ff4586"/>
+<stop offset="0.500" stop-color="#ff1655"/>
+<stop offset="1.000" stop-color="#cf125c"/>
+</linearGradient>
+</defs>
+<path d="M6 6L26 19L35 8L36 21L53 15L43 28L59 37L40 38L44 49L32 42L25 59L22 40L4 44L16 33L7 27L19 25Z" fill="url(#g0)" stroke="url(#g0)" stroke-width="3"/>
+<path d="M22.73 17.88L29.6 24.01L35.72 17.13L35.21 26.33L44.41 26.83L36.9 32.16L42.24 39.66L33.39 37.12L30.86 45.98L27.33 37.47L18.83 41.01L23.28 32.95L15.21 28.51L24.29 26.96Z" fill="#ffca37" stroke="#ffcf40" stroke-width="2"/>
+<path d="M24.86 24.87L29.31 27.06L32.74 23.48L33.06 28.43L37.88 29.61L33.76 32.37L35.14 37.13L30.69 34.94L27.26 38.52L26.94 33.57L22.12 32.39L26.24 29.63Z" fill="#fff29a"/>
+</svg>

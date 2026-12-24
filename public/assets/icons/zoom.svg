@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="gold" cx=".42" cy=".12" r="1.1">
+  <stop offset="0" stop-color="#fff7a5"/>
+  <stop offset="0.333" stop-color="#ffd452"/>
+  <stop offset="0.667" stop-color="#ff983e"/>
+  <stop offset="1" stop-color="#eb6555"/>
+</radialGradient>
+<linearGradient id="top" x2="0" y2="1">
+  <stop offset="0" stop-color="#a47378"/>
+  <stop offset="1" stop-color="#6b4359"/>
+</linearGradient>
+<radialGradient id="deep" cx=".42" cy=".01" r="1.24">
+  <stop offset="0" stop-color="#72eaff"/>
+  <stop offset="0.333" stop-color="#46acff"/>
+  <stop offset="0.667" stop-color="#5368f7"/>
+  <stop offset="1" stop-color="#5333b4"/>
+</radialGradient>
+</defs>
+<g transform="rotate(-45 27 27)">
+<rect x="20.5" y="43" width="13" height="30" rx="6.5" fill="url(#top)"/>
+<rect x="20" y="45" width="14" height="9" rx="3" fill="url(#gold)"/>
+<path d="M24 57V66" fill="none" stroke="#ffffff50" stroke-width="2.8"/>
+</g>
+<circle cx="27" cy="27" r="24" fill="url(#gold)"/>
+<circle cx="27" cy="27" r="20" fill="#b45844"/>
+<circle cx="27" cy="27" r="18.6" fill="url(#deep)"/>
+<path d="M10 27A17 17 0 0 1 44 25Q23 21 12 35Z" fill="#c5faff38"/>
+<path d="M13 23Q15 15 24 13" fill="none" stroke="#ffffffa5" stroke-width="2.6"/>
+<path d="M27 17.8V36.2M17.8 27H36.2" fill="none" stroke="#fff" stroke-width="5"/>
+</svg>

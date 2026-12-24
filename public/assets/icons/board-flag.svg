@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+<linearGradient id="cloth" x2=".45" y2="1">
+      <stop offset="0" stop-color="#ff979a"/>
+      <stop offset=".33" stop-color="#ff506a"/>
+      <stop offset=".73" stop-color="#f81b57"/>
+      <stop offset="1" stop-color="#c41952"/>
+    </linearGradient>
+    <linearGradient id="silver" x2=".45" y2="1">
+      <stop offset="0" stop-color="#fdf9ff"/>
+      <stop offset="0.333" stop-color="#e4e6ff"/>
+      <stop offset="0.667" stop-color="#a8a9ce"/>
+      <stop offset="1" stop-color="#766b9b"/>
+    </linearGradient>
+    <linearGradient id="foot" x2="0" y2="1">
+      <stop offset="0" stop-color="#e7e3ff"/>
+      <stop offset="0.5" stop-color="#a2a3c5"/>
+      <stop offset="1" stop-color="#726c96"/>
+    </linearGradient>
+  </defs>
+<path d="M19 8L55 21Q60 23 55 26L19 41Z" fill="url(#cloth)"/>
+  <path d="M19 8L55 21Q58 22 56 23L19 17Z" fill="#ffb0b0" opacity=".48"/>
+  <path d="M23 13L36 17" stroke="#ffddba" opacity=".62" stroke-width="3" fill="none"/>
+  <rect x="13" y="5" width="7" height="50" rx="3.5" fill="url(#silver)"/>
+  <path d="M7 53L13 49H21L31 55Q34 60 29 60H6Q1 60 7 53Z" fill="url(#foot)"/>
+  <path d="M10 54L23 54" stroke="#fffaff" opacity=".63" stroke-width="2.3"/>
+</svg>

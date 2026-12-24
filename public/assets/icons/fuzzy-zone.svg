@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="gold" cx=".42" cy=".12" r="1.1">
+  <stop offset="0" stop-color="#fff7a5"/>
+  <stop offset="0.333" stop-color="#ffd452"/>
+  <stop offset="0.667" stop-color="#ff983e"/>
+  <stop offset="1" stop-color="#eb6555"/>
+</radialGradient>
+</defs>
+<rect x="3" y="14" width="58" height="36" rx="8" fill="#ff8b424d"/>
+<rect x="6" y="10" width="52" height="44" rx="8" fill="#ff8b4280"/>
+<rect x="10" y="6" width="44" height="52" rx="10" fill="url(#gold)"/>
+<path d="M15 20Q15 11 23 11H32" fill="none" stroke="#ffffff76" stroke-width="2.7"/>
+<path d="M22 25C22 13 42 13 42 24C42 33 32 31 32 38" fill="none" stroke="#673444" stroke-width="6.5"/>
+<circle cx="32" cy="48" r="3.8" fill="#673444"/>
+</svg>

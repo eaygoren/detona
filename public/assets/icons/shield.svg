@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" shape-rendering="geometricPrecision" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<linearGradient id="g0" x2=".65" y2="1">
+<stop offset="0.000" stop-color="#ffffff"/>
+<stop offset="0.38" stop-color="#c6c3e0"/>
+<stop offset="0.7" stop-color="#968baa"/>
+<stop offset="1" stop-color="#e0d8f4"/>
+</linearGradient>
+<linearGradient id="g1" x2=".65" y2="1">
+<stop offset="0.000" stop-color="#74d7ff"/>
+<stop offset="0.500" stop-color="#4290fc"/>
+<stop offset="1.000" stop-color="#304bb6"/>
+</linearGradient>
+<linearGradient id="g2" x2="0" y2="1">
+<stop offset="0.000" stop-color="#9bfaff"/>
+<stop offset="0.500" stop-color="#52caff"/>
+<stop offset="1.000" stop-color="#5a95ff"/>
+</linearGradient>
+</defs>
+<path d="M32 3H42C47 3 45 10 54 13Q59 14 58 22C58 41 45 56 32 61C19 56 6 41 6 22Q5 14 10 13C19 10 17 3 22 3Z" fill="url(#g0)"/>
+<g transform="translate(5.12 5.12) scale(.84)">
+<path d="M32 3H42C47 3 45 10 54 13Q59 14 58 22C58 41 45 56 32 61C19 56 6 41 6 22Q5 14 10 13C19 10 17 3 22 3Z" fill="url(#g1)"/>
+<path d="M32 3H42C47 3 45 10 54 13Q59 14 58 22C58 41 45 56 32 61Z" fill="url(#g2)"/>
+</g>
+<path d="M11 25Q11 19 14 18Q20 16 23 10H29" fill="none" stroke="#e4f4ff9e" stroke-width="2.7"/>
+</svg>

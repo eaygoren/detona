@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="paper" cx=".32" cy=".25" r=".9">
+  <stop offset="0" stop-color="#fffdf9"/>
+  <stop offset="0.5" stop-color="#f2edf8"/>
+  <stop offset="1" stop-color="#d7c5d3"/>
+</radialGradient>
+<linearGradient id="leather" x2="0" y2="1">
+  <stop offset="0" stop-color="#ffe8ab"/>
+  <stop offset="0.5" stop-color="#ffa16c"/>
+  <stop offset="1" stop-color="#c87255"/>
+</linearGradient>
+<linearGradient id="top" x2="0" y2="1">
+  <stop offset="0" stop-color="#a47378"/>
+  <stop offset="1" stop-color="#6b4359"/>
+</linearGradient>
+<linearGradient id="sole" x2="0" y2="1">
+  <stop offset="0" stop-color="#8d799a"/>
+  <stop offset="1" stop-color="#352446"/>
+</linearGradient>
+</defs>
+<path d="M4 30H13M8 39H14M4 48H10" fill="none" stroke="#ffce6d" stroke-width="4"/>
+<g transform="rotate(-14 32 34)">
+<path d="M17 12H37Q38 29 51 32Q61 34 60 46V51H12V43Q12 38 15 33Z" fill="url(#leather)"/>
+<path d="M12 45Q12 38 15 35Q25 35 27 46Z" fill="url(#top)"/>
+<path d="M42 46Q43 32 52 32Q61 34 60 46Z" fill="url(#top)"/>
+<path d="M13 44H58Q62 44 61 49Q60 54 52 54H36L32 51H28V53Q28 55 25 55H15Q11 55 11 51V47Q11 44 13 44Z" fill="url(#sole)"/>
+<rect x="13" y="6" width="27" height="11" rx="4.6" fill="url(#top)"/>
+<path d="M18 9H30" fill="none" stroke="#ffffff72" stroke-width="2.6"/>
+<path d="M27 23 36 20M30 29 39 26M35 35 43 31" fill="none" stroke="url(#paper)" stroke-width="3.6"/>
+</g>
+</svg>

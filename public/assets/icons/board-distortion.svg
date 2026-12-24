@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+<linearGradient id="rays" x2="0" y2="1">
+      <stop offset="0" stop-color="#b5f7ff"/>
+      <stop offset="0.5" stop-color="#8399ff"/>
+      <stop offset="1" stop-color="#5943cf"/>
+    </linearGradient>
+    <radialGradient id="shell" cx="0.29" cy="0.17" r="0.91">
+      <stop offset="0" stop-color="#af86fa"/>
+      <stop offset=".26" stop-color="#7344ca"/>
+      <stop offset=".5" stop-color="#441f89"/>
+      <stop offset=".82" stop-color="#1c0d48"/>
+      <stop offset="1" stop-color="#7245d2"/>
+    </radialGradient>
+    <linearGradient id="cyan" x2=".45" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.333" stop-color="#a7ffff"/>
+      <stop offset="0.667" stop-color="#3ee9ff"/>
+      <stop offset="1" stop-color="#3c9dff"/>
+    </linearGradient>
+    <linearGradient id="seam" x2="0" y2="1">
+      <stop offset="0" stop-color="#66e3ff"/>
+      <stop offset="0.5" stop-color="#7da6ff"/>
+      <stop offset="1" stop-color="#7346ff"/>
+    </linearGradient>
+  </defs>
+<path transform="rotate(0 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#rays)"/>
+  <path transform="rotate(45 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#rays)"/>
+  <path transform="rotate(90 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#rays)"/>
+  <path transform="rotate(135 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#rays)"/>
+  <path transform="rotate(180 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#rays)"/>
+  <path transform="rotate(225 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#rays)"/>
+  <path transform="rotate(270 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#rays)"/>
+  <path transform="rotate(315 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#rays)"/><circle cx="32" cy="32" r="23" fill="url(#shell)"/><path d="M15.5 24Q18 18 24 16" opacity=".6" stroke="#fff" stroke-width="3.6" fill="none"/>
+  <path d="M42 10L23 35L33 34L22 54L42 29H32Z" fill="url(#seam)" stroke="url(#seam)" stroke-width="7"/>
+  <path d="M42 10L23 35L33 34L22 54L42 29H32Z" fill="url(#cyan)" stroke="url(#cyan)" stroke-width="3"/>
+  <path d="M41 11L26 33L35 32L24 52L39 31L30 32Z" fill="white"/>
+
+</svg>

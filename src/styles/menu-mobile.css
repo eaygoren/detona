@@ -1,0 +1,97 @@
+/* Mobile menus use the device viewport. */
+#app:has(> .mobile-menu) {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+}
+#app:has(> .mobile-menu) .toast { max-width: calc(100vw - 40px); }
+
+.mobile-menu {
+    --menu-inset-block: 5dvh;
+    font-size: var(--menu-text);
+    -webkit-text-size-adjust: 100%;
+}
+.mobile-menu :is(.main-logo, .version, .choices, .return, .selection h1, .credits-logo) {
+    position: static;
+    translate: none;
+}
+.mobile-menu h1 { text-wrap: balance; }
+.mobile-menu .button {
+    width: var(--choice-width);
+    height: auto;
+    aspect-ratio: 25 / 6;
+    font-size: calc(var(--choice-width) / 10.5);
+    border-radius: calc(var(--choice-width) / 12.5);
+    white-space: nowrap;
+}
+.mobile-menu .button:hover { transform: none; }
+.mobile-menu .difficulty button:hover::after { font-size: 0.8em; }
+.mobile-menu .choices { gap: var(--menu-gap); }
+.mobile-menu .main-menu { inset: var(--menu-inset-block) 6%; }
+.mobile-menu .menu-overlay {
+    padding: var(--menu-inset-block) 6vw;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--menu-gap);
+}
+.mobile-menu .return { aspect-ratio: 4 / 1; }
+.mobile-menu .menu-overlay > section {
+    width: var(--menu-width);
+    min-height: 0;
+}
+.mobile-menu .selection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.mobile-menu .selection .choices {
+    grid-template-rows: none;
+    margin-block: auto;
+}
+.mobile-menu :is(.choices p, .dialog p) {
+    white-space: normal;
+    line-height: 1.35;
+    text-wrap: balance;
+}
+.mobile-menu .modes p { white-space: pre-line; }
+.mobile-menu .dialog {
+    min-width: 0;
+    width: min(88vw, 480px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+.mobile-menu .dialog h1 { font-size: min(6.8vw, 32px); }
+.mobile-menu .dialog :is(h1, p) { grid-column: 1 / -1; margin: 0; }
+.mobile-menu .dialog button {
+    width: 100%;
+    margin: 0;
+    aspect-ratio: 140 / 48;
+    min-height: 44px;
+    font-size: min(5vw, 24px);
+}
+
+.mobile-menu .summary { margin: 0; font-size: 1.1em; }
+.mobile-menu .achievement-progress, .mobile-menu .achievement-tabs { width: 100%; margin: 0; }
+.mobile-menu .achievement-tabs button { min-height: max(44px, 5.5dvh); }
+.mobile-menu .achievement-grid {
+    align-content: start;
+    max-height: none;
+}
+.mobile-menu .card {
+    height: auto;
+    grid-template-rows: auto auto;
+    row-gap: 0.25em;
+    align-content: center;
+}
+.mobile-menu .card h2 { padding: 0; font-size: 1.15em; font-weight: bold; }
+.mobile-menu .card p { white-space: normal; font-size: 0.95em; }
+.mobile-menu .card:not(.unlocked, .preview) p { color: #818b9b; }
+
+.mobile-menu .credits { font-size: 1em; padding: 0; }
+.mobile-menu .credits .copyright { font-size: 1em; }
+.mobile-menu .credits hr { width: 65%; margin: var(--menu-gap) auto; }
+.mobile-menu .credits h2 { font-size: 1.25em; margin-bottom: 0.4em; }

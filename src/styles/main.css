@@ -1,0 +1,137 @@
+@import './fonts.css';
+@import './menu.css';
+@import './menu-mobile.css';
+@import './menu-portrait.css' (orientation: portrait);
+@import './menu-landscape.css' (orientation: landscape);
+@import './guide.css';
+@import './board.css';
+@import './guide-examples.css';
+@import './game.css';
+@import './nomad.css';
+@import './nomad-navigation.css';
+@import './nomad-expedition.css';
+@import './classic.css';
+@import './game-header.css';
+@import './nomad-panels.css';
+@import './nomad-desktop.css';
+@import './nomad-mobile.css';
+@import './nomad-portrait.css' (orientation: portrait);
+@import './nomad-landscape.css' (orientation: landscape);
+@import './nomad-summary.css';
+@import './classic-mobile.css';
+@import './classic-portrait.css' (orientation: portrait);
+@import './classic-landscape.css' (orientation: landscape);
+
+:root {
+    --background: #0f0f23;
+    --surface: #1a202c;
+    --border: #4a5568;
+    --primary: #88c080;
+    --gold: #f6c54a;
+    --danger: #e53e3e;
+    --blue: #63b3ed;
+    --secondary: #bdbdca;
+    --purple: #a78bfa;
+    --amber: #f6ad55;
+    --green: #66ff66;
+    --lavender: #d6bcfa;
+    --outline: 0 2px 0 black, 2px 0 0 black, 0 -2px 0 black, -2px 0 0 black,
+        1px 1px 0 black, 1px -1px 0 black, -1px 1px 0 black, -1px -1px 0 black;
+    font: 20px/1.2 monospace;
+    color: white;
+    background: var(--background);
+    user-select: none;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { overflow: hidden; }
+button { background: none; color: inherit; font: inherit; border: 0; cursor: pointer; }
+button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+p { white-space: pre-line; color: var(--secondary); }
+h1 {
+    font-size: 45px;
+    letter-spacing: -0.02em;
+    -webkit-text-stroke: 0.015em;
+    text-shadow: 0 0.075em #734128, 0 0.125em 0.075em #050511;
+}
+h1 .accent {
+    color: var(--gold);
+    text-shadow: 0 0.075em #a34516, 0 0.125em 0.075em #050511;
+}
+h2 { font-size: inherit; }
+
+.icon {
+    width: 1.13em;
+    height: 1.13em;
+    vertical-align: -0.23em;
+    pointer-events: none;
+}
+
+#app {
+    --cream: #fff6e6;
+    --gold: #ffbf52;
+    --heading: #ffb560;
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 500;
+    color: var(--cream);
+    position: absolute;
+    width: 1920px;
+    height: 1080px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(var(--scale, 1));
+}
+
+/* Keep long presses available to the game without blocking native scrolling. */
+@media (any-pointer: coarse) {
+    #app, #app * {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+}
+
+#screen, .main-menu, .game-screen, .menu-overlay, .modal {
+    position: absolute;
+    inset: 0;
+    text-align: center;
+}
+
+body:has(.splash) { background: black; }
+.splash { display: grid; place-items: center; height: 100%; }
+.splash img { opacity: 0; animation: splash 3.5s ease-in-out; }
+@keyframes splash {
+    0%, 14%, 100% { opacity: 0; }
+    29%, 86% { opacity: 1; }
+}
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+
+#screen { isolation: isolate; }
+#notifications {
+    position: absolute;
+    z-index: 1;
+    right: 20px;
+    top: 20px;
+    display: grid;
+    gap: 12px;
+    pointer-events: none;
+}
+.toast {
+    width: 360px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 10px 14px 75px;
+    position: relative;
+    animation: notify 4s ease-in-out both;
+}
+.toast .icon { position: absolute; left: 9px; top: 50%; translate: 0 -50%; font-size: 45px; }
+.toast strong { font-size: 16px; color: var(--gold); }
+.toast.reset strong { color: var(--danger); }
+.toast h2 { font-weight: bold; margin: 5px 0; }
+.toast p { font-size: 17px; }
+@keyframes notify {
+    0%, 100% { transform: translateX(120%); opacity: 0; }
+    12.5%, 87.5% { transform: translateX(0); opacity: 1; }
+}

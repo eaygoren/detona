@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" shape-rendering="geometricPrecision" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<linearGradient id="g0" x2="0" y2="1">
+<stop offset="0.000" stop-color="#c5b8d9"/>
+<stop offset="0.500" stop-color="#7a698f"/>
+<stop offset="1.000" stop-color="#3e3257"/>
+</linearGradient>
+<radialGradient id="g1" cx="0.55" cy="0.15" r="0.89">
+<stop offset="0.000" stop-color="#0c081b"/>
+<stop offset="0.500" stop-color="#140d28"/>
+<stop offset="1.000" stop-color="#412366"/>
+</radialGradient>
+</defs>
+<ellipse cx="32" cy="34" rx="29" ry="17" fill="url(#g0)"/>
+<ellipse cx="32" cy="36" rx="28" ry="15" fill="url(#g1)"/>
+</svg>

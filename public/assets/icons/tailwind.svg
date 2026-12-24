@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="light" cx="0.52" cy="0.07" r="1.1">
+<stop offset="0.000" stop-color="#86e5ff"/>
+<stop offset="0.500" stop-color="#58afff"/>
+<stop offset="1.000" stop-color="#4464db"/>
+</radialGradient>
+<linearGradient id="dark" x2=".65" y2="1">
+<stop offset="0.000" stop-color="#74d7ff"/>
+<stop offset="0.500" stop-color="#4290fc"/>
+<stop offset="1.000" stop-color="#304bb6"/>
+</linearGradient>
+</defs>
+<path d="M14 49C13 42 14 34 18 28L20 33Q20 23 28 17Q40 7 56 5Q60 4 59 8Q57 23 49 32L42 34 46 36Q36 49 14 49Z" fill="url(#light)"/>
+<path d="M14 49Q38 30 59 7Q57 23 49 32L42 34 46 36Q36 49 14 49Z" fill="url(#dark)"/>
+<path d="M5 54Q32 36 51 14Q36 37 9 59Q7 61 5 59Q2 56 5 54Z" fill="#d9f2ff"/>
+<path d="M26 25Q32 16 46 12" fill="none" stroke="#ffffff62" stroke-width="2.6"/>
+</svg>

@@ -1,0 +1,195 @@
+/* All difficulties share one design unit. Board coordinates stay in native cell pixels. */
+
+.desktop-nomad {
+    --unit: min(100vw / 1384, 100dvh / 900);
+    --header-height: calc(90 * var(--unit));
+    --logo-size: 10.56em;
+    --counter-edge: calc(257 * var(--unit));
+    --midline: calc(50% - var(--unit));
+    --square: calc(700 * var(--unit));
+    --panel-offset: calc(var(--square) / 2 + 50 * var(--unit));
+    font-size: calc(18 * var(--unit));
+    font-variant-numeric: tabular-nums;
+    background: radial-gradient(ellipse at 50% 40%, #1b2039, #101128 58%, var(--background) 83%);
+}
+.desktop-nomad .hud :is(.mines, .timer) { display: flex; align-items: center; gap: .19em; width: auto; }
+.desktop-nomad .hud :is(.mines, .timer) > .icon { margin: 0; }
+.desktop-nomad .hud .status .icon { width: 1.1em; height: 1.1em; }
+.desktop-nomad .viewport {
+    inset: var(--midline) auto auto 50%;
+    translate: -50% -50%;
+    width: var(--square);
+    height: var(--square);
+    border-radius: calc(var(--square) / var(--cols) / 8);
+    background: #11172a;
+    box-shadow: 0 0 0 .44em #1e2639, 0 0 0 .53em #3d4965, 0 1.2em 2.66em #050819aa;
+}
+/* Both stacks keep their place when a field rule is unavailable. */
+.nomad-stack {
+    position: absolute;
+    top: var(--midline);
+    translate: 0 -50%;
+    width: calc(266 * var(--unit));
+    display: grid;
+    grid-template-rows: calc(345 * var(--unit)) calc(230 * var(--unit));
+    gap: calc(20 * var(--unit));
+}
+.nomad-stack.supplies { right: calc(50% + var(--panel-offset)); }
+.nomad-stack.navigation { left: calc(50% + var(--panel-offset)); }
+.nomad-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0 1.05em;
+    border: 1px solid #363e59;
+    border-radius: 1.16em;
+    background: linear-gradient(132deg, #20263bf7, #171b2def);
+    box-shadow: 0 .66em 1.28em #08081738;
+}
+.nomad-panel h2 {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    height: calc(54 * var(--unit));
+    flex: none;
+    font-size: .78em;
+    text-transform: uppercase;
+    letter-spacing: .13em;
+    color: #b0b9d2;
+}
+.nomad-panel h2::after { content: ''; height: 1px; flex: 1; background: #39445f; }
+.nomad-panel:last-child { padding-bottom: .61em; }
+.nomad-panel:last-child h2 { height: calc(49 * var(--unit)); padding-top: .35em; }
+.nomad-stat {
+    --accent: #a8cfff;
+    display: flex;
+    gap: .58em;
+    align-items: center;
+    flex: 1;
+    padding: 0 .06em;
+    font-size: .945em;
+    white-space: nowrap;
+    color: #f0f0fc;
+    text-align: left;
+}
+.nomad-stat > * { pointer-events: none; }
+.nomad-stat + .nomad-stat { border-top: 1px solid #333b54; }
+.nomad-stat .icon { width: 1.76em; height: 1.76em; }
+.nomad-stat strong { margin-left: auto; color: var(--accent); font-size: 1.12em; line-height: 1.1; }
+.nomad-stat[data-stat="vortex"] { --accent: #be99ff; }
+.nomad-stat[data-stat="crystal"] { --accent: #78edff; }
+.nomad-stat[data-stat="shield"] { --accent: #7ccaff; }
+.nomad-stat[data-stat="magnet"] { --accent: #ffad68; }
+.nomad-stat[data-stat="eye"] { --accent: #beabff; }
+.nomad-stat[data-stat="dice"] { --accent: #ffbd6b; }
+.nomad-stat[data-stat="dna"] { --accent: #8fe9af; }
+.nomad-stat.off { --accent: #c0c9e3; opacity: .64; }
+.nomad-stat .count-unit { display: inline-block; font-size: inherit; white-space: pre; width: 3em; }
+.nomad-stat[data-stat="dna"] .count-unit { width: 3.4em; }
+.nomad-stat[data-stat="wind"] > span small:not(:empty) { display: block; margin-top: .2em; color: #b2bedb; }
+@media (prefers-reduced-motion: no-preference) {
+    .nomad-stat[data-stat="wind"] .icon { transition: rotate 300ms ease-out; }
+}
+
+/* Expedition and route preview */
+.nomad-stat[data-stat="lightning"] { --accent: #ffcc54; flex: 0 0 calc(43 * var(--unit)); }
+.nomad-stat[data-stat="lightning"] strong { font-size: 1.35em; }
+.nomad-stat[data-stat="lightning"] small { color: #cad2e4; font-size: .78em; }
+.nomad-stat .low { color: #ff7c77; }
+/* Miniature and camera controls */
+.nomad-stack.navigation .nomad-panel:first-child h2 { padding-right: 4.3em; }
+.desktop-nomad .nomad-map {
+    position: relative;
+    inset: auto;
+    width: calc(212 * var(--unit));
+    height: calc(212 * var(--unit));
+    margin: var(--unit) auto 0;
+}
+.desktop-nomad .minimap:not(.targeting) {
+    border-radius: .44em;
+    box-shadow: 0 0 0 .22em #12182b, 0 0 0 .28em #39445f;
+}
+.desktop-nomad .map-expand {
+    top: calc(-46 * var(--unit));
+    right: -.55em;
+    width: auto;
+    height: 2em;
+    display: flex;
+    gap: .5em;
+    background: none;
+    border: none;
+}
+.desktop-nomad .map-expand::before, .desktop-nomad .nomad-tools [data-key]::after {
+    content: 'M';
+    padding: .16em .42em;
+    border: 1px solid #4a5471;
+    border-radius: .4em;
+    color: #b5c1df;
+    background: #202943;
+    font-size: .72em;
+    font-weight: 700;
+}
+.desktop-nomad .map-expand span { width: .84em; height: .84em; border-width: .11em; }
+.desktop-nomad .nomad-zoom {
+    position: static;
+    margin: .94em auto 0;
+    width: 100%;
+    height: calc(43 * var(--unit));
+    background: #12182a;
+    border: 1px solid #3b465e;
+    border-radius: .66em;
+    gap: 0;
+}
+.desktop-nomad .nomad-zoom button {
+    background: none;
+    border: none;
+    height: 100%;
+    font-size: 1.44em;
+    color: #bac6df;
+    line-height: 1;
+    padding-bottom: .1em;
+}
+.desktop-nomad .nomad-zoom button:disabled { cursor: default; opacity: .65; }
+.desktop-nomad .nomad-zoom button:nth-child(2) {
+    flex: 2;
+    color: #eaf0ff;
+    border-inline: 1px solid #34405a;
+    height: 52%;
+    border-radius: 0;
+    padding: 0;
+    font-size: .945em;
+}
+
+/* Five tools span the outside edges of the frame. */
+.desktop-nomad .nomad-tools {
+    top: calc(var(--midline) + var(--square) / 2 + 30 * var(--unit));
+    bottom: auto;
+    gap: .56em;
+    width: calc(var(--square) + 1.06em);
+}
+.desktop-nomad .nomad-tools button {
+    height: 3em;
+    font-size: .945em;
+    gap: .53em;
+    padding: 0;
+    border-color: #404c69;
+    border-radius: .82em;
+    background: linear-gradient(#21283e, #191f34);
+    box-shadow: 0 .17em #090b16;
+}
+.desktop-nomad .nomad-tools .icon { width: 1.59em; height: 1.59em; }
+.desktop-nomad .nomad-tools [data-key] { flex: 1.14; }
+.desktop-nomad .nomad-tools [data-key]::after { content: attr(data-key); }
+.desktop-nomad .nomad-tools button[aria-pressed="true"] {
+    border-color: #6ad9c4;
+    background: linear-gradient(#234243, #1a313c);
+    color: #89fae5;
+    box-shadow: 0 .12em #0d282d, inset 0 1px #b2fffa29;
+}
+.desktop-nomad .nomad-tools button.risky { background: #523020; border-color: var(--amber); }
+.desktop-nomad:not(.exhausted) .nomad-feedback {
+    top: calc(var(--midline) + var(--square) / 2 + 14 * var(--unit));
+    translate: -50% -50%;
+    font-size: .87em;
+    border: 1px solid #465470;
+}

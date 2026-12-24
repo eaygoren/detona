@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="red" cx=".42" cy=".04" r="1.05">
+  <stop offset="0" stop-color="#ff9292"/>
+  <stop offset="0.333" stop-color="#ff5570"/>
+  <stop offset="0.667" stop-color="#f32468"/>
+  <stop offset="1" stop-color="#c42662"/>
+</radialGradient>
+<radialGradient id="paper" cx=".32" cy=".25" r=".9">
+  <stop offset="0" stop-color="#fffdf9"/>
+  <stop offset="0.5" stop-color="#f2edf8"/>
+  <stop offset="1" stop-color="#d7c5d3"/>
+</radialGradient>
+<radialGradient id="ice" cx=".32" cy=".18" r=".84">
+  <stop offset="0" stop-color="#d3fcff"/>
+  <stop offset="0.5" stop-color="#68d4fd"/>
+  <stop offset="1" stop-color="#3596ef"/>
+</radialGradient>
+<linearGradient id="green" x2="0" y2="1">
+  <stop offset="0" stop-color="#baffed"/>
+  <stop offset="0.5" stop-color="#56ebcf"/>
+  <stop offset="1" stop-color="#21aaa9"/>
+</linearGradient>
+<linearGradient id="pine" x2="0" y2="1">
+  <stop offset="0" stop-color="#3fc9c4"/>
+  <stop offset="1" stop-color="#22578e"/>
+</linearGradient>
+</defs>
+<path d="M4 37 32 21 60 37V43Q60 45 57 47L35 60Q32 62 29 60L7 47Q4 45 4 43Z" fill="url(#pine)"/>
+<path d="M32 44 60 37V43Q60 45 57 47L35 60Q33 61 32 61Z" fill="#1e5092"/>
+<path d="M6 35 29 22Q32 20 35 22L58 35Q63 38 58 41L35 54Q32 56 29 54L6 41Q1 38 6 35Z" fill="url(#ice)"/>
+<path d="M7 35 29 22Q32 20 35 22L46 28Q45 34 36 36T24 42Q21 47 13 45L6 41Q1 38 7 35Z" fill="url(#green)"/>
+<path d="M31 54Q31 48 40 45T48 39Q50 34 56 34L58 35Q63 38 58 41L35 54Q32 56 31 54Z" fill="url(#green)"/>
+<ellipse cx="32" cy="39" rx="10" ry="3.8" fill="#15497677"/>
+<path d="M17 18C17 -2 47 -2 47 18Q47 26 34.5 38Q32 40.5 29.5 38Q17 26 17 18Z" fill="url(#red)"/>
+<circle cx="32" cy="17.5" r="6.6" fill="url(#paper)"/>
+<path d="M21 15Q22 9 29 7" fill="none" stroke="#ffffff8f" stroke-width="2.7"/>
+</svg>

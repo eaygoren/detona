@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="stone" x2="0" y2="1">
+<stop offset="0.000" stop-color="#c5b8d9"/>
+<stop offset="0.500" stop-color="#7a698f"/>
+<stop offset="1.000" stop-color="#3e3257"/>
+</linearGradient>
+<radialGradient id="deep" cx="0.55" cy="0.15" r="0.89">
+<stop offset="0.000" stop-color="#0c081b"/>
+<stop offset="0.500" stop-color="#140d28"/>
+<stop offset="1.000" stop-color="#412366"/>
+</radialGradient>
+<linearGradient id="metal" x2=".65" y2="1">
+<stop offset="0.000" stop-color="#fff9ff"/>
+<stop offset="0.333" stop-color="#e5e5f8"/>
+<stop offset="0.667" stop-color="#c4bfdf"/>
+<stop offset="1.000" stop-color="#8d84ae"/>
+</linearGradient>
+</defs>
+<path d="M4 46V35A28 28 0 0 1 60 35V46Q60 50 56 50H8Q4 50 4 46Z" fill="url(#stone)"/>
+<path d="M14 50V35A18 18 0 0 1 50 35V50Z" fill="url(#deep)"/>
+<path d="M10 30Q13 17 25 13" fill="none" stroke="#ffffff62" stroke-width="2.6"/>
+<path d="M21 44H43M16 53H48" fill="none" stroke="#a47378" stroke-width="3.7"/>
+<path d="M26 38 13 58" fill="none" stroke="url(#metal)" stroke-width="4.1"/>
+<g transform="translate(64 0) scale(-1 1)">
+<path d="M26 38 13 58" fill="none" stroke="url(#metal)" stroke-width="4.1"/>
+</g>
+</svg>

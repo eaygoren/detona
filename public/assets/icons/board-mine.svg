@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+<radialGradient id="shell" cx="0.32" cy="0.2" r="0.87">
+      <stop offset="0" stop-color="#8973c7"/>
+      <stop offset=".33" stop-color="#54377f"/>
+      <stop offset=".68" stop-color="#2a1c50"/>
+      <stop offset=".84" stop-color="#1b142d"/>
+      <stop offset="1" stop-color="#622461"/>
+    </radialGradient>
+    <linearGradient id="bevel" x2=".45" y2="1">
+      <stop offset="0" stop-color="#b3a6ec"/>
+      <stop offset="0.5" stop-color="#604c98"/>
+      <stop offset="1" stop-color="#2e214e"/>
+    </linearGradient>
+    <radialGradient id="gem" cx="0.38" cy="0.24" r="0.8">
+      <stop offset="0" stop-color="#fff1a3"/>
+      <stop offset=".25" stop-color="#ffa548"/>
+      <stop offset=".60" stop-color="#ff3a32"/>
+      <stop offset="1" stop-color="#d20855"/>
+    </radialGradient>
+    <linearGradient id="ring" x2="0" y2="1">
+      <stop offset="0" stop-color="#7260a1"/>
+      <stop offset="0.5" stop-color="#21152f"/>
+      <stop offset="1" stop-color="#8d6287"/>
+    </linearGradient>
+  </defs>
+<path transform="rotate(0 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#bevel)"/>
+  <path transform="rotate(45 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#bevel)"/>
+  <path transform="rotate(90 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#bevel)"/>
+  <path transform="rotate(135 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#bevel)"/>
+  <path transform="rotate(180 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#bevel)"/>
+  <path transform="rotate(225 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#bevel)"/>
+  <path transform="rotate(270 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#bevel)"/>
+  <path transform="rotate(315 32 32)" d="M26 14L28 4Q28 2 31 2H33Q36 2 36 4L38 14Z" fill="url(#bevel)"/>
+  <circle cx="32" cy="32" r="23" fill="url(#shell)"/>
+  <path d="M16 24Q19 17 26 16" fill="none" stroke="#fff5ff" opacity=".68" stroke-width="3.7"/>
+  <circle cx="32" cy="32" r="13.5" fill="url(#ring)"/>
+  <circle cx="32" cy="32" r="11.5" fill="#27152e"/>
+  <circle cx="32" cy="32" r="9.2" fill="url(#gem)"/>
+  <ellipse cx="29.8" cy="28.5" rx="3.2" ry="2.1" transform="rotate(-32 30 28)" fill="#fff6ca" opacity=".95"/>
+</svg>

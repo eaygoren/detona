@@ -1,0 +1,79 @@
+/* Header controls are shared with the other modes. */
+:is(.classic-layout, .desktop-nomad, .mobile-nomad) .indicators, :is(.classic-layout, .desktop-nomad, .mobile-nomad) .hud .mutation-count,
+:is(.classic-layout, .desktop-nomad, .mobile-nomad) .back span { display: none; }
+:is(.desktop-classic, .desktop-nomad) .hud {
+    inset: 0 0 auto;
+    translate: none;
+    width: auto;
+    height: var(--header-height);
+    font-size: inherit;
+}
+:is(.desktop-classic, .desktop-nomad) .hud > * { top: 50%; }
+:is(.desktop-classic, .desktop-nomad) .hud .game-logo {
+    left: 2.05em;
+    width: var(--logo-size);
+    translate: 0 -50%;
+}
+:is(.classic-title, .nomad-title) {
+    position: absolute;
+    left: calc(2.85em + var(--logo-size));
+    top: calc(var(--header-height) / 2);
+    translate: 0 -50%;
+    padding-left: 1.25em;
+    border-left: 1px solid #393b51;
+    display: grid;
+    gap: 0.15em;
+    text-align: left;
+}
+:is(.classic-title, .nomad-title) b { font-size: 1.26em; line-height: 1.1; }
+:is(.classic-title, .nomad-title) small { color: #a9afc4; font-size: 0.86em; }
+:is(.desktop-classic, .desktop-nomad) .hud :is(.mines, .timer) {
+    width: 4.75em;
+    text-align: left;
+    font-size: 1.75em;
+    text-shadow: 0 0.075em #5a3019;
+}
+:is(.desktop-classic, .desktop-nomad) .hud :is(.mines, .timer) > .icon {
+    margin: 0 0.15em 0 0;
+    width: 1.04em;
+    height: 1.04em;
+    vertical-align: -0.17em;
+}
+:is(.desktop-classic, .desktop-nomad) .mines { left: calc(50% - var(--counter-edge)); }
+:is(.desktop-classic, .desktop-nomad) .timer { right: calc(50% - var(--counter-edge)); }
+:is(.desktop-classic, .desktop-nomad) .hud .status {
+    left: 50%;
+    font-size: 2.8125em;
+    filter: drop-shadow(0 3px 4px #0005);
+}
+:is(.desktop-classic, .desktop-nomad) .hud :is(.sound, .back) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    left: auto;
+    height: 2.5em;
+    font-size: inherit;
+    border-radius: 0.83em;
+    background: var(--surface);
+    transition: background 150ms;
+}
+:is(.desktop-classic, .desktop-nomad) .hud .sound { right: 10.1em; width: 2.55em; border: 1px solid #343b52; }
+:is(.desktop-classic, .desktop-nomad) .hud .sound .icon { width: 1.4em; height: 1.4em; }
+:is(.desktop-classic, .desktop-nomad) .hud .back {
+    right: 2.55em;
+    width: 6.75em;
+    gap: 0.55em;
+    color: var(--cream);
+    font-weight: 700;
+    text-shadow: 0 2px #070912;
+}
+:is(.classic-layout, .desktop-nomad, .mobile-nomad) .back::before {
+    content: '';
+    width: 1.1em;
+    height: 0.8em;
+    background: currentColor;
+    clip-path: polygon(0 50%, 36% 0, 45% 12%, 23% 42%, 100% 42%, 100% 58%, 23% 58%, 45% 88%, 36% 100%);
+}
+:is(.classic-layout, .desktop-nomad, .mobile-nomad) .back::after { content: 'Menu'; }
+:is(.desktop-classic, .desktop-nomad) .hud :is(.sound, .back):hover { background: #283349; }
+:is(.desktop-classic, .desktop-nomad) .tooltip { max-width: min(23em, 90vw); font-size: max(0.85em, 13px); }

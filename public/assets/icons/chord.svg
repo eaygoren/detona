@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="gold" cx=".42" cy=".12" r="1.1">
+  <stop offset="0" stop-color="#fff7a5"/>
+  <stop offset="0.333" stop-color="#ffd452"/>
+  <stop offset="0.667" stop-color="#ff983e"/>
+  <stop offset="1" stop-color="#eb6555"/>
+</radialGradient>
+<radialGradient id="blue" cx=".52" cy=".07" r="1.1">
+  <stop offset="0" stop-color="#86e5ff"/>
+  <stop offset="0.5" stop-color="#58afff"/>
+  <stop offset="1" stop-color="#4464db"/>
+</radialGradient>
+<linearGradient id="green" x2="0" y2="1">
+  <stop offset="0" stop-color="#baffed"/>
+  <stop offset="0.5" stop-color="#56ebcf"/>
+  <stop offset="1" stop-color="#21aaa9"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="14" height="14" rx="4.4" fill="url(#blue)"/>
+<rect x="25" y="4" width="14" height="14" rx="4.4" fill="url(#green)"/>
+<rect x="46" y="4" width="14" height="14" rx="4.4" fill="url(#blue)"/>
+<rect x="4" y="25" width="14" height="14" rx="4.4" fill="url(#green)"/>
+
+<rect x="46" y="25" width="14" height="14" rx="4.4" fill="url(#green)"/>
+<rect x="4" y="46" width="14" height="14" rx="4.4" fill="url(#blue)"/>
+<rect x="25" y="46" width="14" height="14" rx="4.4" fill="url(#green)"/>
+<rect x="46" y="46" width="14" height="14" rx="4.4" fill="url(#blue)"/>
+<rect x="16" y="16" width="32" height="32" rx="8" fill="#202446"/>
+<rect x="18" y="18" width="28" height="28" rx="7" fill="url(#gold)"/>
+<path d="M26 28C27 21 39 21 38 28Q38 31 34 34L26 40H39" fill="none" stroke="#46304a" stroke-width="4.6"/>
+</svg>

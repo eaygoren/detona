@@ -1,0 +1,91 @@
+.nomad .tile.crystal, .nomad .tile.campfire {
+    font-size: 24px;
+    background: #163d5c;
+    box-shadow: inset 0 0 0 1px #6cecff75;
+}
+.nomad .tile.campfire { background: #4c2c32; box-shadow: inset 0 0 0 1px #ff9f5980; }
+.nomad .spent-camp .campfire .icon { filter: grayscale(.85); }
+.nomad .tile:is(.crystal,.campfire)[data-clue] .icon { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+    .nomad .crystal .icon { animation: crystal-glint 2.3s ease-in-out infinite; }
+    .nomad .cell:not(.spent-camp) .campfire .icon { animation: ember 1.2s ease-in-out infinite; }
+    .kit-wind .icon { transition: rotate 300ms ease-out; }
+    @keyframes crystal-glint { 50% { filter: drop-shadow(0 0 4px #65ecff99) brightness(1.15); } }
+    @keyframes ember { 50% { filter: drop-shadow(0 0 3px #ff9236); scale: .98 1.06; } }
+}
+
+.expedition-kit {
+    position: absolute;
+    left: 30px;
+    top: 152px;
+    width: 215px;
+    display: grid;
+    background: linear-gradient(140deg, #1d253f, #14192d);
+    border: 1px solid #3b496c;
+    padding: 4px 14px;
+    border-radius: 16px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 19px;
+    touch-action: manipulation;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 5px 18px #05071740;
+}
+.expedition-kit > span { display: flex; align-items: center; gap: .5em; min-height: 56px; }
+.expedition-kit > span + span { border-top: 1px solid #36405a; }
+.expedition-kit .icon { width: 1.5em; height: 1.5em; }
+.expedition-kit strong { margin-left: auto; }
+.kit-crystal { color: #78eaff; }
+.kit-campfire { color: #ffc06b; }
+.kit-wind { color: #c0bcff; }
+.kit-label { color: #f0f4ff; }
+.kit-campfire .kit-label::after { content: ' ›'; color: #ffc06b; }
+.expedition-kit:active { scale: .97; }
+@media (hover: hover) {
+    .expedition-kit:hover { border-color: #83bfcf; filter: brightness(1.13); }
+    .kit-actions button:enabled:hover { filter: brightness(1.16); }
+}
+.kit-dialog {
+    margin: auto;
+    width: min(92vw, 424px);
+    max-height: 92dvh;
+    padding: 22px;
+    border-radius: 22px;
+    border: 1px solid #455479;
+    background: linear-gradient(150deg, #202641, #10132a 72%);
+    color: var(--cream);
+    font-size: clamp(14px, 3.7vmin, 16px);
+    text-align: left;
+}
+.kit-dialog::backdrop { background: #060719cc; backdrop-filter: blur(4px); }
+.kit-dialog h2 { font-size: 1.45em; text-align: center; }
+.kit-dialog section { display: grid; grid-template-columns: 2.4em 1fr; gap: 4px 12px; margin: 1em 0; }
+.kit-dialog section .icon { width: 100%; height: auto; grid-row: 1 / 3; }
+.kit-dialog section h3 { font-size: 1.05em; }
+.kit-dialog section strong { color: #ada7ff; margin-left: .65em; font-size: .85em; }
+.kit-dialog section p { color: #bbc7df; line-height: 1.35; font-size: .95em; }
+.kit-status { text-align: center; color: var(--gold); font-weight: 700; border-top: 1px solid #3c4563; padding: 1em 0; }
+.kit-actions { display: flex; gap: 12px; }
+.kit-actions button {
+    background: #202941;
+    border: 1px solid #465470;
+    border-radius: 12px;
+    font-weight: 700;
+    flex: 1;
+    height: 44px;
+}
+.kit-actions .kit-build { color: #281705; background: var(--gold); border-color: #ffe3ac; flex: 1.65; }
+.kit-actions button:disabled { opacity: .44; cursor: default; }
+
+@media (orientation: landscape) and (max-height: 510px) {
+    .kit-dialog { width: min(94vw, 660px); font-size: clamp(12px, 2vw, 15px); padding: 14px; }
+    .kit-dialog[open] { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; align-items: center; }
+    .kit-dialog h2 { grid-column: 1 / -1; margin-bottom: .4em; }
+    .kit-dialog section { margin: .55em 0; grid-template-columns: 2em 1fr; gap: 3px 8px; grid-column: 1; }
+    .kit-dialog section:last-of-type { grid-column: 2; grid-row: 2; }
+    .kit-status { grid-row: 3; grid-column: 2; padding: .6em 0; }
+    .kit-actions { grid-column: 1 / -1; width: min(344px, 100%); justify-self: center; }
+}
+@media (max-width: 510px), (max-height: 600px) {
+    .map-legend { display: grid; grid-template-columns: repeat(3, auto); text-align: left; }
+}

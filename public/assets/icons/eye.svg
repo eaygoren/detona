@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64" shape-rendering="geometricPrecision" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<radialGradient id="g0" cx="0.53" cy="0.19" r="0.87">
+<stop offset="0.000" stop-color="#ffffff"/>
+<stop offset="0.333" stop-color="#fdfbff"/>
+<stop offset="0.667" stop-color="#e4dbea"/>
+<stop offset="1.000" stop-color="#bca6ce"/>
+</radialGradient>
+<radialGradient id="g1" cx="0.48" cy="0.86" r="0.87">
+<stop offset="0.000" stop-color="#ba7157"/>
+<stop offset="0.500" stop-color="#8b3f40"/>
+<stop offset="1.000" stop-color="#52243c"/>
+</radialGradient>
+<radialGradient id="g2" cx="0.32" cy="0.18" r="0.84">
+<stop offset="0.000" stop-color="#604767"/>
+<stop offset="0.500" stop-color="#39243e"/>
+<stop offset="1.000" stop-color="#221933"/>
+</radialGradient>
+</defs>
+<path d="M3 32C3 25 15 10 32 10S61 25 61 32S49 54 32 54S3 39 3 32Z" fill="url(#g0)"/>
+<circle cx="32" cy="32" r="16" fill="url(#g1)"/>
+<circle cx="32" cy="32" r="9" fill="url(#g2)"/>
+<circle cx="27" cy="25.6" r="4.4" fill="#fff"/>
+<circle cx="38" cy="36" r="1.7" fill="#ffffff62"/>
+</svg>

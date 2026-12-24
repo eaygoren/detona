@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="face" cx="0.57" cy="0.22" r="0.79">
+<stop offset="0.000" stop-color="#fff89b"/>
+<stop offset="0.44" stop-color="#ffd54c"/>
+<stop offset="0.77" stop-color="#ffa637"/>
+<stop offset="0.95" stop-color="#f68063"/>
+<stop offset="1" stop-color="#ee7192"/>
+</radialGradient>
+<radialGradient id="ink" cx="0.32" cy="0.18" r="0.84">
+<stop offset="0.000" stop-color="#604767"/>
+<stop offset="0.500" stop-color="#39243e"/>
+<stop offset="1.000" stop-color="#221933"/>
+</radialGradient>
+<linearGradient id="mouth" x2="0" y2="1">
+<stop offset="0.000" stop-color="#6b1745"/>
+<stop offset="0.500" stop-color="#c5095a"/>
+<stop offset="1.000" stop-color="#e31176"/>
+</linearGradient>
+<radialGradient id="drop" cx="0.32" cy="0.18" r="0.84">
+<stop offset="0.000" stop-color="#d3fcff"/>
+<stop offset="0.500" stop-color="#68d4fd"/>
+<stop offset="1.000" stop-color="#3596ef"/>
+</radialGradient>
+</defs>
+<circle cx="31" cy="33" r="28" fill="url(#face)"/>
+<g transform="translate(-1 0)">
+<path d="M13 28Q19 35 25 28" fill="none" stroke="url(#ink)" stroke-width="3.8"/>
+<path d="M19 21Q22 21 25 17" fill="none" stroke="#9b4c31" stroke-width="2.7"/>
+<g transform="translate(64 0) scale(-1 1)">
+<path d="M13 28Q19 35 25 28" fill="none" stroke="url(#ink)" stroke-width="3.8"/>
+<path d="M19 21Q22 21 25 17" fill="none" stroke="#9b4c31" stroke-width="2.7"/>
+</g>
+<path d="M21 45C21 34 43 34 43 45C43 52 21 52 21 45Z" fill="url(#mouth)"/>
+<path d="M25 48Q32 42 39 48Q32 52 25 48Z" fill="#ff5596"/>
+</g>
+<g transform="translate(10.5 .5) scale(.84)">
+<path d="M51 4Q52 2 53 4C56 9 61 15 61 20A9 9 0 0 1 43 20Q43 16 51 4Z" fill="url(#drop)"/>
+<path d="M47 19Q47 17 49 14" fill="none" stroke="#ffffffa0" stroke-width="2.5"/>
+</g>
+</svg>

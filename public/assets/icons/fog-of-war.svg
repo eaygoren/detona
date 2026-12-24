@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="shade" x2="0" y2="1">
+  <stop offset="0" stop-color="#746493"/>
+  <stop offset="1" stop-color="#453961"/>
+</linearGradient>
+<linearGradient id="metal" x2=".65" y2="1">
+  <stop offset="0" stop-color="#fff9ff"/>
+  <stop offset="0.333" stop-color="#e5e5f8"/>
+  <stop offset="0.667" stop-color="#c4bfdf"/>
+  <stop offset="1" stop-color="#8d84ae"/>
+</linearGradient>
+<radialGradient id="deep" cx=".42" cy=".01" r="1.24">
+  <stop offset="0" stop-color="#72eaff"/>
+  <stop offset="0.333" stop-color="#46acff"/>
+  <stop offset="0.667" stop-color="#5368f7"/>
+  <stop offset="1" stop-color="#5333b4"/>
+</radialGradient>
+<radialGradient id="dark" cx=".5" cy=".8" r=".75">
+  <stop offset="0" stop-color="#32416a"/>
+  <stop offset="1" stop-color="#0e1334"/>
+</radialGradient>
+<radialGradient id="fog" cx=".39" cy=".08" r=".99">
+  <stop offset="0" stop-color="#fff9ff"/>
+  <stop offset="0.333" stop-color="#dfe4ff"/>
+  <stop offset="0.667" stop-color="#ada6dd"/>
+  <stop offset="1" stop-color="#7268ae"/>
+</radialGradient>
+</defs>
+<path d="M4 33Q4 23 15 21C20 3 46 2 50 23Q60 24 60 34Q60 44 49 44H16Q4 44 4 33Z" fill="url(#fog)"/>
+<path d="M20 20Q24 12 33 12" fill="none" stroke="#ffffffa8" stroke-width="3"/>
+<path d="M14 33Q31 11 50 33Q32 54 14 33Z" fill="url(#shade)"/>
+<circle cx="32" cy="32.5" r="8" fill="url(#deep)"/>
+<circle cx="32" cy="32.5" r="5" fill="url(#dark)"/>
+<circle cx="29" cy="29" r="2.7" fill="#fff"/>
+<path d="M5 40H43M52 40H59" fill="none" stroke="#e2f2ff" stroke-width="5.4"/>
+<rect x="11" y="45.5" width="45" height="5" rx="2.5" fill="url(#metal)"/>
+<path d="M8 56H25M34 56H47" fill="none" stroke="#a5a2d1" stroke-width="4.5"/>
+</svg>

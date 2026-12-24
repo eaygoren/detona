@@ -7,13 +7,6 @@ Aşağıdaki mekanikler henüz implement edilmedi. İleride değerlendirilecek f
 ## Oynanış Geliştirmeleri
 > **Bombanın radius'u farklı boyutlarda olabilir (2x2, 3x3 gibi)**
 
-## Bilinen Buglar
-> **Nomad Mode'da magnet alınca tıklanmıyor**
-
-> **Countdownda mayına bastım ana menüye gidince gsap patladı (bir objenin tweeni kill edilmiyor)**
-
----
-
 ## Tur 1
 
 ### Echo (Yankı) 🪞
@@ -129,67 +122,89 @@ Bir "su çizgisi" yavaşça tahtanın bir kenarından diğerine ilerler. Çizgin
 Mayınlar etraflarındaki hidden hücrelere "koku" bırakır. Mayın ne kadar uzun süredir aynı yerdeyse koku o kadar güçlü (ısı haritası gibi gradient). Moving mine'lar yer değiştirince eski yerlerinde soluk iz kalır. Mayınları izleyerek bulursun.
 
 ### Nomad Game Mode (Göçebe) 🧭 ✅ IMPLEMENTED
-Tahtada bir avatarın var. Sadece avatarının bitişiğindeki hücreleri açabilirsin. Revealed hücrelere tıklayarak BFS pathfinding ile hareket edersin. Kamera avatar merkezli zoom'lu çalışır (mouse wheel ile 1.0x–3.5x). Fog of War: sadece 3 hücre yarıçapındaki hücreler görünür. Minimap ile genel tablo takip edilir. Minimap'e tıklayarak veya T tuşuyla teleport moduna geçip uzak noktalara atlanır (sınırlı charge). Chord reveal ile yeni hücreler açarak stamina kazanılır.
+İlk hücreyi seçtikten sonra yalnızca avatarın komşularını açabilirsin. Açık bir hücreye dokununca oyun en az enerji harcayan yolu seçer. Maliyet eşitse daha kısa yolu kullanır. Kamera avatarı izler. Fare tekerleği veya − / + ile yakınlaştırabilirsin. Üç hücreden sonra görüş kademeli olarak azalır.
 
-**Aktif Alt mekanikler:**
-- **Stamina (⚡):** Her adım 1 stamina harcar. Stamina bitince game over. Chord reveal ile yeni açılan hücre başına +1 stamina kazanılır (maks: başlangıç × 2). HUD'da renkli gösterge (yeşil → turuncu → kırmızı).
-- **Tunnel Portals (🕳️):** Board'da 2 çift portal. Flood fill veya reveal ile keşfedilir, partner otomatik açılır. Üstüne yürüyerek veya üstündeyken tıklayarak ışınlanma (stamina maliyeti yok). Geri dönüş için aynı portale tekrar tıklanabilir. Minimap'te renkli gösterilir.
-- **Fuzzy Zone (🎲):** Rastgele kare alan, içindeki sayılar ±1 sapmalı gösterilir (amber arka plan). Chord burada riskli — fuzzy sayıya göre flag eşleşmesi yapılır. Mutation zone ile kesişirse mutation baskın: görsel overlay kesilir, mantık mutation'a tabi olur.
-- **Trail (👣):** Son 3 adımın mavi noktalarla işaretlenir (yeni → eski: alpha 0.8 → 0.5 → 0.25). Trail hücrelerine geri yürümek stamina harcamaz. Tunnel/teleport kullanınca trail sıfırlanır.
+**Aktif alt mekanikler**
+- **Tahta üretimi** tüm güvenli hücreleri yürüyerek ulaşılabilir tutar. Insight yeni mayın eklerken bu bağlantıyı, tünelleri ve güçlendirmeleri korur. Uygun yer yoksa mayın eklemez.
+- **Stamina (⚡)** açık hücrelerde yürüdüğün her ücretli adımda 1 azalır. Son enerjini harcamadan önce oyun onay ister. Enerji tükenince tur biter. Bulunduğun hücrede Chord ile açılan her hücre 1 enerji kazandırır. Üst sınır başlangıç değerinin iki katıdır.
+- **Tüneller (🕳️)** Easy ve Normal'da iki, Hard'da üç, Nightmare'da dört çift oluşturulur. Bir ucu keşfedilince diğer uç da açılır. Tünele yürümek normal hareket kurallarına tabidir. Geçiş ücretsizdir. Tüneldeyken aynı hücreye dokunarak karşıya geçebilir veya Chord düğmesiyle komşuları açabilirsin.
+- **Fuzzy Zone (🎲)** içindeki sayılar bir eksik veya fazla olabilir. Chord görünen sayıyı kullandığı için risklidir. Mutation ile kesiştiğinde Mutation kuralları geçerlidir.
+- **İz (👣)** son üç adımı gösterir. Geri yürümek ücretsizdir ve kullanılan kısmı siler. Tünel geçişi ve teleport izi sıfırlar.
+- **Teleport** için T tuşu veya Teleport düğmesiyle hedef seçimini açabilirsin. Masaüstünde küçük haritadan da doğrudan seçim yapabilirsin. Başka bir açık hücreye ışınlanmak bir hak harcar.
+- **Keşif** sırasında ilk üç halka aydınlıktır. Dördüncü ve beşinci halkalar kararır. Daha uzakta görülen yerler silüet olarak kalır. M tuşu veya büyütme düğmesiyle haritayı açabilirsin. Mobilde mini haritaya dokun. Büyük haritada hedef seçip Teleport ile onayla.
+- **Rota önizlemesi** açık hücreye geldiğinde adım sayısını, enerji maliyetini ve ücretsiz adımları gösterir. Mobilde basılı tut, hedefi kaydır ve yürümek için bırak. Tahta dışında bırakarak iptal edebilirsin.
 
-**Planlanan Nomad alt mekanikleri:**
+**4. aşamada eklenen mekanikler**
 
-- **Serap (Mirage) 🏜️**
+- **Energy Crystal** zorluk sırasıyla 2, 3, 5 ve 8 adet bulunur. Doğrudan açınca veya kristalin üzerine gidince tek seferde en fazla 5 enerji verir. Zincirleme açılışta kristal tahtada kalır.
+- **Campfire** Easy'de 1, Normal ve Hard'da 2, Nightmare'da 3 kez kurulabilir. Kurulum 3 enerji harcar. Her dönüşte 6 birimlik rezervden en fazla 2 enerji verir. Kamptayken görüş bir halka genişler.
+- **Wind** Normal'da 8, Hard'da 7, Nightmare'da 6 geçerli hamlede bir yön değiştirir. Rüzgâr yönünde 0, ters yönde 2, yan ve çapraz yönlerde 1 enerji harcanır. İzden dönüş ücretsiz kalır.
 
-  - Fog of War'ın kenarındaki (tam görüş sınırında) bazı hidden hücreler sahte sayılarla açılmış gibi görünür. Yaklaştığında (2 hücre mesafe) illüzyon kırılır ve gerçek hali ortaya çıkar. Uzaktan gördüğün bilgiye körü körüne güvenemezsin — yaklaşıp doğrulamak zorundasın. Fog'un yarattığı belirsizliği bilgi katmanına taşır.
+#### 6.3 — Planlanan Nomad mekanikleri
 
-- **Rüzgar (Wind) 🌬️**
+Bu dört mekanik henüz oyunda yok. Uygulama ertelendi. 6.4 çalışmaları mevcut oyun kurallarını temel alacak.
 
-  - Her ~8 hamlede rastgele bir yön belirlenir (N/S/E/W), HUD'da ok ile gösterilir. O yöne doğru yürümek 0 stamina, ters yöne 2 stamina, yan yönler normal. Pathfinding kararlarını tamamen değiştirir — "kısa yol mu, rüzgar yönünde uzun ama ucuz yol mu?" ikilemi yaratır. Trail + Rüzgar kombinasyonu taktik derinlik katar.
+- [ ] **6.3.1 · Fuzzy Investigation — Tüm zorluklar**
+  - Oyuncu, üzerinde bulunduğu veya komşu olduğu açık bir Fuzzy hücresini 1 Insight hakkıyla doğrulayabilsin. Enerji harcanmasın, avatar hareket etmesin ve yeni mayın eklenmesin.
+  - Tur boyunca gerçek sayı gösterilsin ve Chord bu sayıyı kullansın. Çevredeki mayınlar değişirse sayı güncellensin. Mutation ile kesiştiğinde Mutation önceliğini korusun.
+  - Doğrulanmış hücreye küçük, turkuaz bir onay işareti ekle.
 
-- **Kamp Ateşi (Campfire) 🏕️**
+- [ ] **6.3.2 · Worn Path — Hard ve Nightmare**
+  - Aynı hücreye yapılan ücretli yürüyüşleri say. Hard'da 3., Nightmare'da 4. ücretli girişten sonraki tüm girişler rüzgâra karşı bile ücretsiz olsun.
+  - Yeni hücre açmak, Trail üzerinden dönmek, rüzgârla ücretsiz yürümek, ışınlanmak ve tünelden geçmek sayacı artırmasın.
+  - İkinci geçişte hafif bir iz göster. Tamamlanmış komşu patikaları tahta ve mini haritada altın kahverengi çizgilerle bağla. Turkuaz Trail ve hücre sayıları okunaklı kalsın.
+  - Rota seçimi, önizleme ve yürüyüş aynı adım maliyetini kullansın.
 
-  - Sınırlı charge (2-3). Bulunduğun hücreye kamp kurarsın. Kamp hücresine her döndüğünde: fog radius +1 (geçici), +2 stamina regen. Ama kamp kurmak 3 stamina harcar. Haritada stratejik "üs"ler yaratırsın — tunnel çıkışlarına veya tehlikeli bölgelerin girişine kamp kurmak oyunu değiştirir. Minimap'te ateş ikonu gösterilir.
+- [ ] **6.3.3 · Watchtower — Hard ve Nightmare**
+  - Hard'da 2, Nightmare'da 4 gizli kuleyi farklı bölgelere, başlangıçtan ve birbirlerinden uzağa yerleştir.
+  - Zincirleme açılış kuleyi görünür kılsın. Avatar kuleye ulaştığında ek enerji harcamadan etkinleştirsin.
+  - Kulenin çevresindeki 4 hücrelik yarıçapta sis tur sonuna kadar kalksın. Kapalı hücreler kapalı kalsın. Kuleyi ve görüş alanını mini haritada göster.
 
-- **Patika (Worn Path) 🛤️**
+- [ ] **6.3.4 · Sandstorm — Yalnızca Nightmare**
+  - Döngüyü gerçek zamana bağlı olmadan 15–21 normal hamle, 3 uyarı hamlesi ve 4 fırtına hamlesi olarak tekrarla.
+  - Fırtınada tam görüş yarıçapı 1 hücreye insin, Campfire üzerinde 2 hücre olsun. Etkin kulelerin görüşü ve mini haritadaki keşif geçmişi korunsun.
+  - Wind ve enerji maliyetleri aynı kalsın. Uyarıyı kenarlarda başlat. Hafif kehribar tonu ve rüzgâr yönünde ince kum parçacıkları kullan. Sayıları ve işaretleri görünür tut, etkiyi yumuşakça bitir.
 
-  - Bir hücrenin üzerinden 3+ kez geçersen kalıcı "yol" olur (trail'den farklı: kalıcı, sınırsız). Yol hücreleri 0 stamina. Oyun ilerledikçe kendi yol ağını inşa edersin. Trail geçici (son 3 adım), Patika kalıcı — birbirini tamamlar. Erken yatırım (stamina harcayarak gidip gel) geç oyunda karını verir. Minimap'te yol ağı çizgi olarak görünür.
+- [ ] **6.3.5 · Denge ve performans**
+  - Mekanikleri ekledikten sonra [6.1 denge ölçümlerini](nomad-balance.md) aynı tahtalarla tekrarla. Ücretsiz geçişleri, görüş alanlarının kesişimini ve rota tahminlerini kontrol et. Classic ve diğer zorlukların mevcut davranışını doğrula.
 
-- **Çığ (Avalanche) 🏔️**
+#### 6.4.2 — Nomad kalıcı istatistikleri (ertelendi)
 
-  - Her 15 hamlede tahtanın rastgele bir kenarındaki (üst/alt/sol/sağ) en dış sıra/sütundaki hidden hücreler yok olur — reveal değil, tamamen silinir. Tahta yavaşça küçülür. Kenar hücrelerin komşu sayıları yeniden hesaplanır. Kenarları önce keşfetme baskısı yaratır ama kenarlar genelde mayın yoğun. Geç oyunda alan daralır, fog + küçülen tahta = klaustrofobik final. Silinen hücrede mayın varsa: kaçırdın ama ceza yok. Silinen hücre revealed ise: kayıp yok.
+6.4.1'deki Expedition Summary yalnızca o turun sonuçlarını gösteriyor. Aşağıdaki işler sonraya bırakıldı.
 
-- **İkiz (Doppelganger) 👥**
+- [ ] Easy, Normal, Hard ve Nightmare için Nomad kayıtlarını ayrı tut. Classic istatistiklerini ve mevcut başarımları koru.
+- [ ] Oynanan ve kazanılan tur sayılarını, kazanma oranını ve en iyi galibiyet süresini takip et. Enerji tükenmesiyle biten turları ayrıca say.
+- [ ] Yürünen toplam adım sayısını, toplanan kristalleri ve kurulan kampları kaydet.
+- [ ] Tur sonucunu yalnızca bir kez işle. Tahtayı incelemek veya özeti tekrar açmak sayaçları değiştirmesin. Yarım bırakılan ve yeniden başlatılan turların nasıl sayılacağını uygulama öncesinde netleştir.
+- [ ] Mevcut kayıtları veri kaybı olmadan güncelle. Oyunu kapatıp açma ve profil sıfırlama senaryolarını test et.
 
-  - 2 avatar kontrol edersin. Tab ile aktif avatar değişir. Her birinin ayrı stamina havuzu var ama fog paylaşımlı — iki avatarın görüş alanı birleşir. Biri ölürse (mayın) o avatar kaybolur, diğeriyle devam edersin. Pathfinding aktif avatara göre çalışır. Makas hareketi: biri kuzeyden, biri güneyden ilerler, ortada fog kapanır. Tunnel'ı biri keşfedip diğeri kullanabilir. Minimap'te iki farklı renk ikon.
+Classic ve Nomad verilerini gösterecek ortak Statistics ekranını ayrı bir çalışma olarak değerlendir.
 
-- **Dalga Geçiş (Phase Shift) 🌀**
+#### 6.4.4.5 — Nomad oyun içi ipuçları (Contextual Hints, ertelendi)
 
-  - Her 12 hamlede fog tersine döner — 2 hamle boyunca mevcut görüş alanın karanlığa gömülür, normalde fog'da olan hücreler aydınlanır. Kısa bir pencerede ilerisini görürsün ama ayağının altını göremezsin. Rhythm oluşturur: "phase geliyor, pozisyon al → bak → ezberle → geri dön". Countdown HUD'da gösterilir. Phase sırasında hareket edebilirsin ama nereye bastığını göremezsin.
+Oyuncu bir mekanikle ilk kez karşılaştığında nasıl çalıştığını kısaca anlat. İlk sürümü yalnızca Nomad için planla. Classic ve Nomad oyun kurallarını koru.
 
-- **Yakıt Deposu (Fuel Cache) ⛽**
+- [ ] **6.4.4.5.1 · İlk karşılaşmalar**
+  - İlk yürüyüşte açık hücrelerde ilerlemenin stamina harcayabileceğini, ilk Trail oluştuğunda izden dönüşün ücretsiz olduğunu anlat.
+  - İlk görünür Energy Crystal için üzerine giderek enerji kazanmayı, ilk açık Tunnel için girişe yürüyerek ücretsiz geçişi açıkla.
+  - İlk Chord fırsatında hareket etmeden hücre açıp stamina kazanılabildiğini anlat. Bayrakların doğruluğu hakkında bilgi verme.
+  - İlk Wind etkisinde rüzgâr yönündeki ücretsiz adımları, Fuzzy Zone'da kehribar renkli sayıların bir eksik veya fazla olabileceğini, Mutation Zone'da yeşil sayıların güvenli komşuları gösterdiğini açıkla.
+  - Stamina ilk kez azaldığında kristal, kamp ve Chord ile enerji kazanma yollarını hatırlat.
 
-  - Tahtada gizli stamina depoları var (+3, +5, +8). Her zaman yüksek mayın yoğunluğuna yakın yerleştirilir (en az 2 komşu mayın olan hücrelerin bitişiğinde). Reveal edilince otomatik toplanır, flood fill ile de bulunabilir. Hidden haldeyken hiçbir ipucu yok. Tehlikeli bölgelere girmenin ödülü. Trail + Cache: trail ile güvenli geri dönüş planla, risk al, cache bul, geri çekil.
+- [ ] **6.4.4.5.2 · Görünüm**
+  - Mevcut SVG ikonlarını ve renk paletini kullan. İpucu hafif bir animasyonla görünsün, yaklaşık 4 saniye sonra kapansın. Tıklayarak veya dokunarak erken kapatılabilsin.
+  - Masaüstü, dikey ve yatay mobil görünümlerde tahtayı ve kontrolleri açıkta bırak.
 
-- **Karanlık Avcı (Shadow Stalker) 🐺**
+- [ ] **6.4.4.5.3 · Gösterim sırası**
+  - Her ipucunu profil başına bir kez göster. Aynı anda tek ipucu göster, başarım bildirimleriyle çakışmayı önle.
+  - Sırası geldiğinde geçerliliğini yitiren ipuçlarını atla. Oyunu durdurma, girdileri kilitleme ve gizli hücreler hakkında bilgi verme.
 
-  - Tahtada görünmez bir varlık. Her 5 hamlede senin son bilinen pozisyonuna 1 adım yaklaşır (BFS). Seni yakalayınca: stamina yarıya düşer + avcı yeni rastgele noktaya ışınlanır. Fog'da görünmez, ama 2 hücre mesafede hafif kırmızı titreşim ipucu verir. Tek yerde durmayı cezalandırır — sürekli hareket et, avcıyı arkanda bırak. Minimap'te avcının gerçek konumu gösterilmez, sadece "son tespit" noktası (görüş alanına girdiğinde güncellenir).
+- [ ] **6.4.4.5.4 · Settings**
+  - Gameplay Tips ile ipuçlarını açıp kapat. Reset Tips yalnızca görülmüş ipuçlarını sıfırlasın. Tercihi ve gösterim geçmişini profil kaydında sakla.
 
-- **Hatıra Çürümesi (Memory Decay) 🧠**
-
-  - Açtığın hücrelerin sayıları kalıcı değil. Reveal'dan 12 hamle sonra sayı solar ve "?" olur — hücre açık kalır ama bilgi kaybolur. Geri yürüyüp hücrenin fog radius'una girersen sayı yenilenir (12 hamle daha). Devamlı patrol döngüsü yaratır: keşfet → ilerle → geri dön, bilgileri tazele → tekrar ilerle. Fog mekansal sınır koyuyor, bu da zamansal sınır ekler. Chord reveal çürümüş hücrelerde çalışmaz (sayı bilinmiyor). Trail + Decay: trail ile geri dönüş ucuz, çürümeyi yenilemek için kullanırsın.
-
-- **Kayma (Drift) 🧊**
-
-  - Tahtada rastgele bölgeler "buzlu". Buz hücresine girince hareket yönünde kayarsın — buzlu olmayan hücreye veya kenara çarpana kadar durmazsın. Tüm kayma 1 stamina. Stratejik: uzun mesafe ucuz seyahat. Tehlikeli: fog'un arkasına kayabilirsin, hidden hücrelere doğru sürüklenirsin. Buz hücreleri revealed olunca hafif mavi tint. Pathfinding buz bölgelerini hesaba katar — "3 adım normal (3 stamina) mı, yoksa 1 adım buz (1 stamina, ama nereye varacağın belirsiz) mi?"
-
-- **Totem 🗿**
-
-  - Tahtada 3 gizli totem (tunnel gibi, flood fill/reveal ile keşfedilir). Her totem kalıcı pasif verir ama aktivasyon için üstüne yürümen gerek: Görüş Totemi (fog radius +1), Dayanıklılık Totemi (her 3. adım 0 stamina), Hakikat Totemi (avatar'ın 2 hücre yakınındaki fuzzy sayılar doğru gösterilir). Üçünü de bulmak = güçlü ama tahtanın tamamını keşfetmen gerek. Minimap'te keşfedilen totemler ikon olarak gösterilir. Oyuna uzun vadeli hedef ve keşif motivasyonu ekler.
-
-- **Hasat (Harvest) 🌾**
-
-  - Görüş alanındaki açık hücreler zaman içinde kaynak üretir (her 8 hamlede rastgele biri filizlenir). Üzerinden geçerek toplarsın: 🟢 Yeşil = +2 stamina, 🔵 Mavi = +1 teleport charge, 🟡 Altın = fog radius +1 (5 hamle geçici). Toplanmazsa 5 hamlede solar. "Keşfet → arkanda kaynaklar çıkar → geri dön topla → tekrar ilerle" döngüsü yaratır. Trail ile geri dönüş ucuz olduğundan trail + hasat doğal sinerji. Geç oyunda kaynak yönetimi derinleşir.
+- [ ] **6.4.4.5.5 · Mimari ve testler**
+  - Mevcut oyun olaylarını dinleyen ayrı bir servis kullan. Gösterim kararlarını arayüzden ayır ve tur kapandığında bekleyen bildirimleri temizle.
+  - Tek seferlik gösterimi, bildirim sırasını, kayıt ve sıfırlamayı, ekran dönüşünü ve Classic'te ipucu çıkmadığını test et.
 
 ### Resonance (Rezonans) 🔔
 Her mayının gizli bir "frekansı" var (1-3). Aynı frekanstaki mayınlar bağlı: birini flag'lersen aynı frekanstakilerin hepsi 1 saniyeliğine parlar. Ama birine basarsan aynı frekanstakiler de patlar. Grupları keşfetmek hem ödül hem risk.

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" shape-rendering="geometricPrecision" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="red" cx=".42" cy=".04" r="1.05">
+  <stop offset="0" stop-color="#ff9292"/>
+  <stop offset="0.333" stop-color="#ff5570"/>
+  <stop offset="0.667" stop-color="#f32468"/>
+  <stop offset="1" stop-color="#c42662"/>
+</radialGradient>
+<radialGradient id="paper" cx=".32" cy=".25" r=".9">
+  <stop offset="0" stop-color="#fffdf9"/>
+  <stop offset="0.5" stop-color="#f2edf8"/>
+  <stop offset="1" stop-color="#d7c5d3"/>
+</radialGradient>
+<radialGradient id="mint" cx=".32" cy=".12" r=".98">
+  <stop offset="0" stop-color="#baffed"/>
+  <stop offset="0.333" stop-color="#4de4d1"/>
+  <stop offset="0.667" stop-color="#139eae"/>
+  <stop offset="1" stop-color="#23539d"/>
+</radialGradient>
+<linearGradient id="amber" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff59a"/>
+  <stop offset="1" stop-color="#ffa02a"/>
+</linearGradient>
+</defs>
+<path d="M13 52H44C57 52 57 35 44 35H17C4 35 4 18 17 18H34" fill="none" stroke="url(#amber)" stroke-width="6"/>
+<circle cx="12" cy="51" r="10" fill="url(#mint)"/>
+<circle cx="12" cy="51" r="4.5" fill="#effffa"/>
+<g transform="translate(7.1 0) scale(.87)">
+<path d="M32 18C32 -2 61 -2 61 18C61 25 54 32 49 38Q46.5 41 44 38C39 32 32 25 32 18Z" fill="url(#red)"/>
+<circle cx="46.5" cy="17.5" r="6.4" fill="url(#paper)"/>
+<path d="M36 15Q37 10 43 8" fill="none" stroke="#ffffff7a" stroke-width="2.6"/>
+</g>
+</svg>

@@ -1,0 +1,134 @@
+.game-screen { --board-top: calc(605px - var(--board-height) / 2); }
+.hud {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    top: calc(var(--board-top) - 25px);
+    width: var(--board-width);
+    font-size: 25px;
+    z-index: 3;
+}
+.hud > * { position: absolute; white-space: nowrap; translate: 0 -50%; }
+.mines, .timer, .indicators, .mutation-count {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.mines, .timer { color: var(--gold); }
+.counter-value, .counter-digit { pointer-events: none; }
+.counter-digit { display: inline-block; width: 0.64em; text-align: center; }
+.mines { left: 0; }
+.timer { right: 5px; }
+.timer[data-icon="timer"] .icon { width: 1em; height: 1em; vertical-align: -0.17em; }
+.hud .mines > .icon, .hud .sound .icon { margin-inline: 0.12em; }
+.timer.countdown { color: var(--amber); }
+.timer.urgent { color: var(--danger); }
+@media (prefers-reduced-motion: no-preference) {
+    .timer.urgent .counter-value { animation: urgent 500ms ease-in-out infinite alternate; }
+}
+@keyframes urgent { to { text-shadow: 0 0 0.45em currentColor; } }
+.hud .game-logo {
+    left: 50%;
+    top: var(--logo-top);
+    width: var(--logo-width);
+    translate: -50% -50%;
+    pointer-events: none;
+}
+.game-logo.distorted { filter: url(#distortion); }
+.hud .status {
+    font-size: 40px;
+    left: calc(50% - 2px);
+    top: -5px;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    touch-action: manipulation;
+}
+.status.hovered .icon { filter: brightness(1.09); }
+.status:active .icon { filter: brightness(0.82); }
+@media (prefers-reduced-motion: no-preference) {
+    .status .icon { transition: scale 150ms ease-out, filter 150ms; }
+    .status.hovered .icon { scale: 1.07; }
+    .status:active .icon { scale: 0.83; transition: none; }
+    /* Restart replaces the HUD immediately. Finish the feedback on the new button. */
+    .restarted .status { animation: restart-pop 280ms ease-out; }
+}
+@keyframes restart-pop {
+    from { scale: 0.83; }
+    60% { scale: 1.05; }
+}
+.sound { left: calc(100% + 7px); top: 38px; font-size: 30px; }
+.hud .mutation-count { right: calc(100% + 9px); top: 38px; font-size: 20px; }
+.back {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1.5px solid var(--primary);
+    border-radius: 10px;
+    height: 40px;
+    width: 50px;
+    left: 0;
+    top: -70px;
+    font-size: 20px;
+    color: #ccc;
+    overflow: hidden;
+    transition: width 350ms ease-out, background 150ms;
+}
+.back span:first-child { min-width: 45px; opacity: 0.8; }
+.back .letter { opacity: 0; transition: opacity 80ms; white-space: pre; }
+.back:hover { width: 213px; background: #070b11; }
+.back:hover span { opacity: 1; }
+.indicators {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    left: calc(50% - 6px);
+    translate: -50% -50%;
+    width: calc(var(--board-width) * 2 / 3 + 140px);
+    top: calc(var(--board-top) + var(--board-height) + 20px);
+    white-space: nowrap;
+}
+.moving-count { color: #fc8181; }
+.insight-count, .teleport { color: var(--purple); }
+.magnet-count { color: var(--amber); }
+.shield-count { color: var(--blue); }
+.distortion-count { color: var(--lavender); }
+.mutation-count { color: var(--green); }
+.nomad .hud { top: 25px; width: calc(100% - 60px); }
+.nomad .status { top: 0; }
+.nomad .timer { right: 0; }
+.nomad .sound { left: auto; right: 0; top: 50px; }
+.nomad .back { top: 65px; }
+.nomad .indicators { top: 1070px; left: 50%; width: 960px; justify-content: space-evenly; }
+.tooltip {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    width: max-content;
+    max-width: 420px;
+    text-align: left;
+    visibility: hidden;
+}
+.tooltip.visible { visibility: visible; }
+.mine-value { position: relative; display: inline-block; }
+.mine-popup {
+    position: absolute;
+    left: calc(100% + 0.45em);
+    top: 50%;
+    translate: 0 -50%;
+    display: flex;
+    align-items: center;
+    gap: 0.15em;
+    font-size: 0.7em;
+    text-shadow: 0 0.08em #070912;
+    pointer-events: none;
+    color: var(--danger);
+    animation: float-up 1.2s ease-out forwards;
+}
+.mine-popup.decrease { color: var(--blue); }
+@keyframes float-up { to { transform: translateY(-1.2em); opacity: 0; } }
+.game-screen.enter { animation: appear 500ms ease-out; }
