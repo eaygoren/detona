@@ -38,8 +38,8 @@
     overflow: hidden;
     box-shadow: 0 1px #424966;
 }
-.stamina-track::before, .stamina-track::after, .stamina-track > span { content: ''; position: absolute; inset: 0; }
-.stamina-track::before {
+.stamina-track::after, .stamina-track > span { content: ''; position: absolute; inset: 0; }
+.stamina-fill {
     width: var(--energy);
     border-radius: inherit;
     background: linear-gradient(90deg, #ff9e29, #ffdc58);

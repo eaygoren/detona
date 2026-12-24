@@ -71,10 +71,10 @@
 .shield { background: #1a3a5c; }
 .magnet { background: #747854; }
 .marked { box-shadow: inset 0 0 0 1.5px #f6ad55cc; font-size: calc(var(--inner) * 0.5); }
-.tunnel1 { --portal: #00bfff; }
-.tunnel2 { --portal: #ff6b35; }
-.tunnel3 { --portal: #ce94ff; }
-.tunnel4 { --portal: #81ee79; }
+.tunnel1 { --portal: #00bfff; --portal-light: #72efff; }
+.tunnel2 { --portal: #ff6b35; --portal-light: #ffac49; }
+.tunnel3 { --portal: #ce94ff; --portal-light: #f0c1ff; }
+.tunnel4 { --portal: #81ee79; --portal-light: #cfff88; }
 :is(.tunnel1, .tunnel2, .tunnel3, .tunnel4)::before {
     content: '';
     width: 63%;

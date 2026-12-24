@@ -4,10 +4,9 @@ import { MUTATION_START } from '../../game/mechanics/MutationZone';
 import { CRYSTAL_GAIN } from '../../game/nomad/Supplies';
 import { element, setCounter } from '../dom';
 import { icon } from '../icon';
-import { angles } from './ExpeditionPanel';
 import { hudHints } from './hints';
 import { StaminaMeter } from './StaminaMeter';
-import { nomadTitle, type NomadSlots } from './NomadPanels';
+import { nomadTitle, pointWind, type NomadSlots } from './NomadPanels';
 
 function panel(name: string) {
     const node = element('section', 'nomad-panel');
@@ -94,7 +93,7 @@ export class NomadDesktop {
         const { board } = this;
         const { config, mutationZone } = board;
         const { supplies, charges, wind } = board.nomad!;
-        this.meter.update();
+        this.meter.update(board.status === 'playing');
         setCounter(this.teleports, `${charges}/${config.teleports}`);
         setCounter(this.crystals, `${supplies.collected}/${supplies.total}`);
         setCounter(this.shields, `${board.collectedShields}/${config.shields}`);
@@ -112,11 +111,8 @@ export class NomadDesktop {
             return;
         }
         if (this.direction.textContent !== direction) {
-            if (this.direction.textContent && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                this.wind.image.animate([{ scale: 1 }, { scale: 1.24 }, { scale: 1 }], 420);
-            }
             this.direction.textContent = direction;
-            this.wind.image.style.rotate = angles[direction] + 'deg';
+            pointWind(this.wind.image, direction);
         }
         countdown(this.wind.value, remaining, 'turn');
     }

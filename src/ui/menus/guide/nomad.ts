@@ -4,7 +4,7 @@ import { TRAIL_LENGTH } from '../../../game/modes/NomadMode';
 import { SIGHT_RADIUS } from '../../../game/nomad/Exploration';
 import { CAMP_COST, CAMP_GAIN, CAMP_RESERVE, CRYSTAL_GAIN } from '../../../game/nomad/Supplies';
 import { stepCost } from '../../../game/nomad/Wind';
-import { MAX_ZOOM } from '../../board/NomadFraming';
+import { desktopZoom, MAX_ZOOM } from '../../board/NomadFraming';
 import * as examples from './examples/nomad';
 import type { GuideGroup } from './topics';
 
@@ -83,11 +83,17 @@ const movement: GuideGroup = {
             examples: examples.zoom,
             summary: 'Zoom in to inspect clues or fit the whole board to plan a longer journey.',
             rows: [
-                ['Adjust', { desktop: 'Use the mouse wheel over the board or the − and + buttons.', touch: 'Use the − and + buttons. The first reveal adjusts zoom automatically unless you already chose a scale.' }],
+                ['Adjust', {
+                    desktop: 'Use the mouse wheel over the board or the − and + buttons.',
+                    touch: 'Use the − and + buttons. The first reveal adjusts zoom automatically unless you already chose a scale.',
+                }],
                 ['Fit', 'Select the zoom value between the buttons to see the entire board.'],
                 ['Range', `Zoom reaches ${MAX_ZOOM}×. Your explorer stays in view while moving.`],
             ],
-            tip: 'Zooming changes the view. Walk closer to bring distant clues out of the fog.',
+            tip: {
+                desktop: `The first reveal zooms to ${desktopZoom('large', true)}× on Hard and ${desktopZoom('massive', true)}× on Nightmare unless you already chose a zoom or Fit.`,
+                touch: 'Zooming changes the view. Walk closer to bring distant clues out of the fog.',
+            },
         },
     ],
 };

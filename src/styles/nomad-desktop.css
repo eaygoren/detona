@@ -87,9 +87,6 @@
 .nomad-stat .count-unit { display: inline-block; font-size: inherit; white-space: pre; width: 3em; }
 .nomad-stat[data-stat="dna"] .count-unit { width: 3.4em; }
 .nomad-stat[data-stat="wind"] > span small:not(:empty) { display: block; margin-top: .2em; color: #b2bedb; }
-@media (prefers-reduced-motion: no-preference) {
-    .nomad-stat[data-stat="wind"] .icon { transition: rotate 300ms ease-out; }
-}
 
 /* Expedition and route preview */
 .nomad-stat[data-stat="lightning"] { --accent: #ffcc54; flex: 0 0 calc(43 * var(--unit)); }

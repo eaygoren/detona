@@ -92,6 +92,7 @@ export class NomadControls {
     }
 
     get targeting() { return this.selected === 'teleport'; }
+    get meter() { return this.panels!.meter; }
     get confirming() { return this.dialog.open || this.kit.open || !!this.ending?.active; }
 
     finish(report: ExpeditionReport, unlocked: readonly AchievementMeta[]) {
@@ -173,8 +174,10 @@ export class NomadControls {
         const messages: string[] = [];
         if (outcome.result === 'noStamina') {
             messages.push('Not enough stamina');
-            this.panels?.meter.track.animate([{ opacity: .3 }, { opacity: 1 }],
-                { duration: 150, iterations: 4, direction: 'alternate' });
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                this.meter.track.animate([{ opacity: .3 }, { opacity: 1 }],
+                    { duration: 150, iterations: 4, direction: 'alternate' });
+            }
         }
         if (outcome.result === 'nomadCamp') messages.push(`Campfire · −${CAMP_COST} stamina · +1 sight`);
         if (outcome.crystals) messages.push(outcome.crystals === 1 ? 'Crystal' : `${outcome.crystals} crystals`);

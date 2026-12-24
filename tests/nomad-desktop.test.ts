@@ -1,8 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { NOMAD_PRESETS } from '../src/config/presets';
-import { frameBoard, MAX_ZOOM, nextZoom, TILE_GAP } from '../src/ui/board/NomadFraming';
+import { desktopZoom, frameBoard, MAX_ZOOM, nextZoom, TILE_GAP } from '../src/ui/board/NomadFraming';
 
 describe('Nomad desktop camera', () => {
+    it('starts fitted and zooms only Hard and Nightmare on the first reveal', () => {
+        for (const { preset } of Object.values(NOMAD_PRESETS)) {
+            expect(desktopZoom(preset, false)).toBe(1);
+        }
+        expect(desktopZoom('small', true)).toBe(1);
+        expect(desktopZoom('medium', true)).toBe(1);
+        expect(desktopZoom('large', true)).toBe(1.4);
+        expect(desktopZoom('massive', true)).toBe(2.2);
+    });
+
+    it('keeps explicit Fit and manual zoom choices across the first reveal', () => {
+        for (const zoom of [1, 1.2, 2.6]) {
+            expect(desktopZoom('massive', false, zoom)).toBe(zoom);
+            expect(desktopZoom('massive', true, zoom)).toBe(zoom);
+        }
+    });
+
     for (const { cols, preset } of Object.values(NOMAD_PRESETS)) {
         const size = cols * 40;
 
@@ -16,7 +33,7 @@ describe('Nomad desktop camera', () => {
         });
 
         it(`keeps the ${preset} minimap and viewport aligned at every edge`, () => {
-            for (const zoom of [1.2, 1.6, MAX_ZOOM]) {
+            for (const zoom of [1.2, 1.4, 1.6, 2.2, MAX_ZOOM]) {
                 for (const x of [20, size / 2, size - 20]) {
                     const frame = frameBoard({ x, y: size - x }, size, 700, zoom);
                     const extent = (size + TILE_GAP) * frame.scale;

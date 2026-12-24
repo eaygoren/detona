@@ -143,7 +143,7 @@ export class Board extends Grid {
             if (this.cells[ny][nx].state === CellState.Hidden) hidden++;
         });
         const required = cell.fuzzy && !cell.mutated ? fuzzyNumber(cell) : cell.adjacentMines;
-        return flags === required && (!this.nomad || hidden > 0);
+        return flags === required && hidden > 0;
     }
 
     chordReveal(x: number, y: number): ResultType {

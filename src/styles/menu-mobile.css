@@ -1,11 +1,11 @@
 /* Mobile menus use the device viewport. */
 #app:has(> .mobile-menu) {
+    --toast-width: calc(100vw - 40px);
     inset: 0;
     width: 100%;
     height: 100%;
     transform: none;
 }
-#app:has(> .mobile-menu) .toast { max-width: calc(100vw - 40px); }
 
 .mobile-menu {
     --menu-inset-block: 5dvh;

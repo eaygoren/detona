@@ -8,6 +8,8 @@
     "build": "tsc && vite build",
     "test": "vitest run",
     "test:guide": "npm run build && node --test tests/browser/guide.mjs",
+    "test:qa": "node tests/browser/qa/run.mjs",
+    "test:qa:tauri": "node tests/browser/qa/tauri.mjs",
     "balance:nomad": "vitest run tests/nomad-balance.test.ts --mode balance",
     "dev": "vite",
     "sync:version": "node scripts/sync-version.mjs",

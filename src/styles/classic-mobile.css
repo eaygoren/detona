@@ -148,8 +148,11 @@
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' d='M3 8V5Q3 3 5 3H8M16 3H19Q21 3 21 5V8M21 16V19Q21 21 19 21H16M8 21H5Q3 21 3 19V16M9.5 12H14.5M12 9.5V14.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .mobile-classic .tooltip { max-width: min(var(--width), 25em); font-size: 0.9em; }
-#app:has(.mobile-classic) #notifications { top: var(--pad-top); right: var(--gutter); }
-#app:has(.mobile-classic) .toast { max-width: var(--width); }
+#app:has(.mobile-classic) {
+    --notifications-top: var(--pad-top);
+    --notifications-right: var(--gutter);
+    --toast-width: var(--width);
+}
 
 /* Use a row of icons on phones when vertical space is limited. */
 @media (orientation: portrait) and (max-height: 740px), (max-width: 349px),

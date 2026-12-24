@@ -17,6 +17,7 @@
 @import './nomad-mobile.css';
 @import './nomad-portrait.css' (orientation: portrait);
 @import './nomad-landscape.css' (orientation: landscape);
+@import './nomad-feedback.css';
 @import './nomad-summary.css';
 @import './classic-mobile.css';
 @import './classic-portrait.css' (orientation: portrait);
@@ -108,17 +109,20 @@ body:has(.splash) { background: black; }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 
 #screen { isolation: isolate; }
+/* Keep :has() on the app itself. A descendant selector here invalidates the
+   entire board every time a particle or a counter digit enters the DOM. */
 #notifications {
     position: absolute;
     z-index: 1;
-    right: 20px;
-    top: 20px;
+    right: var(--notifications-right, 20px);
+    top: var(--notifications-top, 20px);
     display: grid;
     gap: 12px;
     pointer-events: none;
 }
 .toast {
     width: 360px;
+    max-width: var(--toast-width, none);
     background: var(--surface);
     border: 2px solid var(--border);
     border-radius: 10px;

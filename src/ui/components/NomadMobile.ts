@@ -4,9 +4,8 @@ import { MUTATION_START } from '../../game/mechanics/MutationZone';
 import { CRYSTAL_GAIN } from '../../game/nomad/Supplies';
 import { element, setCounter } from '../dom';
 import { icon } from '../icon';
-import { angles } from './ExpeditionPanel';
 import { hudHints } from './hints';
-import { nomadTitle, type NomadSlots } from './NomadPanels';
+import { nomadTitle, pointWind, type NomadSlots } from './NomadPanels';
 import { StaminaMeter } from './StaminaMeter';
 import { composeLandscape } from './NomadLandscape';
 import { composePortrait } from './NomadPortrait';
@@ -65,7 +64,7 @@ export class NomadMobile {
         const mode = board.nomad!;
         const hints = hudHints(board.config.movingMines, true);
         const stamina = indicator('lightning', 'Stamina');
-        stamina.value.before('Stamina');
+        stamina.value.before(element('span', 'stamina-label', 'Stamina'));
         stamina.button.dataset.hint = hints.stamina;
         this.meter = new StaminaMeter(mode, stamina.value, slots.summary, orientation === 'landscape');
         this.meter.strip.append(slots.feedback);
@@ -102,7 +101,7 @@ export class NomadMobile {
         const { board } = this;
         const { config, mutationZone } = board;
         const { wind, supplies, charges } = board.nomad!;
-        this.meter.update();
+        this.meter.update(board.status === 'playing');
         setCounter(this.insight, board.insightCharges);
         setCounter(this.teleport, charges);
         setCounter(this.crystal.value, `${supplies.collected}/${supplies.total}`);
@@ -113,7 +112,7 @@ export class NomadMobile {
             : config.mutationZone ? Math.max(0, MUTATION_START - board.moveCount) : 'Off');
         const landscape = this.orientation === 'landscape';
         this.direction.textContent = wind.direction ?? (wind.interval || landscape ? 'Wind' : 'Wind off');
-        this.wind.image.style.rotate = (wind.direction ? angles[wind.direction] : 0) + 'deg';
+        pointWind(this.wind.image, wind.direction);
         setCounter(this.wind.value, wind.direction
             ? `${landscape ? '' : '· '}${wind.remaining} turn${wind.remaining === 1 ? '' : 's'}`
             : landscape ? (wind.interval ? '–' : 'Off') : wind.interval ? '· –' : '');

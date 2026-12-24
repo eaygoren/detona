@@ -7,7 +7,7 @@ A Minesweeper variant built with HTML, CSS and TypeScript. Play in a browser or 
 - **Left click** — Reveal a cell
 - **Right click** — Toggle flag
 - **Middle click** — Use Insight (if available)
-- **Left click on numbered cell** — In Classic, open the other neighbors when the flag count matches the clue. A misplaced flag can expose a mine.
+- **Left click on a numbered cell** — In Classic, a chord opens the remaining neighbors when the flag count matches the clue. A misplaced flag can expose a mine. If all neighbors are open or flagged, the click does not count as a move.
 - **Click the emoji** — Reset the game
 
 ## Mechanics
@@ -41,7 +41,7 @@ Activated when a distortion mine is triggered.
 | Confused cell reveal | +5s |
 | Shield collected | +15s |
 | Second distortion hit | -5s |
-| Magnet collected | Pauses until next click |
+| Magnet collected | Pauses until the next valid reveal or chord |
 | Timer reaches 0 | Game over |
 
 ## Presets
@@ -84,7 +84,12 @@ Use **Reveal**, **Flag**, **Insight** and **Teleport** on the toolbar. Right-cli
 | Hard | 25×25 | 125 | 40 | 4 | 3 | 5×5 | 3 | 3 | 3 | ✓ |
 | Nightmare | 40×40 | 320 | 60 | 3 | 4 | 6×6 | 4 | 4 | 4 | ✓ |
 
-Mobile starts with the whole board visible. After the first reveal, Easy stays at 1×, Normal zooms to 1.6×, Hard to 2.4× and Nightmare to 3.4×. Choosing a zoom or tapping Fit overrides the automatic zoom.
+Nomad starts with the whole board visible at 1×. After the first reveal, the camera follows your explorer at the zoom shown below. Choosing a zoom or selecting **Fit** before the first reveal overrides the automatic zoom. Select the zoom value between **−** and **+** to fit the whole board again.
+
+| Device | Easy | Normal | Hard | Nightmare |
+| --- | --- | --- | --- | --- |
+| Desktop | 1× | 1× | 1.4× | 2.2× |
+| Mobile | 1× | 1.6× | 2.4× | 3.4× |
 
 #### Expedition kit
 

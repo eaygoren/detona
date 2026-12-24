@@ -16,7 +16,7 @@ export const general: GuideGroup = {
                 ['Insight', { desktop: 'Middle-click a covered cell for a safe check.', touch: 'Choose Insight, then tap a covered cell for a safe check.' }],
                 ['Chord', 'Match the flags to the clue. In Classic, select the number. In Nomad, stand on it and use Chord.'],
             ],
-            tip: 'Check your flags before a chord. The right count can still hide a mistake.',
+            tip: 'A misplaced flag can expose a mine. If all neighbors are open or flagged, a chord doesn’t count as a move.',
         },
         {
             title: 'Moving Mines', icon: 'board-mine',

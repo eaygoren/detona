@@ -3,8 +3,17 @@ import { CellState, type GameConfig, type Position, type Random, type ResultType
 import { Board } from './board/Board';
 import { GameTimer } from './GameTimer';
 import type { ExpeditionReport } from './nomad/ExpeditionStats';
+import type { Pickup } from './modes/NomadMode';
 
 export type Action = 'open' | 'flag' | 'insight' | 'teleport' | 'chord' | 'camp';
+export interface EnergyChange {
+    before: number;
+    spent: number;
+    gain: number;
+    pickups: Pickup[];
+    chord: Position[];
+}
+
 export interface Outcome {
     result: ResultType | 'flag' | 'timeout';
     path?: Position[];
@@ -13,6 +22,7 @@ export interface Outcome {
     recovered?: number;
     crystals?: number;
     windChanged?: boolean;
+    energy?: EnergyChange;
     expedition?: ExpeditionReport;
 }
 
@@ -39,6 +49,14 @@ export class GameEngine {
         const mode = this.board.nomad;
         if (!mode) return this.resolve(action, target);
         const { collected, restored } = mode.supplies;
+        const before = mode.stamina;
+        const chord: Position[] = [];
+        if (action === 'chord' || (action === 'open' && mode.standingAt(target.x, target.y))) {
+            this.board.forEachNeighbor(target.x, target.y, (x, y) => {
+                if (this.board.cells[y][x].state === CellState.Hidden) chord.push({ x, y });
+            });
+        }
+        const refunded = mode.stats.chordEnergy;
         const direction = mode.wind.direction;
         const outcome = this.resolve(action, target);
         if (!outcome) return null;
@@ -48,6 +66,16 @@ export class GameEngine {
         }
         if (collected !== mode.supplies.collected) outcome.crystals = mode.supplies.collected - collected;
         if (restored !== mode.supplies.restored) outcome.recovered = mode.supplies.restored - restored;
+        // Use committed gains, including capped Chord refunds. A net zero can still mean both a cost and a pickup.
+        const refund = mode.stats.chordEnergy - refunded;
+        const gain = (outcome.recovered ?? 0) + refund;
+        const spent = before + gain - mode.stamina;
+        if (spent || gain || outcome.crystals) {
+            outcome.energy = {
+                before, spent, gain, pickups: mode.takePickups(),
+                chord: refund ? chord.filter(({ x, y }) => this.board.cells[y][x].state === CellState.Revealed) : [],
+            };
+        }
         if (outcome.crystals || outcome.recovered) {
             const { collected: crystals, total, campEnergy } = mode.supplies;
             this.events.emit('nomadPickup', { crystals, total, campEnergy });
@@ -93,11 +121,11 @@ export class GameEngine {
         const previousRadius = board.mutationZone?.radius;
         const mines = board.mineCount;
         const insight = action === 'insight';
-        if (!insight) timer.resume();
         const result = insight ? board.insightReveal(x, y)
             : revealed ? board.chordReveal(x, y) : board.reveal(x, y);
         if (result === 'already' || result === 'tooFar') return null;
 
+        if (!insight) timer.resume();
         timer.start();
         timer.apply(result, cell.confused);
         if (insight) this.events.emit('insightUsed', undefined);

@@ -40,7 +40,29 @@ Flags belong to cells. Classic mine movement and Insight placement consider both
 
 `bindNomadLayout` applies the input and orientation classes before measuring the viewport. `NomadDesktop` and `NomadMobile` reuse the round's map, zoom buttons, expedition kit and route summary. Each layout returns these nodes to the scene on removal. `NomadMobile` owns touch counters, hints and badges. `composePortrait` and `composeLandscape` arrange them around the board. Shared board and meter styles live in `nomad-panels.css`, touch styles in `nomad-mobile.css` and placement in each layout's stylesheet.
 
-`StaminaMeter` reads the same walk plan as the overlay. Portrait shows projected stamina in the route summary. Landscape shows it beside the current stamina in the left panel. `Camera` animates the focus point in board coordinates. All layouts use `frameBoard` to fit the square including the leading tile gap, clamp zoom at the edges and provide matching minimap bounds. Mobile starts at 1× and uses the preset's `mobileZoom` after the first reveal unless the player chose a zoom. Rotation preserves that choice for the round. Resizing reprojects the focus point without interrupting a walk.
+`StaminaMeter` reads the same walk plan as the overlay. Portrait shows projected stamina in the route summary. Landscape shows it beside the current stamina in the left panel.
+
+`NomadFeedback` passes the fill animation returned by `Burst.animate` to `StaminaMeter.trackFill`. A new route preview cancels only that fill so the forecast starts at the committed stamina value. Finishing or cancelling an older animation leaves its replacement intact. The preview never needs to query the DOM for active animations.
+
+`RouteSummary` edits changing text in place. `RoutePreview` keeps one target marker and reuses line elements until the preview clears. This avoids invalidating the board's styles on each change of route length. Equal forecasts can still have different destinations, so the route and minimap always follow the current target.
+
+`NomadNavigation` prevents the default action of a cancelable `touchmove` while handling a route drag on the grid. This keeps a fast swipe from swallowing the next tap. The map continues to use a single click handler and respects the movement lock.
+
+`GameEngine.act` reports committed stamina costs and gains separately in `Outcome.energy`. `NomadMode` records pickups in route order, including crystals collected at full capacity. Chord returns the actual refund and the neighboring cells it opened. The counter shows the final value immediately.
+
+`NomadFeedback` plays pickups at intermediate steps of `Camera.walk` and at the destination after rendering. It mounts the signed amounts, measures the HUD, viewport and source cells together, then starts animations. Each arrival samples the current camera transform. A layout change can replace the meter.
+
+`NomadParticles` anchors sparks to the cell, wind to the viewport and energy transfers to the active meter. It shares normalized curves across rounds. The first reveal schedules idle preparation of the current round's detached particles. An early pickup can run synchronously. `ParticlePool` limits retained nodes and allows temporary overflow. `Burst` releases each node once, including when resize, round disposal or reduced motion cancels an animation before its finish event. Effects leave input timing unchanged. With reduced motion the live values, wind direction and low stamina color remain visible.
+
+Keep notification sizing on `#app` as CSS custom properties. Selectors like `#app:has(...) .toast` caused Chrome to recalculate styles for the whole board on particle insertion and removal. The feedback browser suite checks overlapping bursts, reuse and cancellation on desktop and touch.
+
+`Camera` animates the focus point in board coordinates. All layouts use `frameBoard` to fit the square including the leading tile gap, clamp zoom at the edges and provide matching minimap bounds. The board starts at 1×. On the first reveal, `desktopZoom` and `mobileZoom` apply the relevant preset unless the player already chose a zoom or Fit. Desktop zooms in over 450 ms on Hard and Nightmare, or immediately with reduced motion. Mobile applies its own scale immediately. Manual choices are separate for desktop and mobile and survive rotation. Resizing reprojects the focus point without interrupting a walk.
+
+`NomadAvatar` draws the explorer inside the camera's position marker. The board imports the local `nomad.svg` as markup to move individual parts. Menus still use the static icon. The first reveal anchors the marker immediately. `NomadLanding` lowers the explorer for 168 ms and animates dust and recovery for another 152 ms while the camera follows its own timeline. A new movement can interrupt the landing. A subsequent move to a newly opened cell triggers a 200 ms hop, and a walk follows the existing route timeline. The avatar's pose never commits a move or releases the input lock. Its GSAP ticker stops on round disposal, at rest after game over, or when reduced motion is enabled.
+
+`animateWarp` runs after the engine commits a teleport or tunnel crossing. At 108 ms into Teleport or 150 ms into Tunnel, the explorer disappears, the camera snaps to the destination and the controller renders the board there. Input unlocks at 300 ms or 450 ms respectively. Two temporary canvases anchor the light effects to the endpoint cells. Round disposal and reduced motion clear the effects. Reduced motion keeps the same input timing.
+
+During a walk, `placeAvatar` centers the 37 px explorer at every step. At the last step it checks the destination cell after pickups. A remaining clue, tunnel, camp, shield or magnet moves the explorer to the corner at 24 px. The 100 ms size change starts at physical arrival and never delays input. If a short walk goes straight into a tunnel, the spiral picks up the current size and position at the entrance. The exit is rendered at the normal crossing time.
 
 ## Nomad round summary
 

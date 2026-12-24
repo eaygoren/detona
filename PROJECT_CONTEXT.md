@@ -1,6 +1,6 @@
 # Detona | Proje bağlamı ve devam notları
 
-**Son güncelleme** 23 Aralık 2026 · **Sürüm** 0.0.2 · **Dal** `prototype`
+**Son güncelleme** 24 Aralık 2026 · **Sürüm** 0.0.2 · **Dal** `prototype`
 
 ## 1. Yeni konuşmada ilk okunacak bölüm
 
@@ -8,22 +8,22 @@ Detona, HTML, CSS ve TypeScript ile geliştirilen, tarayıcıda ve Tauri masaüs
 
 | Konu | Son durum |
 | --- | --- |
-| Son tamamlanan iş | `6.4.4.4.6.5` ile How to Play örneklerinin kalite kontrolü ve kalıcı tarayıcı testleri tamamlandı. |
-| En son kullanıcı kararı | `6.4.4.5` oyun içi ipuçları [TODO'ya](docs/TODO.md) eklendi ve ertelendi. Oyuna veya Settings'e eklenmedi. |
-| Sıradaki görüşme adayı | `6.4.5` Nomad kamera ve görsel iyileştirmeler. Önce kapsamı konuş. Önerilen yakınlaştırma değerleri ve efektler henüz onaylanmadı. |
-| Diğer açık işler | `6.3` ileri mekanikler ve `6.4.2` kalıcı istatistikler ertelendi. `6.4.6` genel performans ve regresyon kontrolü eski yol haritasındaki son öneri. |
+| Son tamamlanan iş | `6.4.6.5.2.1` birleşik efektlerin ilk çizim maliyeti analiz edildi. [Ölçüm ve karşılaştırma](docs/performance.md). |
+| En son kullanıcı kararı | GPU analizinden çıkan dört işi [TODO'ya](docs/TODO.md) ekle ve mevcut çalışmayı `prototype` dalında paylaş. Yeni optimizasyonlar henüz uygulanmadı. |
+| Sıradaki görüşme adayı | Enerji çubuğu ve rüzgâr okunun parlamasını aynı görünümle nasıl hızlandırabileceğimizi konuş. İlk kamp başarımı bildirimini ve kamp simgesini ayrı değerlendir. |
+| Diğer açık işler | `6.3` ileri mekanikler, `6.4.2` kalıcı istatistikler ve `6.4.4.5` oyun içi ipuçları [TODO'da](docs/TODO.md) ertelendi. |
 | Aktif geliştirme | Bu belgenin yazıldığı anda uygulanması onaylanmış, yarım kalmış bir özellik yok. Yeni kullanıcı mesajı öncelikli. |
 
-**Git durumu önemli.** Belge hazırlanırken `prototype` ve `master` aynı `4aa1676` commit'ini gösteriyordu. HTML/CSS/TS geçişi ve devamındaki çalışmalar çalışma dizininde. Eski Pixi dosyaları silinmiş, yeni kaynakların, varlıkların ve testlerin önemli bölümü henüz Git'e eklenmemiş durumda. Yalnızca `git diff` veya eski commit'e bakmak güncel projeyi göstermez.
+**Çalışma ağacı.** Geliştirme `prototype` dalında sürüyor. `master` ayrı bir çalışma ağacında.
 
-1. Aynı çalışma klasörünü aç. Windows'taki mevcut konum `C:\Users\MSI\Documents\Repository\detona`. `git status --short --branch` ile dalı ve izlenmeyen dosyaları kontrol et.
+1. `git worktree list` ile `prototype` çalışma ağacını bul. Bu ölçümde klasörün adı `detona-prototype`. `git status --short --branch` ile dalı ve izlenmeyen dosyaları kontrol et.
 2. [Giriş dosyasını](src/main.ts), [paket komutlarını](package.json) ve çalışacağın özelliğin kaynaklarını diskten oku. Yeni dosyalar görünmüyorsa önce doğru çalışma kopyasında olduğunu doğrula.
 3. Mevcut değişiklikleri koru. Eski konuşmadaki discard isteği, `prototype` dalını oluştururken yapılan tek seferlik bir işlemdi. Yeni bir talimat olmadan `git clean`, `reset --hard` veya toplu geri alma yapma.
 4. Yeni bir klasöre veya bilgisayara geçilecekse izlenmeyen dosyaların da taşındığını doğrula. Bu belge çalışma kopyasının yedeği değildir.
 
 **Yeni sohbete yapıştırılabilecek mesaj**
 
-> Kanka, önce kökteki PROJECT_CONTEXT.md'yi, docs/TODO.md'yi ve ilgili güncel kodu oku. Mevcut değişiklikleri koru. 6.4.4.5'i ertelemiştik. Şimdi 6.4.5 için Nomad kamera ve görsel iyileştirmelerini konuşalım. Önce mevcut davranışı ve önerilerini anlat, henüz kodu değiştirme. Classic ve Nomad oyun kurallarını koruyalım.
+> Kanka, önce PROJECT_CONTEXT.md ve docs/performance.md dosyalarını oku. `prototype` üzerindeki mevcut değişiklikleri koru. 6.4.6.5.2.1'deki GPU analizinin sonuçlarını ve görsel kaliteyi koruyacak sonraki adımı konuşalım. Henüz oyun kodunu değiştirme.
 
 ## 2. Kullanıcıyla çalışma biçimi
 
@@ -44,6 +44,9 @@ Ana kaynaklar [README](README.md), [mimari rehberi](docs/architecture.md), [TODO
 | `npm test` | Vitest ile oyun, arayüz yardımcıları ve veri kuralları. |
 | `npm run build` | TypeScript kontrolü ve `dist/` üretim çıktısı. |
 | `npm run test:guide` | Üretim derlemesi ve dört How to Play tarayıcı testi. Ayrı bir geçici yerel port kullanır. |
+| `npm run test:qa` | [Tarayıcı kontrolleri](tests/browser/qa/run.mjs). Tek bölüm için örneğin `npm run test:qa -- performance`. |
+| `npm run test:qa -- gpu` | [GPU analizi](tests/browser/qa/gpu.mjs) her koşulu yeni bir Chrome sürecinde karşılaştırır. Varsayılan test turundan ayrı çalışır. |
+| `npm run test:qa:tauri` | Windows'ta ayrı profille gizli Tauri release penceresinde iki modun Nightmare kontrolü. |
 | `npm run balance:nomad` | 40.000 tahta ve 800 simülasyon içeren kapsamlı denge ölçümü. |
 | `npm run tauri:dev` | Masaüstü geliştirme. Kendi Vite sunucusunu başlattığı için 8081'i kullanan mevcut sunucuyla çakışabilir. |
 | `npm run tauri:build` | Masaüstü derlemesi ve Windows paketleme. Çıktılar `releases/` altında. |
@@ -100,7 +103,7 @@ Sayısal değerlerin kaynağı [presets.ts](src/config/presets.ts). Arayüz sır
 | Nightmare | 50×50 | 500 | 5 | 5 | 5 / 5 / 5 |
 
 - **Bayrak kareye aittir.** [MovingMines](src/game/mechanics/MovingMines.ts) uygun bir mayını bayraklı kareden çıkarabilir veya bayrağın altına taşıyabilir. Insight bayrağı da buna dahildir. Hareket bütçesi üst sınırdır. Uygun adaylar ve hedefler sınırlı olabilir. Distortion ve mıknatısla işaretli mayınlar sabit kalır.
-- Hareket gerçekleşince ipuçları güncellenir. Bayrak koymak mayın hareketi başlatmaz. Chord bayrak sayısı eşleşince kalan komşuları açabilir. Yanlış bayrak yüzünden mayın açılması bilinçli bir risktir. Otomatik doğrulama ekleme. Classic Insight bayraklı bir kareye de mayın ekleyebilir.
+- Hareket gerçekleşince ipuçları güncellenir. Bayrak koymak mayın hareketi başlatmaz. Chord için bayrak sayısı eşleşmeli ve en az bir kapalı, bayraksız komşu kalmalıdır. Tüm komşular açık veya bayraklıysa tıklama süre kazandırmaz, Magnet duraklamasını bozmaz, mayınları hareket ettirmez ve Mutation sayacını ilerletmez. Yanlış bayrak yüzünden mayın açılması bilinçli bir risktir. Otomatik doğrulama ekleme. Classic Insight bayraklı bir kareye de mayın ekleyebilir.
 - **Distortion** korumasız ilk isabette mayını kaldırır ve 30 saniyelik geri sayımı başlatır. Yakındaki gizli güvenli hücrelerde soru işaretleri oluşabilir. Sonraki korumasız Distortion isabeti 5 saniye düşürür. `safe` sonucunda normal hücre +3, karışmış hücre +5, kalkan toplama +15 saniye verir. Magnet saati duraklatır. Tarama saati devam ettirir. Bayrak koyma ile normal açma girişimi aynı davranmaz. Süre sıfırlandığında kalkan kurtarmaz. [SpecialCells](src/game/mechanics/SpecialCells.ts) ve [GameTimer](src/game/GameTimer.ts) esas alınır.
 - Masaüstünde sol tık Reveal, sağ tık Flag, orta tık Insight. Açık numaraya tıklama Chord için kullanılır. Nightmare'da tekerlekle 1–4× zoom, Space + sürüklemeyle kaydırma, 0 ile sığdırma var. [ClassicZoom](src/ui/board/ClassicZoom.ts) Nomad kamerasından ayrıdır.
 - Mobilde Reveal / Flag / Insight araçları, Reveal modunda kapalı hücrede uzun basarak bayrak, iki parmakla zoom ve sürükleme var. Başlangıç zoom'u Easy ve Normal 1×, Hard 2×, Nightmare 5×. Mobil üst sınır 8×.
@@ -132,7 +135,7 @@ Sayısal değerlerin kaynağı [presets.ts](src/config/presets.ts). Arayüz sır
 - [Wind](src/game/nomad/Wind.ts) yönünde adım 0, ters yönde 2, yanda ve çaprazda 1 stamina tutar. İz dönüşü daima ücretsizdir. Tüm yürüyüş boyunca aynı rüzgâr yönü kullanılır ve bir tur sayılır. Bayrak, geçersiz giriş ve yetersiz enerji rüzgârı ilerletmez. Wind ve Mutation farklı sayaçlardır.
 - [Exploration](src/game/nomad/Exploration.ts) ilk 3 halkayı net, sonraki 2 halkayı giderek soluk çizer. Uzak keşfedilmiş hücreler silüet olarak kalır. Kamera, rota önizleme ve Dev Mode kalıcı keşif üretmez. [MapRenderer](src/ui/board/MapRenderer.ts) iki harita boyutunda aynı görüş verisini kullanır.
 - Masaüstünde açık hedef üzerinde beklemek, mobilde Reveal ile açık hedefi basılı tutup kaydırmak rota önizlemesi verir. Tahta dışında bırakmak iptal eder. [RoutePreview](src/ui/board/RoutePreview.ts) adımları turkuaz, altın ve turuncuyla gösterir. Kırmızı erişilemeyen yolu, turuncu hedef çizgisi son enerji uyarısını belirtir.
-- [Camera](src/ui/board/Camera.ts) ve [NomadFraming](src/ui/board/NomadFraming.ts) odak, zoom ve mini harita çerçevesini birlikte hesaplar. **Mevcut desktop otomatik başlangıç değeri tüm zorluklarda 1×.** Mobil açılış 1×, kullanıcı önceden seçim yapmadıysa ilk reveal sonrasında sırasıyla 1× / 1.6× / 2.4× / 3.4×. Üst sınır 3.5×. Yön değişiminde manuel mobil seçim korunur. Tahtayı inceleme kamerası gerçek avatar konumundan ayrıdır.
+- [Camera](src/ui/board/Camera.ts) ve [NomadFraming](src/ui/board/NomadFraming.ts) odak, zoom ve mini harita çerçevesini birlikte hesaplar. Tahta 1× açılır. İlk hücre açıldığında Easy / Normal / Hard / Nightmare için masaüstünde 1× / 1× / 1.4× / 2.2×, mobilde 1× / 1.6× / 2.4× / 3.4× kullanılır. Önceden seçilen zoom veya Fit (1×) otomatik ayarın önüne geçer. Üst sınır 3.5×. Yön değişiminde manuel mobil seçim korunur. Tahtayı inceleme kamerası gerçek avatar konumundan ayrıdır.
 
 ## 6. Görsel dil ve yerleşim kararları
 
@@ -195,18 +198,41 @@ Sayısal değerlerin kaynağı [presets.ts](src/config/presets.ts). Arayüz sır
 | 6.4.4.4.1–5 | Tamamlandı | Örnek oynatıcı, tüm General ve Nomad konularının tahta senaryoları. |
 | 6.4.4.4.6.1–5 | Tamamlandı | Hareket ve efektler, anlamlı renkler, oynatıcı, içerik denetimi, responsive ve teknik testler. |
 | 6.4.4.5 | Ertelendi | Nomad oyun içi ipuçları. Son karar [TODO'daki beş alt madde](docs/TODO.md). |
-| 6.4.5 | Görüşme önerisi | Nomad kamera ve görsel geri bildirimler. |
-| 6.4.6 | Görüşme önerisi | Genel performans ve regresyon kontrolleri. |
+| 6.4.5.1 | Tamamlandı | Nomad masaüstünde ilk hücre açıldığında otomatik yakınlaştırma. |
+| 6.4.5.2.1–2 | Tamamlandı | Idle, Walking ve Reveal. Yürüyüşte tam boy avatar ve hedefte boyut geçişi. |
+| 6.4.5.2.3 | Tamamlandı | Teleport ve Tunnel. |
+| 6.4.5.2.4 | Tamamlandı | İlk yerleşme. |
+| 6.4.5.3 | Tamamlandı | Kristal, kamp, enerji değişimi, rüzgâr ve kritik enerji efektleri. |
+| 6.4.6.1–4 | Testler çalıştırıldı | [Performans, regresyon, stres ve ekran uyumluluğu sonuçları](docs/performance.md). |
+| 6.4.6.5.1 | İlk iki optimizasyon tamamlandı | Enerji çubuğu aktif dolumu takip ediyor. Rota özeti ve çizgileri mevcut öğeleri kullanıyor. Girdi sıklığı değişmedi. |
+| 6.4.6.5.2 | Dört optimizasyon uygulandı | Parçacık havuzları, toplu yerleşim ölçümü, ortak animasyon eğrileri ve boş zamanda hazırlık. İlk masaüstü geçişinde 200,2 ms'lik kare görüldü. |
+| 6.4.6.5.2.1 | Analiz tamamlandı | İlk kamp başarımı, kamp simgesi ve varıştaki gölge filtreleri ayrı incelendi. Yalnızca testte çubuk ve ok gölgelerini kapatınca ilk geçiş medyanı 37,93 → 48,94 FPS oldu. |
+| 6.4.6.5.2.2–5 | [TODO'ya eklendi](docs/TODO.md) | Enerji çubuğu ve rüzgâr okunun parlaması, başarım bildirimi, kamp simgesi ve son regresyon testleri. |
+| 6.4.6.5 | Kalan kapsam görüşülecek | İlk çizimi ve toplu açılışları değerlendir. Mobil mini harita için fiziksel cihaz kontrolü bekliyor. |
 
 **Numara ayrımı.** İlk rehber taslağında `6.4.4.5` cihaz kontrolleri ve testler olarak anılmıştı. Bunlar rehber çalışmaları içinde ele alındı. Son görüşmede bu numara ertelenen Contextual Hints planına verildi. `6.4.5` ayrı bir başlıktır.
 
-### 6.4.5 için görüşmeye hazır notlar
+### 6.4.5 Nomad kamerası ve görsel iyileştirmeler
 
-Önceki öneri, büyük Nomad tahtalarında ilk açılıştan sonra desktop hücrelerini daha okunur kılmak. Mevcut 1× görünümle Hard için 1.4×, Nightmare için 2.2× seçeneklerini karşılaştırmak iyi bir başlangıç. Easy ve Normal 1× kalabilir. **Bunlar tartışılacak değerler.** Kullanıcı ilk hamleden önce manuel zoom seçtiyse ne yapılacağına ve Fit davranışına birlikte karar verilmeli. Mobildeki mevcut zoom değerleri ayrı tutulmalı.
+**6.4.5.1 tamamlandı.** Masaüstünde Hard ve Nightmare için kamera ilk açılan hücreye 450 ms içinde yaklaşır. Hareket azaltma tercihinde geçiş anlıktır. Fit tekrar seçildiğinde tahta 1× görünür. Otomatik yakınlaştırma sonraki hamlelerde tekrarlanmaz. Masaüstü ve mobil zoom tercihleri tur boyunca ayrı tutulur.
+
+**6.4.5.2.1–2 tamamlandı.** [NomadAvatar](src/effects/NomadAvatar.ts) aynı [SVG](public/assets/icons/nomad.svg) içindeki ayakları, kolları, başı, gözleri, gövdeyi, atkıyı ve gölgeyi hareket ettirir. Idle sırasında ayaklar sabit kalır. Walking mevcut rota sürelerini izler. Reveal yalnızca avatar yeni açılan hücreye geçtiğinde 200 ms sürer. Üst sırada başın kesilmemesi için sıçrama daha alçaktır. Sayıların yanında avatar küçülür. Hareket azaltma tercihi bu üç animasyonu kapatır. Tur sonu ve yeniden başlatmada eski animasyon durur.
+
+**6.4.5.2.3 tamamlandı.** [NomadWarp](src/effects/NomadWarp.ts) kamera geçişini [avatar hareketleri](src/effects/WarpMotion.ts) ve [ışık efektleriyle](src/effects/WarpLights.ts) eşler. Teleport 300 ms sürer. Avatar turkuaz halkanın içinde incelir ve kamera 108. ms'de hedefe geçer. Tunnel 450 ms sürer. Avatar 150 ms'de tünele dönerek girer, diğer uçtan 208 ms'de sıçrar ve 92 ms'de dengesini bulur. Girdap tünel çiftinin rengini kullanır ve numaralı hücrede küçük simgeye hizalanır. Hareket azaltma açıkken efektler kapanır ve geçiş süreleri korunur.
+
+**6.4.5.2.4 tamamlandı.** [NomadLanding](src/effects/NomadLanding.ts) ilk hücrede 168 ms'lik inişi ve 152 ms'lik toparlanmayı hesaplar. Ayaklar yere değdiğinde altı küçük toz tanesi dağılır. Hücre çerçevesi ve gölge yerinde kalır. Üst sırada avatar kapüşon hizasından büyüyerek iner, sol kenarda atkı daha az savrulur. Yeni hareket inişi kesebilir. Hareket azaltma açıkken avatar doğrudan yerleşir.
+
+**Yürüyüş ve hücre sayıları.** [Camera](src/ui/board/Camera.ts) yürüyüş başlarken karakteri 37 px boyutunda ortalar. Küçük başlayan avatar tek adımda 44 ms, uzun yürüyüşte 65 ms içinde büyür. Ara hücrelerde boyutu değişmez. [NomadOverlay](src/ui/board/NomadOverlay.ts) hedefte sayı, tünel, kamp, kalkan veya mıknatıs kaldıysa avatarı 100 ms içinde 24 px boyutunda sağ üste alır. Boş hücrede büyük kalır. Kısa rotanın sonunda tünel geçişi varsa küçülme tünele girişle birleşir. Hareket azaltma açıkken boyut geçişleri anlıktır. [Simgeli hücrelerdeki sayılar](src/styles/nomad.css) beyaz ve 21 px boyutundadır. Sol üstteki simgeye yer bırakır ve normal hücrelerle aynı yazı tipini, kalınlığı ve gölgeyi kullanır.
 
 Önce [Camera](src/ui/board/Camera.ts), [NomadFraming](src/ui/board/NomadFraming.ts), [NomadLayout](src/ui/components/NomadLayout.ts), [GameController](src/app/GameController.ts) ve [NomadControls](src/ui/components/NomadControls.ts) dosyalarını incele. Merkez ve köşelerde ilk açılışı, yürürken yeniden boyutlandırmayı, teleport ve tünel geçişini, mini harita çerçevesini ve View Board'u kontrol et.
 
-Önceki görsel fikirler arasında kristalden stamina göstergesine giden parçacıklar, kamp tutuşması, kazanım ve harcama için yeşil / kehribar sayılar, rüzgâr değişimi ve kritik enerjide hafif nabız var. Mevcut HUD'da enerji tahmini, düşük stamina rengi, yön oku ve kısa bildirimler zaten bulunuyor. Rehberdeki kristal ve kamp efektleri örnek tahtaya özgü. Canlı oyuna hangi efektlerin uyarlanacağını önce konuş. Enerji göstergesi gerçek kazanımı kullanmalı. Örneğin kapasiteye 2 yer kaldığında kristal +2 verir.
+**6.4.5.3 tamamlandı.** [NomadFeedback](src/effects/NomadFeedback.ts) ve [NomadParticles](src/effects/NomadParticles.ts) efektleri hamle sonucuna ve yürüyüşte ziyaret edilen hücreye göre oynatır. Hareket azaltma açıkken sayılar, düşük enerji rengi ve yön bilgisi korunur. Efektler yeni bir girdi kilidi oluşturmaz.
+
+- Kristal parlayarak toplanır. Enerji kazandırdıysa turkuaz parçacıklar göstergeye ulaşır. Depoda iki birim yer kaldığında kazanım +2 olur. Dolu depoda kristal sayılır ve enerji aktarımı yapılmaz.
+- Kamp kurulduğunda ateş tutuşur, her dolumda parlar ve rezerv bitince dumanla söner.
+- `Outcome.energy` gerçek harcamayı ve kazanımı ayrı taşır. Gösterge harcamayı kehribar, kazanımı yeşil gösterir. Chord ile açılan komşulardan enerji çubuğuna yeşil parçacıklar gider. Alan darsa sayılar kısa süreliğine Stamina etiketinin yerini alır.
+- Rüzgâr değiştiğinde ok kısa yoldan döner, tahta üzerinde yeni yönde çizgiler geçer ve atkı savrulur.
+- 2–3 enerjide gösterge 1110 ms aralıkla nabız atar. Son enerjide aralık 710 ms'ye düşer. Tur bitince nabız durur.
 
 ### Ertelenen işlerin sınırları
 
@@ -216,15 +242,27 @@ Sayısal değerlerin kaynağı [presets.ts](src/config/presets.ts). Arayüz sır
 
 ## 10. Doğrulama ve devam kontrolü
 
-**23 Aralık 2026'da bu belge için yeniden çalıştırılan kontroller**
+**24 Aralık 2026'da Classic Chord, Nomad kamerası, avatar hareketleri ve görsel geri bildirimler sonrasında çalıştırılan kontroller**
 
 | Kontrol | Sonuç |
 | --- | --- |
-| `npm test` | 19 dosyada 173 test geçti. |
+| `npm test` | 21 dosyada 194 test geçti. [Keşif testleri](tests/nomad-expedition.test.ts) çoklu toplama, kapasite, harcama, kamp ve Chord kazanımını da kapsıyor. [Avatar](tests/nomad-avatar.test.ts) ve [geçiş](tests/nomad-warp.test.ts) testleri hareketleri, süreleri, hedefteki boyutu ve kısa rotadan tünele girişi kontrol ediyor. |
 | `npm run test:guide` | TypeScript ve Vite üretim derlemesi başarılı. 4 tarayıcı testi geçti. |
 | Rehber kapsamı | Her birinde 128 adım olmak üzere 2 masaüstü ve 7 dokunmatik ekran ölçüsü. Ayrıca klavye, erişilebilirlik, senaryo temizliği, yön değişimi, tekrar oynatma ve her iki modda ilk hücre açılışı. |
+| Nomad kamera | Üretim derlemesinde geçici Chrome testleriyle dört zorlukta masaüstü ve mobil zoom, merkez ve köşede ilk açılış, mini harita, hareket azaltma, manuel seçim, Fit, mobil yön değişimi, yürüyüş sırasında pencere boyutu değişimi ve teleport doğrulandı. |
+| Nomad avatar | Geçici Chrome testlerinde önizlemenin Hard tahtalarıyla bekleme, yürüyüş, dönüş, numaralı ve boş hücrelere sıçrama, hızlı giriş, mobil yön değişimi, hareket azaltma, Fit, bayrak, Insight, teleport, yeniden başlatma ve menüye dönüş kontrol edildi. |
+| Yürüyüş boyutu ve sayılar | Chrome'da tek ve çok adımlı yürüyüşler, sayılı ve boş hedefler, eşya toplama, köşeler, mobil yön değişimi, hareket azaltma ve tünele kesintisiz giriş kontrol edildi. 3,5× yakınlaştırmada tünel, kamp, kristal, kalkan ve mıknatıs üzerindeki sayılar incelendi. |
+| Teleport ve Tunnel | Üretim derlemesinde geçici Chrome testleriyle iki uçtaki efektler, kameranın doğrudan hedefe geçişi, tünele yürüyerek giriş, geri dönüş, tahta kenarları, geçiş sırasında yön değişimi, hareket azaltma, art arda giriş ve yeniden başlatma kontrol edildi. |
+| İlk yerleşme | Üretim derlemesinde geçici Chrome testleriyle merkez, dört köşe, tünel üzerinde başlangıç, erken yürüyüş ve ışınlanma, hareket azaltma ve yeniden başlatma kontrol edildi. |
+| Görsel geri bildirimler | Geçici Chrome testleriyle masaüstü ve iki mobil yönde kristal, kamp, Chord, rüzgâr, düşük enerji, hareket azaltma, ekran döndürme ve yeniden başlatma kontrol edildi. Nightmare'da 35 adımlık rotada iki kristal ve son kamp dolumu ile −35 ve +11 ayrı gösterildi. |
 
-Önceki geliştirme sırasında ayrı taramalarla 45 ekran ölçüsüne de bakıldı. Kalıcı [tarayıcı betiği](tests/browser/guide.mjs) 9 ölçü içerir. Bu tarama gerçek telefon, tablet veya Tauri paket testi yerine geçmez. Tam denge simülasyonu ve masaüstü paketlemesi bu belge için yeniden çalıştırılmadı.
+**6.4.6.1–4** · [Toplu test raporu](docs/performance.md) ilk taramayı içerir. Birim ve rehber testleri, 40.000 tahta ve 800 simülasyon, 31 ölçüde 248 oyun görünümü, oynanış, 100 yeniden başlatma ve Windows Tauri kontrolleri çalıştırıldı. Gerçek telefon ve tabletlerde doğrulama ve NSIS kurulumu yapılmadı.
+
+**6.4.6.5.1** · `npm run test:qa -- hover` kısa ve uzun rotaları üçer kez ölçer. [StaminaMeter](src/ui/components/StaminaMeter.ts) dolumu [NomadFeedback](src/effects/NomadFeedback.ts) üzerinden takip ediyor. [RoutePreview](src/ui/board/RoutePreview.ts) mevcut çizgileri kullanıyor ve [RouteSummary](src/ui/components/RouteSummary.ts) değişen metinleri yerinde güncelliyor. İkinci adımda sürekli önizleme iki rota grubunda da 59,95 FPS'ye ulaştı. 194 birim, 4 rehber ve 27 performans senaryosu geçti.
+
+**Mobil mini harita** · [NomadNavigation](src/ui/board/NomadNavigation.ts) yalnızca sürükleme sırasında iptal edilebilir `touchmove` olayının varsayılan davranışını engelliyor. Chrome dokunma emülasyonunda ilk dokunuşla açılma 10/25'ten 25/25'e çıktı. Windows Tauri ve WebView2 dokunma emülasyonu geçti. Fiziksel telefon doğrulaması bekliyor.
+
+**6.4.6.5.2** · [Efekt testi](tests/browser/qa/feedback.mjs) üst üste binen kristal, kamp, rüzgâr ve enerji animasyonlarında yeniden kullanım, fazla öğelerin bırakılması ve iptali denetliyor. [Havuzlar](src/effects/Burst.ts) turla birlikte bırakılır. Bildirim boyutlarını CSS değişkenleriyle aktar. `#app:has(...) .toast` seçicileri, parçacık eklenip çıkarıldığında tüm tahta için stil hesaplamasına yol açtı. [Raporda](docs/performance.md) aynı 27 senaryonun sonuçları ve ilk çizimde kalan GPU maliyeti var. Testler için `npm run test:qa -- performance hover feedback` kullanabilirsin.
 
 **Denge yorumu.** [Ölçüm raporunda](docs/nomad-balance.md) 40.000 üretilen tahtada erişilemeyen güvenli hücre bulunmadı. Mayınları bilen bot Nightmare'da Chord olmadan 33/100, Chord ile 100/100 tamamladı. Bu oran gerçek oyuncu kazanma olasılığı olarak yorumlanamaz. Yeni mekaniklerden sonra aynı tohumlarla ölçüm ve gerçek oyuncu testi yapılması önerildi.
 

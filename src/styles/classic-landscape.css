@@ -99,7 +99,7 @@
 }
 .mobile-actions .reveal-symbol { justify-self: center; }
 .mobile-classic .tooltip { max-width: min(25em, 65vw); }
-#app:has(.mobile-classic) .toast { max-width: min(360px, 100vw - 2 * var(--gutter)); }
+#app:has(.mobile-classic) { --toast-width: min(360px, 100vw - 2 * var(--gutter)); }
 
 @media (min-width: 800px) and (max-height: 579px) {
     .mobile-classic .classic-title {

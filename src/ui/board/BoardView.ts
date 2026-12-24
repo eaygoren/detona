@@ -1,8 +1,8 @@
 import { devModeEnabled } from '../../dev/devMode';
+import { NomadAvatar } from '../../effects/NomadAvatar';
 import type { Board } from '../../game/board/Board';
 import type { GameConfig, Position } from '../../types/game';
 import { element } from '../dom';
-import { icon } from '../icon';
 import { cellHint, paintTile, tileFor } from './CellView';
 import { animateReveal, isReveal } from './CellReveal';
 import { NomadOverlay } from './NomadOverlay';
@@ -13,6 +13,7 @@ export class BoardView {
     readonly camera = element('div', 'camera');
     readonly grid = element('div', 'board');
     readonly avatar = element('span', 'avatar');
+    readonly explorer?: NomadAvatar;
     readonly minimap?: Minimap;
     readonly size: number;
     private readonly tiles: HTMLElement[] = [];
@@ -22,7 +23,7 @@ export class BoardView {
     private readonly overlay?: NomadOverlay;
     private showingHidden = false;
 
-    constructor(root: HTMLElement, readonly config: GameConfig) {
+    constructor(root: HTMLElement, readonly config: GameConfig, readonly signal: AbortSignal) {
         const { cols, rows, mode } = config;
         // Preserve Hard's previous 640px vertical slot under the mobile HUD.
         // Desktop Classic computes its square and cell pitch in CSS.
@@ -50,7 +51,7 @@ export class BoardView {
         if (mode === 'nomad') {
             this.overlay = new NomadOverlay(this.grid, this.avatar, this.tiles, this.size, cols);
             this.minimap = new Minimap(root);
-            this.avatar.append(icon('nomad', 'Nomad'));
+            this.explorer = new NomadAvatar(this.avatar, signal);
             this.avatar.hidden = true;
             this.grid.append(this.avatar);
         }
@@ -66,6 +67,10 @@ export class BoardView {
 
     center({ x, y }: Position) {
         return { x: (x + 0.5) * this.size, y: (y + 0.5) * this.size };
+    }
+
+    tileAt({ x, y }: Position) {
+        return this.tiles[y * this.config.cols + x];
     }
 
     hint(board: Board, target: Position) {
@@ -108,6 +113,7 @@ export class BoardView {
         }
         if (board.nomad) {
             this.overlay?.render(board, showHidden);
+            this.explorer?.setActive(board.status === 'playing' && !this.avatar.hidden);
             this.minimap?.draw(board, teleporting, showHidden);
         }
     }

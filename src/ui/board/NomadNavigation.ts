@@ -47,6 +47,10 @@ export class NomadNavigation {
         grid.addEventListener('pointermove', event => {
             if (this.pointer === event.pointerId) this.show(underFinger(event));
         }, { signal });
+        // A fast route drag can otherwise consume the next tap as a scroll stop.
+        grid.addEventListener('touchmove', event => {
+            if (this.dragging && event.cancelable) event.preventDefault();
+        }, { signal, passive: false });
         grid.addEventListener('pointerup', event => {
             if (this.pointer !== event.pointerId) return;
             this.show(underFinger(event));

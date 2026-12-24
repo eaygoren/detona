@@ -1,24 +1,27 @@
 import gsap from 'gsap';
-import type { Position } from '../../types/game';
+import type { Cell, Position } from '../../types/game';
 import type { AnimationManager } from '../../effects/AnimationManager';
+import { animateWarp } from '../../effects/NomadWarp';
 import type { BoardView } from './BoardView';
+import { placeAvatar } from './NomadOverlay';
 import type { NomadLayoutKind } from '../viewport';
-import { frameBoard, nextZoom, mobileZoom, TILE_GAP } from './NomadFraming';
+import { desktopZoom, frameBoard, mobileZoom, nextZoom, TILE_GAP } from './NomadFraming';
 
 export class Camera {
     private zoom = 1;
     private readonly focusPoint = { x: 0, y: 0, zoom: 1 };
+    private desktopChoice?: number;
     private mobileChoice?: number;
     private viewportSize = 0;
     private motion?: gsap.core.Timeline;
-    private facingFrom?: number;
+    private tracked?: Position;
     private reviewPoint?: Position;
 
     constructor(private readonly view: BoardView, private readonly animations: AnimationManager,
         private layout: NomadLayoutKind, private readonly showZoom: (zoom: number) => void) {
         view.viewport.style.setProperty('--tile-gap', TILE_GAP + 'px');
         this.measure();
-        this.focus(null, false);
+        this.focus(null, 'snap');
     }
 
     resize(layout: NomadLayoutKind) {
@@ -36,7 +39,9 @@ export class Camera {
     }
 
     private initialZoom(started: boolean) {
-        return this.layout === 'desktop' ? 1 : mobileZoom(this.view.config.preset, started, this.mobileChoice);
+        const { preset } = this.view.config;
+        return this.layout === 'desktop' ? desktopZoom(preset, started, this.desktopChoice)
+            : mobileZoom(preset, started, this.mobileChoice);
     }
 
     private measure() {
@@ -51,34 +56,49 @@ export class Camera {
         minimap!.setFrame(frame.left, frame.top, zoom);
     };
 
-    private face(x: number) {
-        if (this.facingFrom !== undefined && x !== this.facingFrom) {
-            this.view.avatar.classList.toggle('west', x < this.facingFrom);
+    private face(position: Position) {
+        if (this.tracked && position.x !== this.tracked.x) {
+            this.view.avatar.classList.toggle('west', position.x < this.tracked.x);
         }
-        this.facingFrom = x;
+        this.tracked = position;
     }
 
-    focus(position: Position | null, animate = true) {
+    focus(position: Position | null, mode: 'follow' | 'pan' | 'snap' = 'follow') {
+        // Flags, Chord and Insight keep the explorer in place, even during a previous hop.
+        if (mode === 'follow' && position && this.tracked?.x === position.x && this.tracked.y === position.y) return;
         const { config, size, avatar } = this.view;
         const point = position ? this.view.center(position) : { x: config.cols * size / 2, y: config.rows * size / 2 };
         this.motion?.kill();
         const first = avatar.hidden;
-        if (position) this.face(position.x);
+        const animate = mode !== 'snap';
+        if (position) this.face(position);
         if (!position && !animate) this.zoom = this.initialZoom(false);
         if (first && position) {
-            this.zoom = Math.max(this.initialZoom(true), this.zoom);
+            this.zoom = this.initialZoom(true);
             this.showZoom(this.zoom);
         }
         avatar.hidden = !position;
         if (!animate || first) {
-            Object.assign(this.focusPoint, point, { zoom: this.zoom });
-            this.project();
+            Object.assign(this.focusPoint, point);
             gsap.set(avatar, point);
+            // Anchor the marker immediately. NomadAvatar handles the landing inside it.
+            if (animate && position && this.layout === 'desktop' && this.zoom !== this.focusPoint.zoom &&
+                !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                this.motion = this.animations.timeline().to(this.focusPoint, {
+                    zoom: this.zoom, duration: 0.45, ease: 'power2.out', onUpdate: this.project,
+                });
+            } else {
+                this.focusPoint.zoom = this.zoom;
+            }
+            this.project();
             return;
         }
+        const duration = 0.2;
+        const ease = mode === 'follow' ? 'none' : 'power2.out';
+        if (mode === 'follow') this.view.explorer!.play('reveal', duration);
         this.motion = this.animations.timeline()
-            .to(this.focusPoint, { ...point, zoom: this.zoom, duration: 0.2, ease: 'power2.out', onUpdate: this.project }, 0)
-            .to(avatar, { ...point, duration: 0.2, ease: 'power2.out' }, 0);
+            .to(this.focusPoint, { ...point, zoom: this.zoom, duration, ease, onUpdate: this.project }, 0)
+            .to(avatar, { ...point, duration, ease }, 0);
     }
 
     changeZoom(delta: number, position: Position | null) {
@@ -87,9 +107,10 @@ export class Camera {
             this.inspect(this.reviewPoint, false);
             return;
         }
-        if (this.layout !== 'desktop') this.mobileChoice = this.zoom;
+        if (this.layout === 'desktop') this.desktopChoice = this.zoom;
+        else this.mobileChoice = this.zoom;
         this.showZoom(this.zoom);
-        this.focus(position);
+        this.focus(position, 'pan');
     }
 
     /** Review a cell without moving the avatar or changing any gameplay state. */
@@ -103,33 +124,38 @@ export class Camera {
         });
     }
 
-    walk(path: Position[], done: () => void) {
+    walk(path: Position[], destination: Cell, done: () => void, visit?: (step: Position) => void) {
         this.motion?.kill();
         this.focusPoint.zoom = this.zoom;
-        const tl = this.animations.timeline(done);
+        const tl = this.animations.timeline();
         this.motion = tl;
         const duration = Math.max(0.04, Math.min(0.1, 0.6 / path.length));
+        const { avatar, config, explorer } = this.view;
+        const last = path[path.length - 1];
+        explorer!.play('walk', duration * path.length);
+        placeAvatar(avatar, path[0], config.cols);
         for (const step of path) {
             const point = this.view.center(step);
             tl.call(() => {
-                this.face(step.x);
+                this.face(step);
+                if (step !== path[0]) placeAvatar(avatar, step, config.cols);
                 this.view.updateFog(step);
             });
-            tl.to(this.view.avatar, { ...point, duration, ease: 'none' })
+            tl.to(avatar, { ...point, duration, ease: 'none' })
                 .to(this.focusPoint, { ...point, duration, ease: 'none', onUpdate: this.project }, '<');
+            if (visit && step !== last) tl.call(() => visit(step));
         }
-        if (path.length > 2) {
-            tl.fromTo(this.view.avatar, { scaleX: 1.1, scaleY: 0.95 },
-                { scaleX: 1, scaleY: 1, duration: 0.1, ease: 'back.out(1.5)', immediateRender: false });
-        }
+        tl.call(() => placeAvatar(avatar, last, config.cols, destination));
+        // Keep the existing landing time on longer walks while the body settles inside the ring.
+        tl.call(done, [], path.length > 2 ? '+=0.1' : '>');
     }
 
-    warp(position: Position, tunnel: boolean, done: () => void) {
-        const { avatar } = this.view;
-        const tl = this.animations.timeline(done);
-        if (tunnel) tl.to(avatar, { opacity: 0, duration: 0.15, ease: 'power2.in' });
-        tl.call(() => this.focus(position, !tunnel));
-        tl.fromTo(avatar, { opacity: 0.2, scale: 0.3 },
-            { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.7)', immediateRender: false });
+    warp(position: Position, tunnel: boolean, arrive: () => void, done: () => void) {
+        const from = this.tracked!;
+        this.focus(from, 'snap');
+        animateWarp(this.view, this.animations, from, position, tunnel, () => {
+            this.focus(position, 'snap');
+            arrive();
+        }, done);
     }
 }

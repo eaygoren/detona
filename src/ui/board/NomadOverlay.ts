@@ -6,6 +6,19 @@ import { CellState, type Cell, type Position } from '../../types/game';
 import { element } from '../dom';
 import { cellHint, clueValue } from './CellView';
 
+export function needsAvatarOffset(cell?: Cell) {
+    if (!cell) return false;
+    return cell.campReserve !== undefined || !!(cell.tunnel || cell.shield || cell.magnet || clueValue(cell));
+}
+
+/** Only pass a cell at rest or on arrival. The explorer walks in the center of the marker. */
+export function placeAvatar(avatar: HTMLElement, position: Position, cols: number, cell?: Cell) {
+    avatar.classList.toggle('at-top', position.y === 0);
+    avatar.classList.toggle('at-left', position.x === 0);
+    avatar.classList.toggle('at-right', position.x === cols - 1);
+    avatar.classList.toggle('offset', needsAvatarOffset(cell));
+}
+
 /** Keeps Nomad decorations separate from the shared tile renderer. */
 export class NomadOverlay {
     private readonly links: HTMLElement[] = [];
@@ -54,11 +67,7 @@ export class NomadOverlay {
         this.exploration = debug || board.gameOver ? undefined : board.nomad!.exploration;
         this.updateFog(position);
         if (!position) return;
-        const current = board.cells[position.y][position.x];
-        this.avatar.classList.toggle('at-top', position.y === 0);
-        this.avatar.classList.toggle('at-right', position.x === board.width - 1);
-        this.avatar.classList.toggle('offset', current.campReserve !== undefined ||
-            !!(current.tunnel || current.shield || current.magnet || clueValue(current)));
+        placeAvatar(this.avatar, position, this.cols, board.cells[position.y][position.x]);
         while (this.links.length > trail.length) this.links.pop()!.remove();
         trail.forEach((from, index) => {
             const to = trail[index + 1] ?? position;

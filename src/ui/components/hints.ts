@@ -2,7 +2,7 @@ export const hudHints = (movingMines: number, touch = false) => ({
     shield: 'Shield: absorbs one mine hit. During countdown, collecting gives +15s.',
     distortionMine: 'Distortion Mine: starts a 30s countdown & confuses nearby cells. Second trigger: -5s. Correct moves: +3s (+5s in confused area).',
     magnet: touch ? 'Choose Reveal and touch a covered cell to preview the 3×3 area. Release to pin a hidden mine.'
-        : 'Magnetic Pulse: scans 3x3 area and pins a hidden mine. Pauses countdown until next click.',
+        : 'Magnetic Pulse: scans a 3×3 area and pins a hidden mine. Pauses the countdown until the next valid reveal or chord.',
     insight: touch ? 'Select Insight, then tap a covered cell to reveal it or flag a mine. Each use adds a new mine to the board.'
         : 'Insight: middle-click to reveal a hidden cell. If it\'s a mine, it gets auto-flagged. Each use adds +1 random mine to the board.',
     movingMine: `Moving Mines: up to ${movingMines} per turn. Flags stay put, but mines can move in or out.`,

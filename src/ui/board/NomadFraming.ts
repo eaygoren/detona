@@ -2,11 +2,16 @@ import type { GameConfig, Position } from '../../types/game';
 
 export const TILE_GAP = 3;
 export const MAX_ZOOM = 3.5;
-const revealZoom = { small: 1, medium: 1.6, large: 2.4, massive: 3.4 };
+const desktopRevealZoom = { small: 1, medium: 1, large: 1.4, massive: 2.2 };
+const mobileRevealZoom = { small: 1, medium: 1.6, large: 2.4, massive: 3.4 };
+
+export function desktopZoom(preset: GameConfig['preset'], started: boolean, manual?: number) {
+    return manual ?? (started && preset ? desktopRevealZoom[preset] : 1);
+}
 
 /** Keep a deliberate zoom choice across rotations and the first reveal. */
 export function mobileZoom(preset: GameConfig['preset'], started: boolean, manual?: number) {
-    return manual ?? (started && preset ? revealZoom[preset] : 1);
+    return manual ?? (started && preset ? mobileRevealZoom[preset] : 1);
 }
 
 export function nextZoom(zoom: number, delta: number, minimum = 1) {

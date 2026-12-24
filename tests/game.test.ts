@@ -233,6 +233,47 @@ describe('turns', () => {
 });
 
 describe('countdown', () => {
+    it('ignores repeated Classic chords with no covered, unflagged neighbors', () => {
+        const engine = new GameEngine({ ...PRESETS.medium, mines: 2 }, new EventBus(), seeded(1), () => 0);
+        const { board, timer } = engine;
+        board.status = 'playing';
+        board.cells[1][1].mine = true;
+        board.cells[8][8].mine = true; // Eligible to move if the click advances the turn.
+        board.calculateNumbers();
+        board.cells[0][0].state = board.cells[0][1].state = board.cells[1][0].state = CellState.Revealed;
+        board.toggleFlag(1, 1);
+        board.moveCount = 14;
+        timer.start();
+        timer.apply('distortion', false);
+
+        for (let i = 0; i < 3; i++) expect(engine.act('open', { x: 0, y: 0 })).toBeNull();
+        expect(board.canChord(0, 0)).toBe(false);
+        expect(timer.seconds).toBe(30);
+        expect(board.moveCount).toBe(14);
+        expect(board.mutationZone).toBeNull();
+        expect(board.collectCells(c => c.mine)).toEqual([{ x: 1, y: 1 }, { x: 8, y: 8 }]);
+    });
+
+    it('keeps the magnet pause when repeating a completed Classic chord', () => {
+        let now = 0;
+        const { engine, board } = round(false, () => now);
+        const corner = { x: 0, y: 0 };
+        board.cells[0][0].state = CellState.Revealed;
+        board.toggleFlag(1, 1);
+        engine.timer.start();
+        engine.timer.apply('distortion', false);
+        expect(engine.act('open', corner)?.result).toBe('safe');
+        expect(engine.timer.seconds).toBe(33);
+        board.cells[2][2].magnet = true;
+        expect(engine.act('open', { x: 2, y: 2 })?.result).toBe('magnet');
+        expect(engine.act('open', corner)).toBeNull();
+        now += 5000;
+        expect(engine.timer.seconds).toBe(33);
+        expect(engine.act('open', { x: 2, y: 1 })?.result).toBe('magnetPulse');
+        now += 1000;
+        expect(engine.timer.seconds).toBe(32);
+    });
+
     it('stops the timer after a fatal mine and starts the next round cleanly', () => {
         let now = 0;
         const { engine, board, events } = round(false, () => now);

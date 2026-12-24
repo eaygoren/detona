@@ -10,46 +10,72 @@ export function projectStamina(stamina: number, plan: WalkPlan | null) {
 
 export class StaminaMeter {
     readonly track = element('div', 'stamina-track');
+    readonly fill = element('span', 'stamina-fill');
     readonly strip = element('div', 'stamina-strip');
-    private readonly current = element('span');
+    readonly current = element('span', 'stamina-current');
+    readonly bolt: HTMLElement;
+    private fillAnimation?: Animation;
     private readonly forecast?: HTMLElement;
     private readonly trail = element('div', 'return-trail');
     private readonly free = element('strong');
 
     constructor(private readonly mode: NomadMode, value: HTMLElement, summary: HTMLElement, inlineForecast = false) {
+        this.bolt = value.parentElement!.querySelector<HTMLElement>('.icon')!;
+        value.classList.add('stamina-value');
         value.append(this.current, element('small', '', ' / ' + mode.capacity));
         if (inlineForecast) {
             this.forecast = element('span', 'stamina-after');
             this.forecast.hidden = true;
             value.append(this.forecast);
         }
-        this.track.append(element('span', 'cost'), element('span', 'gain'));
+        this.track.append(this.fill, element('span', 'cost'), element('span', 'gain'));
         this.trail.append('Return trail', this.free);
         this.strip.append(this.trail, summary);
     }
 
-    update() {
+    update(playing: boolean) {
         const { stamina, capacity, trail } = this.mode;
         setCounter(this.current, stamina);
         this.current.classList.toggle('low', stamina <= 3);
+        const level = !playing || stamina > 3 || stamina <= 0 ? 'normal' : stamina === 1 ? 'last' : 'low';
+        this.track.dataset.level = this.bolt.parentElement!.dataset.level = level;
         this.free.textContent = trail.length + ' free';
         this.free.dataset.steps = String(trail.length);
         this.track.style.setProperty('--energy', 100 * stamina / capacity + '%');
         this.preview(null);
     }
 
+    trackFill(animation: Animation) {
+        this.fillAnimation = animation;
+        const release = () => {
+            // A new fill may have started before the previous cancellation settles.
+            if (this.fillAnimation === animation) this.fillAnimation = undefined;
+        };
+        animation.finished.then(release, release);
+    }
+
     preview(plan: WalkPlan | null) {
+        // A new route forecast always starts at the committed value.
+        if (plan && this.fillAnimation) {
+            this.fillAnimation.cancel();
+            this.fillAnimation = undefined;
+        }
         const { stamina, capacity } = this.mode;
-        this.trail.hidden = !!plan;
-        this.track.dataset.state = plan?.state ?? 'idle';
+        if (this.trail.hidden !== !!plan) this.trail.hidden = !!plan;
+        const state = plan?.state ?? 'idle';
+        if (this.track.dataset.state !== state) this.track.dataset.state = state;
         const { paid, remaining } = projectStamina(stamina, plan);
         if (this.forecast) {
-            this.forecast.hidden = !plan || plan.state === 'blocked' || plan.state === 'short';
+            const hide = !plan || state === 'blocked' || state === 'short';
+            if (this.forecast.hidden !== hide) this.forecast.hidden = hide;
             this.forecast.classList.toggle('recovery', remaining > stamina);
             setCounter(this.forecast, ' → ' + remaining);
         }
-        this.track.style.setProperty('--paid', 100 * paid / capacity + '%');
-        this.track.style.setProperty('--end', 100 * remaining / capacity + '%');
+        const { style } = this.track;
+        const paidWidth = 100 * paid / capacity + '%';
+        const endWidth = 100 * remaining / capacity + '%';
+        if (style.getPropertyValue('--paid') !== paidWidth) style.setProperty('--paid', paidWidth);
+        if (style.getPropertyValue('--end') !== endWidth) style.setProperty('--end', endWidth);
         return remaining;
     }
 }

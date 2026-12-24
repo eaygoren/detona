@@ -8,6 +8,12 @@ import { Wind } from '../nomad/Wind';
 
 export const TRAIL_LENGTH = 3;
 
+export interface Pickup extends Position {
+    kind: 'crystal' | 'camp';
+    gain: number;
+    depleted: boolean;
+}
+
 export type WalkPlan = { target: Position } & (
     | { state: 'blocked'; route: null }
     | { state: 'ready' | 'short' | 'last'; route: Route; recovered: number }
@@ -18,6 +24,7 @@ export class NomadMode {
     readonly exploration: Exploration;
     readonly supplies: Supplies;
     readonly wind: Wind;
+    private readonly pickups: Pickup[] = [];
     private location: Position | null = null;
     trail: Position[] = [];
     charges: number;
@@ -55,7 +62,18 @@ export class NomadMode {
 
     private arrive(point: Position) {
         this.position = point;
-        this.stamina += this.supplies.collect(this.cell(point), this.capacity - this.stamina);
+        const cell = this.cell(point);
+        const crystal = cell.crystal;
+        const gain = this.supplies.collect(cell, this.capacity - this.stamina);
+        this.stamina += gain;
+        // A route may collect several items before the board is rendered again.
+        if (crystal || gain) this.pickups.push({
+            ...point, kind: crystal ? 'crystal' : 'camp', gain, depleted: cell.campReserve === 0,
+        });
+    }
+
+    takePickups() {
+        return this.pickups.splice(0);
     }
 
     get position() { return this.location; }

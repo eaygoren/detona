@@ -103,9 +103,10 @@
 .nomad .trail-link { height: 2px; transform-origin: left center; translate: 0 -50%; }
 .nomad .tile[data-clue]::after {
     content: attr(data-clue);
+    position: relative;
+    top: 4px;
     color: #fff;
     font-size: 21px;
-    text-shadow: var(--outline);
 }
 .nomad .tile[data-clue] .icon, .nomad .tile[data-clue]::before {
     position: absolute;

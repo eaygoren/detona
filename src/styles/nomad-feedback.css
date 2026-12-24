@@ -1,0 +1,76 @@
+/* The signed amounts do not change the size of the value or the surrounding HUD. */
+.stamina-value { position: relative; }
+.stamina-current { display: inline-block; }
+.stamina-delta {
+    display: flex;
+    gap: .4em;
+    position: absolute;
+    top: .18em;
+    right: calc(100% + .55em);
+    font-size: .79em;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.energy-cost { color: #ffaf57; }
+.energy-gain { color: #73ffc0; }
+.portrait-energy .stamina-delta { right: auto; left: calc(100% + .75em); font-size: .96em; }
+.landscape-energy .stamina-delta { font-size: .95em; }
+.stamina-delta.compact { left: auto; right: calc(100% + 5px); transform-origin: right center; }
+[data-stat="lightning"] > span:has(+ .stamina-value .stamina-delta.compact) { visibility: hidden; }
+.stamina-value:has(.stamina-after:not([hidden])) .stamina-delta { display: none; }
+
+.stamina-track:is([data-level="low"],[data-level="last"]) .stamina-fill {
+    background: linear-gradient(90deg, #f44755, #ff896d);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .nomad [data-level="low"] { --beat: 1110ms; --peak: 1.1; }
+    .nomad [data-level="last"] { --beat: 710ms; --peak: 1.22; }
+    .nomad :is([data-level="low"],[data-level="last"]) .icon { animation: stamina-bolt var(--beat) ease-in-out infinite; }
+    .nomad :is([data-level="low"],[data-level="last"]) .stamina-current { animation: stamina-beat var(--beat) ease-in-out infinite; }
+    .nomad .stamina-track:is([data-level="low"],[data-level="last"]) { animation: stamina-danger var(--beat) ease-in-out infinite; }
+    @keyframes stamina-beat { 50% { scale: 1.14; } }
+    @keyframes stamina-bolt {
+        0%, 100% { filter: drop-shadow(0 0 2px #ff6061); }
+        50% { scale: var(--peak); filter: drop-shadow(0 0 8px #ff6061) brightness(1.44); }
+    }
+    @keyframes stamina-danger {
+        0%, 100% { box-shadow: 0 0 4px #ff4a6040, inset 0 0 0 1px #ff5e684d; }
+        50% { box-shadow: 0 0 13px #ff4a6075, inset 0 0 0 1px #ff5e68f2; }
+    }
+}
+
+/* The tile effects share the camera transform. Energy flies in screen coordinates. */
+.nomad .supply-fx, .nomad .energy-flight, .nomad .wind-streak {
+    position: absolute;
+    pointer-events: none;
+    translate: -50% -50%;
+    z-index: 3;
+}
+.nomad .supply-fx { left: calc(var(--inner) / 2); top: calc(var(--inner) / 2); }
+.nomad .supply-fx.compact { left: 9px; top: 9px; scale: .55; }
+.nomad .supply-ring { width: 36px; height: 36px; border: 1.8px solid; border-radius: 50%; box-shadow: 0 0 6px; }
+.nomad .supply-ring.flash { border-width: 3px; }
+.nomad .supply-spark { width: 4px; height: 6px; clip-path: polygon(50% 0,67% 38%,100% 50%,67% 62%,50% 100%,33% 62%,0 50%,33% 38%); }
+.nomad .collected-crystal, .nomad .collected-crystal .icon { width: 30px; height: 30px; }
+.nomad .camp-orb { width: 3.4px; height: 3.4px; background: #ffd181; border-radius: 50%; }
+.nomad .camp-orb:nth-child(even) { background: #fff2ba; }
+.nomad .camp-smoke { width: 6.6px; height: 6.6px; background: #c1d5e9; border-radius: 50%; }
+.nomad .wind-streak { top: 0; left: 0; width: 26%; height: auto; fill: none; stroke-linecap: round; z-index: 1; }
+.nomad .energy-flight { left: 0; top: 0; width: 7px; height: 7px; z-index: 9; }
+.nomad .energy-flight::before, .nomad .energy-flight::after { content: ''; position: absolute; }
+.nomad .energy-flight::before {
+    width: 20px;
+    height: 2px;
+    right: 50%;
+    top: 35%;
+    background: linear-gradient(to right, transparent, currentColor);
+}
+.nomad .energy-flight::after {
+    inset: 0;
+    background: #efffff;
+    border: 1px solid currentColor;
+    box-shadow: 0 0 6px currentColor;
+    transform: rotate(45deg) scale(.85);
+}

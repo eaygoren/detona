@@ -24,6 +24,60 @@ function track() {
     return { engine, board, mode, row, walk };
 }
 
+describe('Nomad feedback', () => {
+    it('reports each capped pickup in route order, separately from the cost', () => {
+        const { row, mode, walk } = track();
+        mode.stamina = 48;
+        row[1].crystal = row[2].crystal = true;
+        expect(walk(3)?.energy).toEqual({
+            before: 48, spent: 3, gain: 4, chord: [],
+            pickups: [
+                { ...p(1), kind: 'crystal', gain: 3, depleted: false },
+                { ...p(2), kind: 'crystal', gain: 1, depleted: false },
+            ],
+        });
+        expect(mode.stamina).toBe(49);
+        expect(walk(0)?.energy).toBeUndefined();
+        expect(walk(1)?.energy?.pickups).toEqual([]);
+    });
+
+    it('keeps the crystal at full stamina in the effects without inventing a gain', () => {
+        const { mode, row, engine, walk } = track();
+        mode.stamina = mode.capacity;
+        row[1].crystal = row[2].crystal = true;
+        expect(engine.act('teleport', p(1))?.energy).toMatchObject({
+            spent: 0, gain: 0, pickups: [{ ...p(1), kind: 'crystal', gain: 0 }],
+        });
+        expect(walk(2)?.energy).toMatchObject({ spent: 1, gain: 1 });
+        expect(mode.stamina).toBe(mode.capacity);
+    });
+
+    it('distinguishes ignition, the last camp refill and an empty camp', () => {
+        const { engine, row, walk } = track();
+        expect(engine.act('camp', p(0))?.energy).toMatchObject({ spent: 3, gain: 0, pickups: [] });
+        row[0].campReserve = 2;
+        walk(1);
+        expect(walk(0)?.energy).toMatchObject({
+            spent: 0, gain: 2, pickups: [{ ...p(0), kind: 'camp', gain: 2, depleted: true }],
+        });
+        walk(1);
+        expect(walk(0)?.energy).toBeUndefined();
+    });
+
+    it.each(['open', 'chord'] as const)('uses only newly opened neighbors and actual Chord credit via %s', action => {
+        const { engine, board, mode } = track();
+        mode.position = p(1);
+        mode.stamina = 49;
+        board.cells[1][0].mine = board.cells[2][1].mine = true;
+        board.cells[1][0].state = CellState.Flagged;
+        board.calculateNumbers();
+        expect(engine.act(action, p(1))?.energy).toEqual({
+            before: 49, spent: 0, gain: 1, pickups: [], chord: [p(1, 1), p(2, 1)],
+        });
+        expect(engine.act(action, p(1))).toBeNull();
+    });
+});
+
 describe('Energy Crystal', () => {
     for (const preset of Object.values(NOMAD_PRESETS)) {
         it('places the configured crystals safely in ' + preset.preset, () => {

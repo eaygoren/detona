@@ -206,6 +206,26 @@ Oyuncu bir mekanikle ilk kez karşılaştığında nasıl çalıştığını kı
   - Mevcut oyun olaylarını dinleyen ayrı bir servis kullan. Gösterim kararlarını arayüzden ayır ve tur kapandığında bekleyen bildirimleri temizle.
   - Tek seferlik gösterimi, bildirim sırasını, kayıt ve sıfırlamayı, ekran dönüşünü ve Classic'te ipucu çıkmadığını test et.
 
+#### 6.4.6.5.2 — Nomad efektlerinin ilk çizim maliyeti
+
+- [x] **6.4.6.5.2.1 · Efekt bazında GPU maliyetini ölç**
+  - [GPU analizinde](performance.md) ilk yürüyüşte üç ayrı gecikme görüldü. Başarım bildirimi yürüyüşün başında, kamp simgesi yolun ortasında, enerji çubuğu ve rüzgâr oku varışta etkili oldu. Efektler yalnızca test sırasında kapatıldı.
+
+- [ ] **6.4.6.5.2.2 · Enerji çubuğu ve rüzgâr okunun parlamasını optimize et**
+  - Mevcut `drop-shadow` animasyonlarını, parlaması önceden çizilmiş katmanların opaklığını ve ölçeğini değiştirerek hazırlanan sürümle yan yana karşılaştır. Önizlemeyi oyun boyutunda ve büyütülmüş olarak değerlendir.
+  - Rengi, parlaklığı, okun dönüşünü ve efekt sürelerini koru. Çubuk ve ok için kazanımı ayrı ayrı ve birlikte ölç.
+
+- [ ] **6.4.6.5.2.3 · İlk kamp başarımı bildiriminin çizim maliyetini azalt**
+  - “Home Sweet Home” başarımını ilk kez kazanan profille daha önce kazanmış profilde ilk 800 ms'yi karşılaştır. Rozeti tek başına kaldırmak gecikmeyi gidermedi. Bildirimin katmanlarını ve giriş animasyonunu ayrı ölç.
+  - Başarımın kazanılma anını, bildirimin görünümünü ve ekranda kalma süresini koru.
+
+- [ ] **6.4.6.5.2.4 · Kamp simgesinin ilk çizimini optimize et**
+  - Kamp görüş alanına girdiğinde SVG çizimini, gölgeyi ve ateş animasyonunu ayrı ölç. Farklı yakınlaştırma seviyelerinde simgenin netliğini, hareketini ve kampın tükenme efektini kontrol et.
+
+- [ ] **6.4.6.5.2.5 · Performans ve görsel regresyon testlerini tekrarla**
+  - [GPU testini](../tests/browser/qa/gpu.mjs) ve tüm regresyon testlerini tekrarla. Nomad Nightmare'da aynı 35 adımlık rotada üç kristal, son kamp dolumu, enerji ve rüzgâr efektleri açıkken yeni ve mevcut profillerin ilk ve sonraki yürüyüşlerini ayrı raporla.
+  - İlk geçişte en az 58 FPS, tekrarlarda yaklaşık 60 FPS ve en uzun karede 50 ms'nin altını hedefle. Masaüstü (1920×1080) ve mobil emülasyonda (390×844) görünümü, zamanlamayı, başlangıç süresini ve bellek kullanımını önceki sonuçlarla karşılaştır.
+
 ### Resonance (Rezonans) 🔔
 Her mayının gizli bir "frekansı" var (1-3). Aynı frekanstaki mayınlar bağlı: birini flag'lersen aynı frekanstakilerin hepsi 1 saniyeliğine parlar. Ama birine basarsan aynı frekanstakiler de patlar. Grupları keşfetmek hem ödül hem risk.
 

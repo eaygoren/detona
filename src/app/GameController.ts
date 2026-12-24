@@ -4,6 +4,7 @@ import type { Services } from './Services';
 import { GameEngine, type Action, type Outcome } from '../game/GameEngine';
 import { AnimationManager } from '../effects/AnimationManager';
 import { BoardEffects } from '../effects/BoardEffects';
+import { NomadFeedback } from '../effects/NomadFeedback';
 import { BoardView } from '../ui/board/BoardView';
 import { bindBoardInput } from '../ui/board/BoardInput';
 import { bindMobileInput, mobileAction } from '../ui/board/MobileInput';
@@ -25,6 +26,7 @@ export class GameController {
     private readonly camera?: Camera;
     private busy = false;
     private readonly nomadControls?: NomadControls;
+    private readonly feedback?: NomadFeedback;
     private readonly unlocked: AchievementMeta[] = [];
     private readonly navigation?: NomadNavigation;
     private timerId?: number;
@@ -36,7 +38,7 @@ export class GameController {
         this.engine = new GameEngine(config, events);
         const board = this.engine.board;
         const animations = new AnimationManager(scope);
-        this.view = new BoardView(root, config);
+        this.view = new BoardView(root, config, signal);
         if (import.meta.env.DEV) {
             onDevModeChange(() => this.render(), signal);
         }
@@ -66,6 +68,7 @@ export class GameController {
             this.camera = bindNomadLayout({
                 root, view: this.view, controls: this.nomadControls, tooltip: this.tooltip,
             }, animations, signal);
+            this.feedback = new NomadFeedback(root, this.view, this.nomadControls, board.nomad);
             this.navigation = new NomadNavigation(this.view, board, this.nomadControls, {
                 busy: () => this.busy,
                 walk: target => this.act('open', target),
@@ -192,7 +195,13 @@ export class GameController {
             });
         } else if (outcome.path && this.camera) {
             this.busy = true;
-            this.camera.walk(outcome.path, () => this.present(outcome));
+            const pickups = outcome.energy?.pickups;
+            // On a tunnel walk the engine is already at the exit. The walk ends at the entrance.
+            const destination = this.engine.board.cells[target.y][target.x];
+            this.camera.walk(outcome.path, destination, () => this.present(outcome), pickups?.length ? step => {
+                const item = pickups.find(p => p.x === step.x && p.y === step.y);
+                if (item) this.feedback?.collect(item);
+            } : undefined);
         } else {
             this.present(outcome, target);
         }
@@ -229,7 +238,7 @@ export class GameController {
         } else if (result === 'magnet' || result === 'shield' || result === 'nomadCamp' ||
             outcome.crystals || outcome.recovered) {
             audio.play('collect');
-            this.effects.pulse();
+            if (result === 'magnet' || result === 'shield') this.effects.pulse();
         } else if (result === 'shielded') {
             audio.play('shield');
             this.effects.shake(4, 50, 6);
@@ -240,15 +249,20 @@ export class GameController {
             audio.play('reveal');
         }
 
+        const show = () => {
+            this.render(origin);
+            this.feedback?.play(outcome);
+        };
         if (this.camera && board.nomad?.position) {
             if (result === 'nomadTunnel' || result === 'nomadTeleport') {
                 const tunnel = result === 'nomadTunnel';
                 audio.play(tunnel ? 'tunnel' : 'teleport');
                 this.busy = true;
-                this.camera.warp(board.nomad.position, tunnel, () => { this.busy = false; });
+                this.camera.warp(board.nomad.position, tunnel, show, () => { this.busy = false; });
+                return;
             } else if (!outcome.path) this.camera.focus(board.nomad.position);
         }
-        this.render(origin);
+        show();
         if (outcome.expedition) this.nomadControls?.finish(outcome.expedition, this.unlocked);
     }
 }
