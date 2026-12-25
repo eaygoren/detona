@@ -1,6 +1,177 @@
 # Detona · Performans ve regresyon raporu
 
-**24 Aralık 2026 · 0.0.2 · `prototype` · 6.4.6.1–6.4.6.5.2.1**
+**24 Aralık 2026 · 0.0.2 · `prototype` · 6.4.6.1–6.4.6.5.2.5**
+
+## 6.4.6.5.2.5 · Nomad Nightmare regresyon kontrolü
+
+**FPS hedefleri karşılandı. İlk yürüyüşte 50 ms sınırı hâlâ aşılıyor.** Güncel sürümde 12 ilk yürüyüşün en düşük ortalaması 73,43 FPS oldu. Her birinde en az bir kare 50 ms'yi aştı. Sonraki 24 yürüyüşte en düşük ortalama 75,46 FPS, en uzun kare 34,8 ms oldu. Bu adımda yalnız testler ve belgeler değişti.
+
+### Aynı bilgisayarda önce ve sonra
+
+`2b5a60d` ile enerji çubuğu, rüzgâr oku, bildirim katmanı ve kamp simgesi güncellenmiş sürüm karşılaştırıldı. Windows, Ryzen 5 3600XT, 32 GiB, RTX 2070 SUPER, Chrome 159.0.8154.113, Graphite/Dawn D3D11. Tarayıcı boşta yaklaşık 144 FPS ölçtü. Önceki 60 Hz bilgisayarın sonuçları bu karşılaştırmaya dahil edilmedi. Mobil sütunları aynı bilgisayarda dokunma emülasyonuna ait.
+
+[GPU testi](../tests/browser/qa/gpu.mjs) her koşulda ayrı Chrome süreci ve geçici profil açıyor. Yeni profilde ilk dolumda “Home Sweet Home” açılıyor. Mevcut profilde yalnızca bu başarım önceden kazanılmış. Her oturumda bir boş yürüyüşten sonra üç efektli yürüyüş yapılıyor. İlk yürüyüşteki bildirim ikinciye sarkabiliyor. Test aynı kartı yeni bir kazanım olarak saymıyor.
+
+40×40 tahtada (1, 20) konumundan (36, 20) konumuna 35 adım. Kristaller 6, 28 ve 36. sütunlarda, kamp 31. sütunda. Her yürüyüşün sonunda üç kristal, boş kamp, doğu rüzgârı ve 42 enerji doğrulandı. Efektler açık kaldı. Yaklaşık 2,45 saniye süren ölçüm, yürüyüş sonundaki animasyonları da kapsıyor.
+
+FPS ve en uzun kare sütunları her koşul için üç ayrı oturumun medyanlarını gösteriyor. Son iki sütun güncel sürümün üç oturumundaki en kötü kareyi ve toplam 50 ms veya daha uzun kare sayısını veriyor. Masaüstü 1920×1080, mobil 390×844.
+
+| Ekran | Profil | Geçiş | FPS önce → sonra | En uzun kare önce → sonra (ms) | En kötü (ms) | ≥50 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Masaüstü | Yeni | 1 | 48,54 → 82,41 | 256,9 → 76,5 | 83,4 | 11 |
+| Masaüstü | Yeni | 2 | 82,4 → 94,64 | 97,3 → 27,7 | 27,8 | 0 |
+| Masaüstü | Yeni | 3 | 92,19 → 95,46 | 90,3 → 27,7 | 27,9 | 0 |
+| Masaüstü | Mevcut | 1 | 60,38 → 89,74 | 215,2 → 69,5 | 76,3 | 7 |
+| Masaüstü | Mevcut | 2 | 79,55 → 95,05 | 104,2 → 27,8 | 34,6 | 0 |
+| Masaüstü | Mevcut | 3 | 94,64 → 95,46 | 27,8 → 27,8 | 34,8 | 0 |
+| Mobil | Yeni | 1 | 55,89 → 80,77 | 222,2 → 111,2 | 118 | 19 |
+| Mobil | Yeni | 2 | 77,91 → 97,08 | 111,2 → 21 | 27,8 | 0 |
+| Mobil | Yeni | 3 | 93,82 → 98,32 | 90,3 → 27,8 | 27,9 | 0 |
+| Mobil | Mevcut | 1 | 50,8 → 81,18 | 243,2 → 118,1 | 118,1 | 18 |
+| Mobil | Mevcut | 2 | 81,59 → 93,82 | 104,2 → 27,8 | 34,8 | 0 |
+| Mobil | Mevcut | 3 | 95,04 → 97,5 | 34,9 → 27,8 | 34,7 | 0 |
+
+**Uzun kareler nerede?** Mobilde (3,4×) altı ilk yürüyüşün hepsinde yaklaşık 980–993 ms ve 1.236–1.313 ms'de başlayan iki kare 100 ms'yi geçti. Biri kampa yaklaşırken, diğeri dolum civarında. GPU sürecinde aynı aralıkta 100 ms'yi aşan görevler görüldü. Masaüstünde (2,2×) ilk kristalden hemen sonra 229–250 ms'de başlayan en az bir uzun kare her profilde görüldü. Efektsiz masaüstü yürüyüşlerinde de 62,5–76,4 ms kareler vardı. Bu nedenle geriye kalan gecikmeyi yalnız kamp simgesine veya bildirime bağlayamayız. Güncel 36 efektli yürüyüşte ana iş parçacığında 50 ms ve üzeri görev kaydedilmedi.
+
+Önceki kamp simgesi deneyinde masaüstü ikinci yürüyüşü 100,76 → 96,68 FPS ölçülmüştü. Burada yeni profilde 94,64 FPS, en kötü kare 27,8 ms oldu. O deney yalnız simgeyi değiştiriyordu. Bu karşılaştırma üç iyileştirmenin toplamını ölçüyor, simgeye özgü küçük FPS farkını tek başına açıklamıyor.
+
+### Açılış ve bellek
+
+Yerel sunucuda sayfa yükleme süresi Navigation Timing `loadEventEnd` değeridir. Profil farkı ilk efektli yürüyüşten hemen önce oluşturuldu. Sayfa yüklemesi menüye erişim süresini kapsamıyor. Üçüncü geçişten sonra animasyon kaydı durduruldu, çöp toplama çalıştırıldı ve JS belleği ölçüldü. Sonra her oturumda bir hazırlık ve 20 ölçümle [aynı ilk hücre testi](../tests/browser/qa/performance.mjs) uygulandı. Tabloda üç oturumun medyanları var. Tüm süreler ms cinsinden.
+
+| Ekran | Profil | Sayfa yükleme | İlk hücre işlemi | Sonraki kare p95 | Yeniden başlatma | JS (MiB) | DOM düğümü |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Masaüstü | Yeni | 203,8 → 214 | 5 → 4,7 | 59,3 → 66,8 | 35,4 → 36,5 | 4,58 → 4,57 | 6168 → 6179 |
+| Masaüstü | Mevcut | 206,4 → 213 | 4,8 → 4,7 | 58,7 → 60,6 | 34,3 → 33 | 4,53 → 4,58 | 6168 → 6179 |
+| Mobil | Yeni | 209,5 → 216,1 | 4,6 → 4,7 | 57,8 → 62 | 32,2 → 34,1 | 4,6 → 4,6 | 6059 → 6070 |
+| Mobil | Mevcut | 218 → 215,5 | 4,5 → 4,8 | 58,3 → 56,4 | 33,1 → 34,5 | 4,61 → 4,61 | 6059 → 6070 |
+
+İlk hücreyi açan sentetik işaretçi olayından sonraki `requestAnimationFrame` çağrısına kadar geçen süre her iki sürümde de p95'te 50 ms'yi aşıyor. Yeni profilde bu değer masaüstünde 7,5 ms, mobilde 4,2 ms arttı. Fiziksel dokunma gecikmesi ayrıca ölçülmeli. Yeni profilde yerel sayfa yüklemesi de sırasıyla 10,2 ve 6,6 ms uzadı. Üç oturum ve önce güncel, sonra eski sürümün çalıştırılması bu farkların nedenini belirlemeye yetmiyor. JS belleğinin medyanları arasında en fazla 0,05 MiB fark var. İki boyutta da 11 ek düğüm ve aynı 86 dinleyici ölçüldü.
+
+### Görsel kontrol ve diğer testler
+
+- **16 görüntü çifti** karşılaştırıldı. Classic'te iki boyutta da hem ilk tahtada hem ilk hücre açıldıktan sonra sürümler arası fark RGB kanalı başına en çok 1/255 oldu. Nomad'da iki başlangıç tahtasına ek olarak sabit kamera ile her boyutta 0, 210, 500, 602,5 ve 900. ms örneklendi. Bu beş aşamada saat ve avatar gizlendi. Çubuk, rüzgâr oku, bildirim, kamp ve kristalin konumu ve boyutu eşleşti. Animasyonların süre ve gecikme çiftleri aynı kaldı. Belirgin renk farkları çubuk ve ok parlamalarında görüldü. En büyük fark masaüstünde 37/255, mobilde 32/255 oldu.
+- **Derleme ve testler** · Üretim derlemesi geçti. 194 birim, 12 denge ve 4 rehber testi, 248 yerleşim kontrolü, 5 oynanış senaryosu ve iki modun dört zorluğunda mekanik kontrolleri geçti. [Efekt kontrolünde](../tests/browser/qa/feedback.mjs) iki boyutta da 83/83 geçici öğe yeniden kullanıldı. Mini harita ilk dokunuşta 25/25 açıldı. 80 önizlemede işlem süresi p95 0,6 ms oldu.
+- [27 senaryolu genel taramada](../tests/browser/qa/performance.mjs) birleşik efektlerin ilk geçişinde masaüstünde 81,18 FPS ve 55,7 ms, mobilde 86,89 FPS ve 117,9 ms ölçüldü. Her iki boyutta da son kilitli kare yaklaşık 1.493 ms'deydi. Bu tarama aynı tarayıcıyı başka senaryolarla paylaşıyor. Ayrı süreçlerdeki GPU testinin medyanlarına dahil edilmedi.
+- [Stres testinde](../tests/browser/qa/stress.mjs) 50'şer yeniden başlatmada Classic 5.907 düğüm ve 69 dinleyicide, Nomad 6.184 düğüm ve 86 dinleyicide kaldı. Her iki modda menüye dönünce dinleyici sayısı 50'ye indi. Temizlik sonrası Nomad JS belleği 4,58 → 4,80 MiB oldu. Önceki bilgisayarda 4,57 → 4,78 MiB ölçülmüştü. Üç dakika beklerken 6.191 düğüm ve 86 dinleyici sabit kaldı, JS belleği 5,15 → 5,16 MiB oldu. On animasyon kesintisi ve otuz pencere boyutu değişikliği geçti.
+- **Classic sınır deneyi.** İlk taramada yapay olarak 2.497 hücreyi açarken 2.409,8 ms'lik bir kare görüldü. Eski ve güncel sürümü dönüşümlü olarak ikişer kez denedik. Eski sürümde 2.152,7–2.409,8 ms, güncel sürümde 2.187,5–2.277,8 ms ölçüldü. Tüm açılış katmanları temizlendi. Aynı testte doğal 257 hücrelik açılışta (tohum 556) en uzun kare eskide 90,3 ms, güncelde 90,2–104,1 ms oldu. Aşırı yükteki takılma iki sürümde de var. Bu adımda Classic kodu değişmedi.
+- **Kapsam sınırı** · Fiziksel telefon veya tablette ölçüm yapılmadı. `npm run test:qa:tauri` bu makinede `cargo metadata` çalıştırılamadığı için derlemeye başlayamadı. Önceki WebView2 sonucu bu sürümün doğrulaması sayılmadı.
+
+### Güncel sürümde tekrar çalıştırma
+
+```powershell
+npm.cmd test
+npm.cmd run balance:nomad
+npm.cmd run test:guide
+npm.cmd run test:qa
+$env:GPU_MATRIX = '1'
+$env:GPU_REPEATS = '3'
+npm.cmd run test:qa -- gpu
+Remove-Item Env:GPU_MATRIX, Env:GPU_REPEATS
+```
+
+Eski sürümün geçici test derlemesinde önceki [GPU testinin](../tests/browser/qa/gpu.mjs) çubuk ve ok seçicileri kullanıldı. Önceki ok iki animasyon çalıştırıyordu. Güncel sürümde ayrı parlama katmanıyla üç animasyon denetleniyor.
+
+`GPU_MATRIX` ile `GPU_ISOLATE` veya `GPU_CASES` birlikte kullanılmaz. `build/qa646/gpu.json` içindeki `rows` her oturumu, `summary` her profil ve geçişin sonuçlarını içeriyor. Eşikler raporlanıyor. Testin sıfır çıkış kodu tek başına kare süresi hedefinin sağlandığı anlamına gelmiyor.
+
+## 6.4.6.5.2.4 · Kamp simgesinin ilk çizimi
+
+**Kampa yaklaşırken en uzun karenin medyanı 222,2 ms'den 62,4 ms'ye düştü.** [Kamp simgesinde](../public/assets/icons/campfire.svg) iki eğik odun aynı SVG desenini kullanıyor. Üç renk ve geçişin yönü korunuyor. Desenin üst ve altındaki pay, küçük boyutlarda karşı kenarın renginin görünmesini azaltıyor. Uygulama kodu, CSS animasyonları ve oyun kuralları değişmedi.
+
+### Maliyeti ayırma
+
+Ön taramada eski simgeyle yalnız ölçek animasyonu açıkken 201,3 ms, yalnız gölgeyle 201,4 ms, sabit SVG ile 208,4 ms süren bir kare görüldü. Simgeyi gizleyince bu aralıkta 33,4 ms'yi aşan kare kalmadı. Düz renkli odunlar ve döndürülmemiş odunlar da gecikmeyi azalttı. Bu tekil denemeler odunların dönüşüyle renk geçişinin birlikte çizimine işaret etti. GPU'nun hangi işlemi beklediği kesinleşmedi.
+
+### Aynı derlemede SVG karşılaştırması
+
+Windows, Chrome 159.0.8154.113, RTX 2070 SUPER, Graphite/Dawn D3D11. Nomad Nightmare, 1920×1080, 2,2× yakınlaştırma. [GPU testi](../tests/browser/qa/gpu.mjs) iki dosyayı aynı istek üzerinden ayrı Chrome süreçlerinde sundu. Üçer oturumda boş koridorun ardından üç kristal, son kamp dolumu, ilk kamp başarımı ve rüzgâr değişimi içeren 35 adımlık rota yüründü. Aşağıdaki değerler medyandır. `campApproach` yürüyüşün 800. ms'sinden kamp dolumu animasyonu çağrılana kadar başlayan kareleri kapsıyor. Bu aralık sis ve kamera hareketini de içeriyor.
+
+| Ölçüm | Önce | Sonra |
+| --- | ---: | ---: |
+| İlk yaklaşımda en uzun kare | 222,2 ms | 62,4 ms |
+| İlk yürüyüş boyunca en uzun kare | 222,2 ms | 69,4 ms |
+| İlk yürüyüş FPS | 78,32 | 89,75 |
+| İkinci yaklaşımda en uzun kare | 20,9 ms | 20,9 ms |
+| İkinci yürüyüş FPS | 100,76 | 96,68 |
+
+İkinci yürüyüşte FPS yaklaşık %4 düştü. Üçer ölçüm kalıcı bir yavaşlamayı doğrulamaya yetmiyor. Bu fark ve ilk geçişte 50 ms sınırını aşan kareler 6.4.6.5.2.5'te tekrar incelenecek.
+
+**Görsel kontrol.** Masaüstü (1920×1080) ve Chrome dokunma emülasyonunda (390×844, 844×390) 1×, 2,2× ve 3,5× yakınlaştırma kullanıldı. Normal ve numaralı hücrelerin yan yana olduğu 45 kare çifti ateşi, parlamayı, son dolumu, dumanı ve tükenmiş kampı kapsadı. Küçük boyutlarda piksellerde ufak renk farkları var. 1200 ms ateş döngüsü, 540 ms son dolum vurgusu, dört duman ve yedi ışık parçacığı ile son gri görünüm doğrulandı. Üretim derlemesi, 194 birim testi, 4 rehber testi, efektler, 5 oynanış senaryosu ve iki modun dört zorluğundaki mekanik kontrolleri geçti. Fiziksel cihaz ve Tauri ölçümü yapılmadı.
+
+Karşılaştırmayı tekrarlamak için önceki simgeyi `2b5a60d` sürümünden alabilirsin. Yalnızca güncel simge üzerindeki katmanları ayırmak için `GPU_CASES` seçenekleri `full,camp-static,camp-scale,camp-shadow,skip-camp`.
+
+```powershell
+New-Item -ItemType Directory -Force build/qa646 | Out-Null
+git show 2b5a60d:public/assets/icons/campfire.svg | Set-Content -Encoding utf8 build/qa646/camp-reference.svg
+$env:GPU_CAMP_REFERENCE = 'build/qa646/camp-reference.svg'
+$env:GPU_CASES = 'camp-reference,full'
+$env:GPU_REPEATS = '3'
+npm.cmd run test:qa -- gpu
+Remove-Item Env:GPU_CASES, Env:GPU_REPEATS, Env:GPU_CAMP_REFERENCE
+```
+
+## 6.4.6.5.2.3 · İlk kamp başarımı bildirimi
+
+**“Home Sweet Home” ilk kez açıldığında ilk 800 ms içindeki en uzun karenin medyanı 277,7 ms'den 62,5 ms'ye düştü.** [Nomad yerleşimi](../src/styles/nomad-panels.css) bildirim katmanını ekrana sabitliyor. [Ortak stil](../src/styles/main.css) Classic ve menülerde varsayılan `absolute` konumunu kullanıyor. Başarım servisi, bildirim kuyruğu, ses ve animasyon tanımı değişmedi.
+
+### Gecikmeyi ayırma
+
+Eski sürümde kartın arka planını ve kenarlığını kaldırmak (257 ms), içeriğini gizlemek (298,6 ms) veya katmanı `translateZ(0)` ile ayırmak (270,9 ms) ilk uzun kareyi gidermedi. Girişte yalnız kaydırma ile 277,8 ms, yalnız opaklık geçişi ile 83,5 ms, sabit kartla 62,6 ms ölçüldü. Bu ön denemeler birer oturumdur.
+
+Kart 250. ms'de sağdan girerken sayfanın kaydırılabilir genişliği 1920 px ekranda 2116 px'e, 390 px ekranda 580 px'e, 844 px ekranda 1040 px'e çıkıyordu. Taşmayı kırpmak da gecikmeyi azalttı. Nomad zaten ekranı kapladığı için yalnız bildirim katmanını `fixed` yaparak aynı görünümü koruduk. Üç ölçüde de sayfa genişliği sabit kaldı. Ölçümler tarayıcının hangi GPU komutunda beklediğini kesinleştirmiyor.
+
+### Aynı rotada profil karşılaştırması
+
+Windows, Chrome 159.0.8154.113, RTX 2070 SUPER, Graphite/Dawn D3D11, 1920×1080, Nomad Nightmare. Önce boş koridor, ardından 35 adım, üç kristal ve son kamp dolumu. İki yeni parlama katmanı her koşulda açıktı. Her satır ayrı Chrome süreçleriyle yapılan üç denemenin medyanı. İlk 800 ms'ye bu aralıkta başlayan kareler dahil edildi.
+
+| Profil ve katman | İlk 800 ms, en uzun kare | İlk 800 ms, p95 | İlk efektli yürüyüş, FPS |
+| --- | ---: | ---: | ---: |
+| Yeni, eski konumlandırma | 277,7 ms | 62,6 ms | 72,21 |
+| Yeni, ekrana sabit | **62,5 ms** | **27,9 ms** | **79,95** |
+| Başarımı daha önce kazanmış, bildirim yok | 62,6 ms | 27,9 ms | 80,77 |
+
+Yeni profilde bildirim iki sürümde de yürüyüşün başında ilk 3–4 ms içinde eklendi. [Efekt testi](../tests/browser/qa/feedback.mjs) kazanım anını, 500 ms giriş, 3000 ms bekleme ve 500 ms çıkışı, kaldırılmayı ve tekrar kazanılmamasını denetliyor. Eski ve yeni derlemenin 0, 250, 500, 3500 ve 3750. ms görüntüleri masaüstü, dikey ve yatay dokunma emülasyonunda karşılaştırıldı. Konum, boyut ve opaklık eşleşti. Nomad görüntü kesitlerindeki en büyük renk kanalı farkı 255 üzerinden 2 oldu.
+
+İlk 800 ms hâlâ 50 ms sınırını aşıyor. Tüm yürüyüşte kamp simgesinin belirdiği sırada 215–250 ms süren kareler kaldı. Kampın çizimi 6.4.6.5.2.4 kapsamında. Fiziksel cihazlarda ve Tauri'de ölçüm yapılmadı.
+
+[GPU testinde](../tests/browser/qa/gpu.mjs) eski konumlandırmayı yalnızca test sayfasında geri yüklemek için `absolute-toast`, kayma ve opaklığı ayırmak için `absolute-slide` ve `absolute-fade` kullanılabilir.
+
+```powershell
+$env:GPU_CASES = 'absolute-toast,full,earned'
+$env:GPU_REPEATS = '3'
+npm.cmd run test:qa -- gpu
+Remove-Item Env:GPU_CASES, Env:GPU_REPEATS
+```
+
+## 6.4.6.5.2.2 · Enerji çubuğu ve rüzgâr oku
+
+[StaminaMeter](../src/ui/components/StaminaMeter.ts) dolumu ve rota tahminini aynı yuvarlatılmış alan içinde tutuyor. Çubuğun dışındaki yeşil ışık ayrı bir katmanda. [WindArrow](../src/ui/components/NomadPanels.ts) mevcut SVG'yi ve arkasındaki mavi ışığı birlikte döndürüyor. İki ışık da [CSS'te](../src/styles/nomad-feedback.css) sabit çiziliyor. Animasyon sırasında yalnızca ölçek ve opaklık değişiyor. Şimşek, düşük enerji uyarısı, Classic ve oyun kuralları değişmedi.
+
+**Görsel kontrol.** Önceki üretim derlemesiyle yeni sürümde animasyonları aynı ilerleme oranında durdurduk. Masaüstünde (1920×1080) ve Chrome dokunma emülasyonunda (390×844 ve 844×390) çubuk ve okun yerleri ve boyutları eşleşti. Oyun boyutunda ve büyütülmüş görünümde renkleri ve parlaklığı karşılaştırdık. Okun mavi ışığı SVG kenarlarının çevresine yayılan gölgeyi yumuşak bir elipsle yaklaştırıyor. Çubuk 425 ms parlıyor. Ok 415 ms boyunca kısa yoldan dönüyor, 420 ms süren vurgunun ortasında 1,24× büyüyor. [Efekt testi](../tests/browser/qa/feedback.mjs) zamanlama, kısa dönüş, iptal ve azaltılmış hareketi denetliyor.
+
+**Ölçüm.** Bu turda Windows, Chrome 159.0.8154.113, RTX 2070 SUPER ve Graphite/Dawn D3D11 kullanıldı. Önceki bölümdeki GTX 1660 SUPER ölçümü farklı donanım ve kare hızına ait. Bu tablodaki dört koşul aynı derlemede, Nomad Nightmare 1920×1080'de aynı 35 adımlık rotada çalıştırıldı. Her satır üç ayrı Chrome sürecinin medyanı. Önce boş koridor, ardından üç kristal ve son kamp dolumuyla aynı rota yüründü. İlk efektli yürüyüşte “Home Sweet Home” kazanıldı. Varış sütunu, okun dönüşü başladıktan sonra başlayan 50 ms ve üzerindeki kareleri sayıyor.
+
+| Etkin parlama | İlk FPS | İkinci FPS | Varışta uzun kare | İlk yürüyüşün en uzun karesi |
+| --- | ---: | ---: | ---: | ---: |
+| İki eski filtre | 48,14 | 80,36 | 3 | 277,7 ms |
+| Yalnız çubuk yeni | 73,43 | 93,41 | 1 | 256,9 ms |
+| Yalnız ok yeni | 45,15 | 79,95 | 2 | 277,8 ms |
+| İki yeni katman | **73,83** | **95,86** | **0** | 284,5 ms |
+
+**İlk geçişte medyan FPS %53,4, ikinci geçişte %19,3 arttı.** Kazanımın çoğu çubuktan geldi. Ok tek başına FPS artışı göstermedi. Yeni çubukla birlikte kullanıldığında ise eski okla üç denemenin ikisinde görülen 50 ms üzerindeki varış kareleri üç denemede de görülmedi. İkinci geçişte en uzun karenin medyanı 97,2 ms'den 27,8 ms'ye indi. Bu sonuçlar aynı makinedeki kısa denemelere ait. Bağımsız kazanımlar toplanamaz.
+
+Üretim derlemesi, 194 birim testi, dört rehber testi, efekt kontrolleri, beş oynanış senaryosu ve 248 yerleşim kontrolü geçti.
+
+İlk prototipte dört renk durağı olan mavi ışıkla dönüş başında 111–160 ms'lik bir kare görüldü. Son karşılaştırmada üç duraklı sürümde bu gecikme tekrarlanmadı. İlk kamp başarımı ve kamp simgesiyle ilişkili takılmalar devam ediyor. Tüm rota için 50 ms altı hedefi henüz sağlanmadı. Fiziksel telefon ve Tauri bu karşılaştırmaya dahil değil.
+
+[GPU testi](../tests/browser/qa/gpu.mjs) eski filtreleri yalnızca test sayfasında etkinleştirir. `legacy-arrow` eski oku, `legacy-track` eski enerji çubuğunu kullanır. `full` oyundaki iki yeni katmandır.
+
+```powershell
+$env:GPU_CASES = 'legacy-both,full,legacy-arrow,legacy-track'
+$env:GPU_REPEATS = '3'
+npm.cmd run test:qa -- gpu
+Remove-Item Env:GPU_CASES, Env:GPU_REPEATS
+```
 
 ## 6.4.6.5.2.1 · Nomad efektlerinin ilk çizim maliyeti
 

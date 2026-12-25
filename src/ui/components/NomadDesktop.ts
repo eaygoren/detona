@@ -6,7 +6,7 @@ import { element, setCounter } from '../dom';
 import { icon } from '../icon';
 import { hudHints } from './hints';
 import { StaminaMeter } from './StaminaMeter';
-import { nomadTitle, pointWind, type NomadSlots } from './NomadPanels';
+import { nomadTitle, WindArrow, type NomadSlots } from './NomadPanels';
 
 function panel(name: string) {
     const node = element('section', 'nomad-panel');
@@ -43,6 +43,7 @@ export class NomadDesktop {
     private readonly wind: ReturnType<typeof stat>;
     private readonly direction = element('small');
     readonly meter: StaminaMeter;
+    readonly arrow: WindArrow;
 
     constructor(private readonly root: HTMLElement, private readonly board: Board, private readonly slots: NomadSlots) {
         const { config, nomad } = board;
@@ -71,6 +72,7 @@ export class NomadDesktop {
         this.wind = stat(field, 'wind', 'Wind', nomad!.wind.interval
             ? 'With the wind costs 0 stamina, against it costs 2. Other steps cost 1. Retracing is free.'
             : 'Wind is disabled on Easy.');
+        this.arrow = new WindArrow(this.wind.image);
         this.wind.title.append(this.direction);
         if (!nomad!.wind.interval) this.wind.row.classList.add('off');
         const size = config.fuzzyZoneSize;
@@ -112,7 +114,7 @@ export class NomadDesktop {
         }
         if (this.direction.textContent !== direction) {
             this.direction.textContent = direction;
-            pointWind(this.wind.image, direction);
+            this.arrow.point(direction);
         }
         countdown(this.wind.value, remaining, 'turn');
     }

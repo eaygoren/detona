@@ -8,22 +8,22 @@ Detona, HTML, CSS ve TypeScript ile geliştirilen, tarayıcıda ve Tauri masaüs
 
 | Konu | Son durum |
 | --- | --- |
-| Son tamamlanan iş | `6.4.6.5.2.1` birleşik efektlerin ilk çizim maliyeti analiz edildi. [Ölçüm ve karşılaştırma](docs/performance.md). |
-| En son kullanıcı kararı | GPU analizinden çıkan dört işi [TODO'ya](docs/TODO.md) ekle ve mevcut çalışmayı `prototype` dalında paylaş. Yeni optimizasyonlar henüz uygulanmadı. |
-| Sıradaki görüşme adayı | Enerji çubuğu ve rüzgâr okunun parlamasını aynı görünümle nasıl hızlandırabileceğimizi konuş. İlk kamp başarımı bildirimini ve kamp simgesini ayrı değerlendir. |
+| Son tamamlanan iş | `6.4.6.5.2.5` Nomad Nightmare [performans ve görsel regresyon ölçümü](docs/performance.md). İki ekran boyutunda yeni ve mevcut profiller karşılaştırıldı. |
+| En son kullanıcı kararı | Bu adımda görsel kaliteyi koru ve değişikliği Nomad ile sınırla. |
+| Sıradaki görüşme adayı | İlk yürüyüşte 50 ms'yi aşan kareler. Önce 390×844 emülasyonda 3,4× yakınlaştırmayla kampa yaklaşma ve dolum anını ayrı incele. Fiziksel cihaz ve güncel Tauri doğrulaması bekliyor. |
 | Diğer açık işler | `6.3` ileri mekanikler, `6.4.2` kalıcı istatistikler ve `6.4.4.5` oyun içi ipuçları [TODO'da](docs/TODO.md) ertelendi. |
 | Aktif geliştirme | Bu belgenin yazıldığı anda uygulanması onaylanmış, yarım kalmış bir özellik yok. Yeni kullanıcı mesajı öncelikli. |
 
-**Çalışma ağacı.** Geliştirme `prototype` dalında sürüyor. `master` ayrı bir çalışma ağacında.
+**Çalışma ağacı.** Geliştirme `prototype` dalında sürüyor.
 
-1. `git worktree list` ile `prototype` çalışma ağacını bul. Bu ölçümde klasörün adı `detona-prototype`. `git status --short --branch` ile dalı ve izlenmeyen dosyaları kontrol et.
+1. `git worktree list` ile `prototype` çalışma ağacını bul. Bu ölçümde klasörün adı `detona`. `git status --short --branch` ile dalı ve izlenmeyen dosyaları kontrol et.
 2. [Giriş dosyasını](src/main.ts), [paket komutlarını](package.json) ve çalışacağın özelliğin kaynaklarını diskten oku. Yeni dosyalar görünmüyorsa önce doğru çalışma kopyasında olduğunu doğrula.
 3. Mevcut değişiklikleri koru. Eski konuşmadaki discard isteği, `prototype` dalını oluştururken yapılan tek seferlik bir işlemdi. Yeni bir talimat olmadan `git clean`, `reset --hard` veya toplu geri alma yapma.
 4. Yeni bir klasöre veya bilgisayara geçilecekse izlenmeyen dosyaların da taşındığını doğrula. Bu belge çalışma kopyasının yedeği değildir.
 
 **Yeni sohbete yapıştırılabilecek mesaj**
 
-> Kanka, önce PROJECT_CONTEXT.md ve docs/performance.md dosyalarını oku. `prototype` üzerindeki mevcut değişiklikleri koru. 6.4.6.5.2.1'deki GPU analizinin sonuçlarını ve görsel kaliteyi koruyacak sonraki adımı konuşalım. Henüz oyun kodunu değiştirme.
+> Kanka, önce PROJECT_CONTEXT.md ve docs/performance.md dosyalarını oku. `prototype` üzerindeki mevcut değişiklikleri koru. 6.4.6.5.2.5 ölçümünde ilk yürüyüşte kalan takılmaları nasıl inceleyebiliriz, önce konuşalım. Henüz oyun kodunu değiştirme.
 
 ## 2. Kullanıcıyla çalışma biçimi
 
@@ -207,7 +207,10 @@ Sayısal değerlerin kaynağı [presets.ts](src/config/presets.ts). Arayüz sır
 | 6.4.6.5.1 | İlk iki optimizasyon tamamlandı | Enerji çubuğu aktif dolumu takip ediyor. Rota özeti ve çizgileri mevcut öğeleri kullanıyor. Girdi sıklığı değişmedi. |
 | 6.4.6.5.2 | Dört optimizasyon uygulandı | Parçacık havuzları, toplu yerleşim ölçümü, ortak animasyon eğrileri ve boş zamanda hazırlık. İlk masaüstü geçişinde 200,2 ms'lik kare görüldü. |
 | 6.4.6.5.2.1 | Analiz tamamlandı | İlk kamp başarımı, kamp simgesi ve varıştaki gölge filtreleri ayrı incelendi. Yalnızca testte çubuk ve ok gölgelerini kapatınca ilk geçiş medyanı 37,93 → 48,94 FPS oldu. |
-| 6.4.6.5.2.2–5 | [TODO'ya eklendi](docs/TODO.md) | Enerji çubuğu ve rüzgâr okunun parlaması, başarım bildirimi, kamp simgesi ve son regresyon testleri. |
+| 6.4.6.5.2.2 | Tamamlandı | Çubuk ve ok parlamalarının opaklığı ve ölçeği değişiyor. [GPU testinde](tests/browser/qa/gpu.mjs) eski filtreler tek tek veya birlikte karşılaştırılabiliyor. |
+| 6.4.6.5.2.3 | Tamamlandı | Nomad'da `--notifications-position: fixed` kullanılıyor. Başarım koşulu ve dört saniyelik animasyon değişmedi. Classic ve menüler `absolute` kullanıyor. |
+| 6.4.6.5.2.4 | Tamamlandı | [Kamp SVG'sinde](public/assets/icons/campfire.svg) odunların renk geçişi ortak desene alındı. Ateş ve tükenme animasyonları değişmedi. |
+| 6.4.6.5.2.5 | Tarayıcı ölçümü tamamlandı | [GPU testinde](tests/browser/qa/gpu.mjs) `GPU_MATRIX=1` ile iki boyut ve iki profil karşılaştırılıyor. İlk yürüyüşlerde FPS hedefi sağlandı, 50 ms sınırı aşıldı. 24 tekrarda en uzun kare 34,8 ms oldu. |
 | 6.4.6.5 | Kalan kapsam görüşülecek | İlk çizimi ve toplu açılışları değerlendir. Mobil mini harita için fiziksel cihaz kontrolü bekliyor. |
 
 **Numara ayrımı.** İlk rehber taslağında `6.4.4.5` cihaz kontrolleri ve testler olarak anılmıştı. Bunlar rehber çalışmaları içinde ele alındı. Son görüşmede bu numara ertelenen Contextual Hints planına verildi. `6.4.5` ayrı bir başlıktır.

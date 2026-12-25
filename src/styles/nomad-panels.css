@@ -1,5 +1,12 @@
 /* Shared by all Nomad boards. */
-#app:has(.desktop-nomad, .mobile-nomad) { inset: 0; width: 100%; height: 100%; transform: none; }
+#app:has(.desktop-nomad, .mobile-nomad) {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    /* The Nomad HUD fills the viewport. Keep sliding toasts out of document overflow. */
+    --notifications-position: fixed;
+}
 
 :is(.desktop-nomad, .mobile-nomad)::before {
     content: '';
@@ -35,10 +42,10 @@
     margin: .44em 0 .61em;
     background: #0e1324;
     border-radius: .4em;
-    overflow: hidden;
     box-shadow: 0 1px #424966;
 }
-.stamina-track::after, .stamina-track > span { content: ''; position: absolute; inset: 0; }
+.stamina-track > span, .stamina-rail::after, .stamina-rail > span { position: absolute; inset: 0; }
+.stamina-rail { border-radius: inherit; overflow: hidden; }
 .stamina-fill {
     width: var(--energy);
     border-radius: inherit;
@@ -48,7 +55,8 @@
 .stamina-track .cost { left: var(--paid); right: calc(100% - var(--energy)); background: #fc7750; }
 .stamina-track .gain { left: var(--paid); right: calc(100% - var(--end)); background: #60e5a5; }
 .stamina-track:is([data-state="short"], [data-state="last"]) .cost { background: #ff566c; }
-.stamina-track::after {
+.stamina-rail::after {
+    content: '';
     background: repeating-linear-gradient(90deg, transparent 0, transparent calc(10% - .1em), #171b2f calc(10% - .1em), #171b2f 10%);
 }
 .stamina-strip {

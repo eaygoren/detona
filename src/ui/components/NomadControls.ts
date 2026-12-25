@@ -93,6 +93,7 @@ export class NomadControls {
 
     get targeting() { return this.selected === 'teleport'; }
     get meter() { return this.panels!.meter; }
+    get arrow() { return this.panels!.arrow; }
     get confirming() { return this.dialog.open || this.kit.open || !!this.ending?.active; }
 
     finish(report: ExpeditionReport, unlocked: readonly AchievementMeta[]) {
@@ -103,6 +104,7 @@ export class NomadControls {
     }
 
     setLayout(kind: NomadLayoutKind) {
+        this.panels?.arrow.cancel();
         this.panels?.remove();
         const slots = { map: this.minimap.panel, zoom: this.zoom, kit: this.kit.trigger, summary: this.summary.node };
         this.panels = kind === 'desktop' ? new NomadDesktop(this.root, this.board, slots)

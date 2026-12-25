@@ -4,18 +4,35 @@ import { element } from '../dom';
 import type { Direction } from '../../game/nomad/Wind';
 import { angles } from './ExpeditionPanel';
 
-/** Turn along the shortest arc. Initial placement and layout changes are instant. */
-export function pointWind(image: HTMLElement, direction: Direction | null) {
-    if (!direction) return;
-    const angle = angles[direction];
-    const previous = parseFloat(image.style.rotate);
-    if (previous === angle) return;
-    image.style.rotate = angle + 'deg';
-    if (!Number.isFinite(previous) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const arc = (angle - previous + 540) % 360 - 180;
-    image.animate([{ rotate: previous + 'deg' }, { rotate: previous + arc + 'deg' }],
-        { duration: 415, easing: 'cubic-bezier(.33,1,.67,1)' });
-    image.animate([{ scale: 1 }, { scale: 1.24, filter: 'drop-shadow(0 0 6px #8fe3ff)' }, { scale: 1 }], 420);
+/** Keep the glow and the original SVG on the same rotation axis in every layout. */
+export class WindArrow {
+    private readonly node = element('span', 'wind-arrow');
+    private readonly glow = element('span', 'wind-glow');
+
+    constructor(image: HTMLImageElement) {
+        image.replaceWith(this.node);
+        this.node.append(this.glow, image);
+    }
+
+    /** Turn along the shortest arc. Initial placement and layout changes are instant. */
+    point(direction: Direction | null) {
+        if (!direction) return;
+        const angle = angles[direction];
+        const previous = parseFloat(this.node.style.rotate);
+        if (previous === angle) return;
+        this.node.style.rotate = angle + 'deg';
+        if (!Number.isFinite(previous) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const arc = (angle - previous + 540) % 360 - 180;
+        this.node.animate([{ rotate: previous + 'deg' }, { rotate: previous + arc + 'deg' }],
+            { duration: 415, easing: 'cubic-bezier(.33,1,.67,1)' });
+        this.node.animate([{ scale: 1 }, { scale: 1.24 }, { scale: 1 }], 420);
+        const dim = { opacity: 0, scale: .72 };
+        this.glow.animate([dim, { opacity: 1, scale: 1 }, dim], 420);
+    }
+
+    cancel() {
+        this.node.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+    }
 }
 
 export function nomadButton(label: string, onClick: () => void, className = '') {

@@ -143,4 +143,4 @@
 .credits hr { border: none; height: 2px; width: 250px; margin: 22px auto; background: var(--border); }
 .credits h2 { font-size: 30px; color: var(--heading); margin-bottom: 14px; }
 .credits .copyright { font-size: 24px; color: #888; }
-.studio-logo { margin-top: 6px; }
+.studio-logo { margin-top: 6px; aspect-ratio: 931 / 765; }

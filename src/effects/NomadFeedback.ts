@@ -79,8 +79,8 @@ function energyMeter(fx: Burst, meter: StaminaMeter, change: EnergyChange, capac
     if (gain) {
         if (!spent || grant > 300) frames.push(frame(paid, grant));
         frames.push(frame(paid + gain, duration));
-        const glow = [{ filter: 'none' }, { filter: 'drop-shadow(0 0 5px #60ffc6)' }, { filter: 'none' }];
-        fx.animate(meter.track, glow, 425, grant - 65);
+        const dim = { opacity: 0, scale: '1 .8' };
+        fx.animate(meter.glow, [dim, { opacity: 1, scale: '1 1' }, dim], 425, grant - 65);
         fx.animate(meter.bolt, [{ scale: 1 }, { scale: 1.14, filter: 'drop-shadow(0 0 6px #63fbb4)' },
             { scale: 1 }], 425, grant - 65);
         fx.animate(meter.current, [{ scale: 1 }, { scale: 1.1 }, { scale: 1 }], 425, grant - 65);
@@ -103,8 +103,7 @@ export class NomadFeedback {
             this.items.clear();
             this.meter.clear();
             this.wind.clear();
-            const arrow = root.querySelector('[data-stat="wind"] .icon');
-            arrow?.getAnimations().forEach(animation => animation.cancel());
+            controls.arrow.cancel();
         };
         signal.addEventListener('abort', clear, { once: true });
         view.explorer!.reduced.addEventListener('change', clear, { signal });

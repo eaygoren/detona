@@ -1,4 +1,5 @@
 import { element, logo } from '../dom';
+import { studioMark } from './StudioMark';
 
 export function credits() {
     const section = element('section', 'credits');
@@ -13,7 +14,7 @@ export function credits() {
     section.append(
         logo('game_logo_small', 'credits-logo', 'Detona'),
         details,
-        logo('black_hope_logo_small', 'studio-logo', 'Black Hope'),
+        studioMark(),
     );
     return section;
 }

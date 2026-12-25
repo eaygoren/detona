@@ -10,6 +10,7 @@ export function projectStamina(stamina: number, plan: WalkPlan | null) {
 
 export class StaminaMeter {
     readonly track = element('div', 'stamina-track');
+    readonly glow = element('span', 'stamina-glow');
     readonly fill = element('span', 'stamina-fill');
     readonly strip = element('div', 'stamina-strip');
     readonly current = element('span', 'stamina-current');
@@ -28,7 +29,10 @@ export class StaminaMeter {
             this.forecast.hidden = true;
             value.append(this.forecast);
         }
-        this.track.append(this.fill, element('span', 'cost'), element('span', 'gain'));
+        // Clip the fill and forecasts, but let the recovery glow extend beyond the rail.
+        const rail = element('span', 'stamina-rail');
+        rail.append(this.fill, element('span', 'cost'), element('span', 'gain'));
+        this.track.append(this.glow, rail);
         this.trail.append('Return trail', this.free);
         this.strip.append(this.trail, summary);
     }

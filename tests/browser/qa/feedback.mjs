@@ -44,8 +44,70 @@ async function setup(p) {
     await settle(p);
 }
 
+// Sample both peaks on their own clocks. A new wind direction must still turn
+// along the short arc, even if a layout change interrupts the pulse.
+function hudPulse() {
+    const {engine,feedback}=qaRound;
+    const {wind}=engine.board.nomad;
+    const arrow=document.querySelector('.wind-arrow');
+    const track=document.querySelector('.stamina-track');
+    window.dispatchEvent(new Event('resize'));
+    wind.current='West';
+    qaRound.render();
+    feedback.play({energy:{before:20,spent:0,gain:5,chord:[],pickups:[{kind:'crystal',gain:5,x:6,y:8}]}});
+    const sample=node=>{
+        const [animation]=node.getAnimations();
+        const {duration,delay}=animation.effect.getTiming();
+        animation.pause();
+        animation.currentTime=delay+duration/2;
+        return [duration,delay,getComputedStyle(node).opacity];
+    };
+    const rotation=arrow.getAnimations().find(a=>a.effect.getKeyframes()[0].rotate);
+    const pulses=[sample(track.querySelector('.stamina-glow')),sample(arrow.querySelector('.wind-glow'))];
+    const animations=[...arrow.getAnimations({subtree:true}),...track.getAnimations({subtree:true})];
+    const filters=animations.some(a=>a.effect.getKeyframes().some(frame=>frame.filter));
+    window.dispatchEvent(new Event('resize'));
+    return {pulses,filters,arc:rotation.effect.getKeyframes().map(frame=>frame.rotate),
+        turn:rotation.effect.getTiming().duration,final:arrow.style.rotate,
+        cancelled:animations.every(a=>a.playState==='idle')};
+}
+
+// The entering award must not change the page width while the camera is moving.
+async function campNotice(p) {
+    const result=await p.evaluate(async()=>{
+        const {events,achievements}=qaRound.services;
+        const pickup=()=>events.emit('nomadPickup',{crystals:0,total:1,campEnergy:2});
+        const width=document.documentElement.scrollWidth;
+        pickup();
+        const immediate=achievements.isUnlocked('home_sweet_home');
+        await Promise.resolve();
+        const toast=document.querySelector('#notifications .toast');
+        const [animation]=toast.getAnimations();
+        animation.pause();
+        const sample=ms=>{
+            animation.currentTime=ms;
+            const r=toast.getBoundingClientRect();
+            return [Math.round(innerWidth-r.right),r.top,Number(getComputedStyle(toast).opacity),
+                document.documentElement.scrollWidth===width];
+        };
+        const frames=[250,500,3500,3750].map(sample);
+        const duration=animation.effect.getTiming().duration;
+        animation.finish();
+        return {immediate,title:toast.querySelector('h2').textContent,duration,frames};
+    });
+    const half=[20-Math.min(360,p.viewportSize().width-40)*.6,20,.5,true];
+    const still=[20,20,1,true];
+    assert.deepEqual(result,{immediate:true,title:'Home Sweet Home',duration:4000,
+        frames:[half,still,still,half]});
+    const notices=p.locator('#notifications .toast');
+    await notices.waitFor({state:'detached'});
+    await p.evaluate(()=>qaRound.services.events.emit('nomadPickup',{crystals:0,total:1,campEnergy:2}));
+    assert.equal(await notices.count(),0);
+}
+
 async function check(p,ctx,touch) {
     await setup(p);
+    await campNotice(p);
     const counts=await p.evaluate(overlap);
     assert.deepEqual(counts,{count:83,reused:0,playing:83,amounts:'−12+12',compact:16,
         full:16, smoke:4,orbs:7,flights:16,gusts:8});
@@ -70,6 +132,11 @@ async function check(p,ctx,touch) {
     });
     assert.deepEqual(overflow,[40,40,16]);
 
+    assert.deepEqual(await p.evaluate(hudPulse),{
+        pulses:[[425,390,'1'],[420,0,'1']],filters:false,arc:['0deg','-90deg'],
+        turn:415,final:'270deg',cancelled:true,
+    });
+
     // Cancel and reuse in one task. A pending cancel must not remove a new particle.
     const replay=await p.evaluate(async()=>{
         const {feedback,engine}=qaRound;
@@ -86,12 +153,20 @@ async function check(p,ctx,touch) {
     await p.emulateMedia({reducedMotion:'reduce'});
     await p.waitForFunction(selector=>!document.querySelector(selector),transient);
     assert.equal((await p.evaluate(overlap)).count,0);
+    assert.deepEqual(await p.evaluate(()=>{
+        qaRound.engine.board.nomad.wind.current='East';
+        qaRound.render();
+        const arrow=document.querySelector('.wind-arrow');
+        return [arrow.style.rotate,arrow.getAnimations({subtree:true}).length,
+            getComputedStyle(document.querySelector('.stamina-glow')).opacity];
+    }),['90deg',0,'0']);
     await p.emulateMedia({reducedMotion:'no-preference'});
     await settle(p);
     assert.equal((await p.evaluate(overlap)).count,83);
     await p.evaluate(()=>document.querySelector('.hud .status').click());
     assert.equal(await p.locator(transient).count(),0);
     await back(p);
+    assert.equal(await p.locator('#notifications').evaluate(el=>getComputedStyle(el).position),'absolute');
     await p.close();
 }
 

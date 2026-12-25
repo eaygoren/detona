@@ -21,6 +21,21 @@
 [data-stat="lightning"] > span:has(+ .stamina-value .stamina-delta.compact) { visibility: hidden; }
 .stamina-value:has(.stamina-after:not([hidden])) .stamina-delta { display: none; }
 
+/* Static light layers. Only opacity and scale change during a pulse. */
+.stamina-glow, .wind-glow { opacity: 0; pointer-events: none; }
+.stamina-track .stamina-glow {
+    bottom: -1px; /* Include the rail's lower edge in the halo. */
+    border-radius: inherit;
+    box-shadow: 0 0 10px #60ffc6;
+}
+.wind-arrow { position: relative; display: grid; }
+.wind-arrow .icon { position: relative; }
+.wind-glow {
+    position: absolute;
+    inset: -11px;
+    background: radial-gradient(ellipse 47% 50% at 50% 48%, #8fe3ffb0, #8fe3ff3d 45%, transparent 80%);
+}
+
 .stamina-track:is([data-level="low"],[data-level="last"]) .stamina-fill {
     background: linear-gradient(90deg, #f44755, #ff896d);
 }

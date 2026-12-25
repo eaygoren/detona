@@ -5,7 +5,7 @@ import { CRYSTAL_GAIN } from '../../game/nomad/Supplies';
 import { element, setCounter } from '../dom';
 import { icon } from '../icon';
 import { hudHints } from './hints';
-import { nomadTitle, pointWind, type NomadSlots } from './NomadPanels';
+import { nomadTitle, WindArrow, type NomadSlots } from './NomadPanels';
 import { StaminaMeter } from './StaminaMeter';
 import { composeLandscape } from './NomadLandscape';
 import { composePortrait } from './NomadPortrait';
@@ -58,6 +58,7 @@ export class NomadMobile {
     private readonly insight: HTMLElement;
     private readonly teleport: HTMLElement;
     readonly meter: StaminaMeter;
+    readonly arrow = new WindArrow(this.wind.image);
 
     constructor(private readonly root: HTMLElement, private readonly board: Board, private readonly slots: MobileSlots,
         readonly orientation: Exclude<NomadLayoutKind, 'desktop'>) {
@@ -112,7 +113,7 @@ export class NomadMobile {
             : config.mutationZone ? Math.max(0, MUTATION_START - board.moveCount) : 'Off');
         const landscape = this.orientation === 'landscape';
         this.direction.textContent = wind.direction ?? (wind.interval || landscape ? 'Wind' : 'Wind off');
-        pointWind(this.wind.image, wind.direction);
+        this.arrow.point(wind.direction);
         setCounter(this.wind.value, wind.direction
             ? `${landscape ? '' : '· '}${wind.remaining} turn${wind.remaining === 1 ? '' : 's'}`
             : landscape ? (wind.interval ? '–' : 'Off') : wind.interval ? '· –' : '');

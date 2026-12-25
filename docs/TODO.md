@@ -211,20 +211,21 @@ Oyuncu bir mekanikle ilk kez karşılaştığında nasıl çalıştığını kı
 - [x] **6.4.6.5.2.1 · Efekt bazında GPU maliyetini ölç**
   - [GPU analizinde](performance.md) ilk yürüyüşte üç ayrı gecikme görüldü. Başarım bildirimi yürüyüşün başında, kamp simgesi yolun ortasında, enerji çubuğu ve rüzgâr oku varışta etkili oldu. Efektler yalnızca test sırasında kapatıldı.
 
-- [ ] **6.4.6.5.2.2 · Enerji çubuğu ve rüzgâr okunun parlamasını optimize et**
-  - Mevcut `drop-shadow` animasyonlarını, parlaması önceden çizilmiş katmanların opaklığını ve ölçeğini değiştirerek hazırlanan sürümle yan yana karşılaştır. Önizlemeyi oyun boyutunda ve büyütülmüş olarak değerlendir.
-  - Rengi, parlaklığı, okun dönüşünü ve efekt sürelerini koru. Çubuk ve ok için kazanımı ayrı ayrı ve birlikte ölç.
+- [x] **6.4.6.5.2.2 · Enerji çubuğu ve rüzgâr okunun parlamasını optimize et**
+  - Nomad göstergeleri sabit ışık katmanlarının opaklığını ve ölçeğini değiştiriyor. Çubuğun 425 ms parlaması, okun 415 ms dönüşü ve 420 ms vurgusu korundu.
+  - [Karşılaştırma](performance.md) eski filtreleri, katmanları tek tek ve birlikte ölçüyor. Masaüstü ve iki mobil yönde oyun boyutunda ve büyütülmüş görüntüler incelendi.
 
-- [ ] **6.4.6.5.2.3 · İlk kamp başarımı bildiriminin çizim maliyetini azalt**
-  - “Home Sweet Home” başarımını ilk kez kazanan profille daha önce kazanmış profilde ilk 800 ms'yi karşılaştır. Rozeti tek başına kaldırmak gecikmeyi gidermedi. Bildirimin katmanlarını ve giriş animasyonunu ayrı ölç.
-  - Başarımın kazanılma anını, bildirimin görünümünü ve ekranda kalma süresini koru.
+- [x] **6.4.6.5.2.3 · İlk kamp başarımı bildiriminin çizim maliyetini azalt**
+  - Yeni profilde [ilk 800 ms içindeki en uzun karenin medyanı](performance.md) 277,7 ms'den 62,5 ms'ye düştü. Başarımı önceden kazanmış profilde 62,6 ms ölçüldü.
+  - Nomad'da bildirim katmanı ekrana sabitlendi. Kazanım anı, kayma, opaklık ve dört saniyelik süre korundu.
 
-- [ ] **6.4.6.5.2.4 · Kamp simgesinin ilk çizimini optimize et**
-  - Kamp görüş alanına girdiğinde SVG çizimini, gölgeyi ve ateş animasyonunu ayrı ölç. Farklı yakınlaştırma seviyelerinde simgenin netliğini, hareketini ve kampın tükenme efektini kontrol et.
+- [x] **6.4.6.5.2.4 · Kamp simgesinin ilk çizimini optimize et**
+  - [Karşılaştırmada](performance.md) iki odun için ortak SVG deseni kullanınca kampa yaklaşırken en uzun karenin medyanı 222,2 ms'den 62,4 ms'ye düştü. Ateş, gölge ve tükenme 1×, 2,2× ve 3,5× yakınlaştırmada kontrol edildi.
 
-- [ ] **6.4.6.5.2.5 · Performans ve görsel regresyon testlerini tekrarla**
-  - [GPU testini](../tests/browser/qa/gpu.mjs) ve tüm regresyon testlerini tekrarla. Nomad Nightmare'da aynı 35 adımlık rotada üç kristal, son kamp dolumu, enerji ve rüzgâr efektleri açıkken yeni ve mevcut profillerin ilk ve sonraki yürüyüşlerini ayrı raporla.
-  - İlk geçişte en az 58 FPS, tekrarlarda yaklaşık 60 FPS ve en uzun karede 50 ms'nin altını hedefle. Masaüstü (1920×1080) ve mobil emülasyonda (390×844) görünümü, zamanlamayı, başlangıç süresini ve bellek kullanımını önceki sonuçlarla karşılaştır.
+- [x] **6.4.6.5.2.5 · Performans ve görsel regresyon testlerini tekrarla**
+  - [GPU testi](../tests/browser/qa/gpu.mjs) `GPU_MATRIX=1` ile Nomad Nightmare'da yeni ve mevcut profilleri masaüstünde ve dokunma emülasyonunda ayrı ölçüyor. [Raporda](performance.md) 35 adımlık rota, görsel karşılaştırma, zamanlama, açılış ve bellek sonuçları var.
+  - İlk geçişte 58 FPS ve tekrarlarda 60 FPS hedefleri aşıldı. 24 tekrarda en uzun kare 34,8 ms oldu.
+  - [ ] **Açık hedef** İlk yürüyüşte tüm kareler 50 ms altında kalmalı. En kötü kare masaüstünde 83,4 ms, mobil emülasyonda 118,1 ms oldu. Güncel Tauri testi için Cargo gerekli.
 
 ### Resonance (Rezonans) 🔔
 Her mayının gizli bir "frekansı" var (1-3). Aynı frekanstaki mayınlar bağlı: birini flag'lersen aynı frekanstakilerin hepsi 1 saniyeliğine parlar. Ama birine basarsan aynı frekanstakiler de patlar. Grupları keşfetmek hem ödül hem risk.

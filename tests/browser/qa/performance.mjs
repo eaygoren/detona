@@ -4,7 +4,7 @@ import { metrics, utilization, round, summary } from './metrics.mjs';
 
 // Dispatch within a frame, including the real grid listener and synchronous render.
 // nextFrame is a scheduling proxy, not a hardware-to-display latency measurement.
-async function openings(p) {
+export async function openings(p) {
     await p.mouse.move(2,2);
     await p.waitForTimeout(420);
     const values=await p.evaluate(async ()=>{

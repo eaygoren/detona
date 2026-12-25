@@ -3,7 +3,7 @@ import { Services } from './app/Services';
 import { mountToasts } from './ui/components/Toast';
 import { mainMenu } from './ui/screens/MainMenu';
 import { gameScreen } from './ui/screens/GameScreen';
-import { element, logo } from './ui/dom';
+import { splashScreen } from './ui/splash/SplashScreen';
 import './styles/main.css';
 
 async function main() {
@@ -30,13 +30,7 @@ async function main() {
         screens.show(mainMenu(services, config => screens.show(gameScreen(services, config, menu)), intro));
     }
 
-    screens.show((root, scope) => {
-        const splash = element('div', 'splash');
-        const brand = logo('black_hope_logo_large', '', 'Black Hope');
-        brand.addEventListener('animationend', () => menu(true), { once: true, signal: scope.signal });
-        splash.append(brand);
-        root.append(splash);
-    });
+    screens.show(splashScreen(() => menu(true)));
 }
 
 void main();
