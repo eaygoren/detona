@@ -1,5 +1,9 @@
 @import './fonts.css';
 @import './menu.css';
+@import './menu-home.css';
+@import './menu-mode.css';
+@import './menu-difficulty.css';
+@import './menu-landscapes.css';
 @import './menu-route.css';
 @import './menu-mobile.css';
 @import './menu-portrait.css' (orientation: portrait);

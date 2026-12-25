@@ -13,15 +13,16 @@
 }
 
 .mobile-menu .main-menu {
-    --choice-width: min(26vw, 54dvh);
-    --home-text: min(2.32vw, 5dvh);
-    --menu-gap: 2.8dvh;
+    --home-width: min(36vw, 64dvh);
+    --home-height: clamp(min(44px, 16dvh), 7.6vw, 12.9dvh);
+    --home-text: min(2.6vw, 4.84dvh);
+    --menu-gap: 2.6dvh;
 }
-.mobile-menu .main-logo { width: 40.5vw; left: 27.5%; top: 44%; }
-.mobile-menu .version { left: 27.5%; top: 68%; font-size: max(12px, 1.8vw); }
+.mobile-menu .main-logo { width: min(40.5vw, 90dvh); left: 27.5%; top: 44%; }
+.mobile-menu .version { left: 27.5%; top: 68%; font-size: clamp(12px, 1.8vw, 4dvh); }
 .mobile-menu .main-menu .choices { left: 73.5%; top: 50%; }
 @media (min-height: 600px), (max-aspect-ratio: 8/5) {
-    .mobile-menu .main-menu { --choice-width: min(30.5vw, 48dvh); --home-text: 2.59vw; --menu-gap: 2.67dvh; }
+    .mobile-menu .main-menu { --menu-gap: 2.5dvh; }
     .mobile-menu .version { top: 63%; }
 }
 
@@ -31,8 +32,6 @@
     width: 100%;
     align-items: start;
 }
-.mobile-menu .selection .modes { grid-auto-flow: column; grid-template-rows: auto auto; }
-.mobile-menu .selection .modes p { white-space: pre-line; }
 .mobile-menu .selection .settings { grid-auto-flow: column; grid-template-rows: auto auto; }
 .mobile-menu .settings .delete { grid-area: 1 / 2; }
 .mobile-menu .settings p { grid-area: 2 / 2; }

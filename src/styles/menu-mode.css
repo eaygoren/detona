@@ -1,0 +1,261 @@
+.card-menu {
+    --mint: #70e6d7;
+    --mode-heading: 4.15cqw;
+    --mode-label: 2.78cqw;
+    --mode-text: 1.49cqw;
+    --mode-back: 1.76cqw;
+    --mode-radius: 1.68cqw;
+    --mode-cut: 2.45cqw;
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    text-align: center;
+    touch-action: manipulation;
+}
+.mode-select h1, .modes, .mode-back {
+    position: absolute;
+    left: 50%;
+    translate: -50% -50%;
+}
+.card-menu h1 {
+    top: 13.6%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .49em;
+    font-size: var(--mode-heading);
+    line-height: 1.1;
+    letter-spacing: -.026em;
+    text-shadow: 0 .075em .17em #050912;
+    -webkit-text-stroke: 0;
+    white-space: nowrap;
+}
+.card-menu h1 strong { color: #ffb353; font-weight: inherit; }
+.card-menu h1::before, .card-menu h1::after {
+    content: '';
+    height: .24em;
+    width: 1.69em;
+    opacity: .91;
+    background: linear-gradient(90deg, transparent, #ffb55ec7) 0 50% / 72% max(1px, .055em) no-repeat,
+        linear-gradient(112deg, transparent 74%, #ffae4a95 74% 80%, transparent 80% 86%, #ffc267 86% 93%, transparent 93%);
+}
+.card-menu h1::after { transform: scaleX(-1); }
+.modes {
+    top: 50.5%;
+    width: 68%;
+    height: 53%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 2.55cqw;
+    filter: drop-shadow(0 .55cqw 1.1cqw #04081773);
+}
+.card-menu button {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+.card-menu button > * { pointer-events: none; }
+.card-menu svg { display: block; shape-rendering: geometricPrecision; }
+.mode-card {
+    --tone: #ff9445;
+    --halo: #fe812a;
+    --edge: #ffae5f;
+    --flare: #fd862b;
+    --shadow: #7e4f46;
+    --rim: max(1px, .14cqw);
+    --shape: polygon(0 0, calc(100% - var(--mode-cut)) 0, 100% var(--mode-cut), 100% 100%, 0 100%);
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    text-align: left;
+    border-radius: var(--mode-radius) 0 var(--mode-radius) var(--mode-radius);
+}
+.mode-nomad {
+    --tone: var(--mint);
+    --halo: #51edc6;
+    --edge: #83e4dc;
+    --flare: #36d4c1;
+    --shadow: #276071;
+}
+.mode-surface, .mode-surface::before {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    clip-path: var(--shape);
+}
+.mode-surface {
+    z-index: -1;
+    background: linear-gradient(136deg, var(--edge), var(--shadow) 35%, #3b5576 64%, #7090a4);
+}
+.mode-surface::before {
+    content: '';
+    inset: var(--rim);
+    background: radial-gradient(ellipse 70% 72% at 0% 80%, color-mix(in srgb, var(--flare) 12%, transparent), transparent 84%),
+        linear-gradient(160deg, #233951, #192840 52%, #131d32);
+    box-shadow: inset 0 .19cqw .14cqw #cceeff19, inset 0 -.3cqw .64cqw #040f2360;
+}
+.mode-card::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 66%;
+    height: 22%;
+    width: max(2px, .34cqw);
+    border-radius: 0 .64cqw .64cqw 0;
+    background: var(--tone);
+    box-shadow: 0 0 1.4cqw .12cqw var(--halo);
+    pointer-events: none;
+}
+.mode-picture {
+    position: absolute;
+    inset: var(--rim) var(--rim) auto;
+    height: 61%;
+    border-radius: var(--mode-radius) 0 0 0;
+    clip-path: var(--shape);
+    overflow: hidden;
+    z-index: -1;
+    mask-image: linear-gradient(#000 0% 81%, transparent 100%);
+}
+.mode-picture > svg { width: 100%; height: 100%; }
+.mode-classic .mode-picture { mask-image: linear-gradient(#000 0 85%, transparent); }
+.mode-label, .mode-description { position: absolute; left: 7.5%; right: 7.5%; }
+.mode-label {
+    top: 59%;
+    display: flex;
+    align-items: center;
+    gap: .37em;
+    font-size: var(--mode-label);
+    font-weight: 700;
+    line-height: 1.07;
+    text-shadow: 0 .07em .1em #060d1f75;
+    letter-spacing: -.015em;
+}
+.mode-symbol {
+    width: 1.1em;
+    height: 1.1em;
+    color: var(--tone);
+    filter: drop-shadow(0 0 .28em color-mix(in srgb, var(--halo) 28%, transparent));
+}
+.mode-next { margin-left: auto; width: .65em; height: .84em; color: var(--tone); }
+.mode-description {
+    top: 73.5%;
+    color: #c9d5e5;
+    font-size: var(--mode-text);
+    line-height: 1.34;
+    text-wrap: balance;
+}
+.mode-back {
+    top: 89.1%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .59em;
+    width: 7.6em;
+    min-height: 2.55em;
+    padding: .53em .9em;
+    font-size: var(--mode-back);
+    font-weight: 600;
+    line-height: 1;
+    background: linear-gradient(161deg, #20354d, #192840 55%, #142036);
+    border: 1px solid #577a92;
+    border-radius: .72em;
+    box-shadow: 0 .22em .4em #020a1a50, inset 0 .08em .08em #bde9ff20, inset 0 -.19em .22em #020e1e47;
+}
+.mode-back-arrow { width: 1.16em; height: 1.16em; color: var(--mint); }
+.mode-card.active .mode-surface { background: var(--tone); }
+.mode-card:focus-visible { outline-color: var(--tone); }
+.mode-back:focus-visible { outline-color: var(--mint); }
+@media (prefers-reduced-motion: no-preference) {
+    .card-menu button { transition: transform 160ms, filter 180ms; }
+    .mode-picture > svg { transition: transform 390ms cubic-bezier(.1, .68, .3, 1); }
+    .mode-symbol, .mode-next, .mode-back-arrow { transition: transform 200ms; }
+    :root:not([data-effects-off]) .mode-card.active .mode-picture > svg { transform: scale(1.062); }
+    :root:not([data-effects-off]) .mode-card.active .mode-symbol { transform: scale(1.09); }
+    :root:not([data-effects-off]) .mode-card.active .mode-next { transform: translateX(.18em); }
+    :root:not([data-effects-off]) .mode-back:is(:hover, :focus-visible) svg { transform: translateX(-.18em); }
+    :root:not([data-effects-off]) .card-menu button:active {
+        transform: scale(.972);
+        filter: brightness(.97);
+        transition-duration: 80ms;
+    }
+}
+
+/* Portrait phones stack both scenes. Keep the fuse visible even on shorter displays. */
+.mobile-menu .mode-back { min-height: 44px; }
+@media (orientation: portrait) {
+    .mobile-menu .mode-select {
+        --mode-heading: 8.45cqw;
+        --mode-back: min(4.74cqw, 2.55cqh);
+        --mode-label: min(6.3cqw, 3.28cqh);
+        --mode-text: min(3.94cqw, 2.16cqh);
+        --mode-radius: 4cqw;
+        --mode-cut: 5cqw;
+    }
+    .mobile-menu .mode-select h1 { top: 8.7%; }
+    .mobile-menu .mode-back { top: 92.4%; }
+    .mobile-menu .modes {
+        grid-template-columns: 1fr;
+        top: 50.1%;
+        width: min(84cqw, 44cqh);
+        height: min(68.2%, 150cqw);
+        gap: 4.6cqw;
+    }
+    .mobile-menu .mode-picture { height: 59%; }
+    .mobile-menu .mode-label { top: 57%; left: 7%; right: 7%; }
+    .mobile-menu .mode-description { top: 71.1%; left: 7%; right: 7%; }
+    .mobile-menu .mode-card::after { width: .84cqw; }
+}
+@media (orientation: portrait) and (min-aspect-ratio: 1/2) and (max-width: 599px) {
+    .mobile-menu .mode-nomad .mode-picture > svg { height: auto; position: relative; top: -5%; }
+    .mobile-menu .mode-classic .mode-picture { height: 62%; }
+    .mobile-menu .mode-classic .mode-label { top: 61.5%; }
+    .mobile-menu .mode-classic .mode-description { top: 74%; }
+}
+/* On portrait tablets each illustration shares a row with its text. */
+@media (orientation: portrait) and (min-width: 600px) {
+    .mobile-menu .mode-select {
+        --mode-heading: 7.4cqw;
+        --mode-back: 3.4cqw;
+        --mode-label: 5cqw;
+        --mode-text: min(2.75cqw, 2.55cqh);
+        --mode-radius: 3cqw;
+        --mode-cut: 4cqw;
+    }
+    .mobile-menu .mode-select h1 { top: 13%; }
+    .mobile-menu .mode-back { top: 87.1%; }
+    .mobile-menu .modes { top: 50%; width: 88%; height: min(50%, 69cqw); gap: 4cqw; }
+    .mobile-menu .mode-picture {
+        inset: var(--rim) auto var(--rim) var(--rim);
+        height: auto;
+        width: 46%;
+        border-radius: var(--mode-radius) 0 0 var(--mode-radius);
+        clip-path: none;
+        mask-image: linear-gradient(90deg, #000 0 77%, transparent);
+    }
+    .mobile-menu .mode-label { top: 19%; left: 47%; right: 5%; }
+    .mobile-menu .mode-description { top: 46%; left: 47%; right: 4%; text-wrap: pretty; }
+    .mobile-menu .mode-card::after { top: 27%; height: 46%; width: .57cqw; }
+}
+@media (orientation: landscape) {
+    .mobile-menu .mode-select {
+        --mode-heading: min(3.7cqw, 8.5cqh);
+        --mode-text: clamp(11.5px, 1.4cqw, 3.35cqh);
+        --mode-label: clamp(16px, 2.46cqw, 5.6cqh);
+        --mode-back: clamp(14px, 1.76cqw, 4.2cqh);
+    }
+    .mobile-menu .mode-select h1 { top: 12%; }
+    .mobile-menu .mode-back { top: 90%; }
+    .mobile-menu .modes { width: clamp(min(83cqw, 510px), 62cqw, 137cqh); height: 57%; }
+}
+@media (orientation: landscape) and (min-height: 600px) {
+    .mobile-menu .mode-select {
+        --mode-heading: 5cqw;
+        --mode-text: min(1.7cqw, 2.5cqh);
+        --mode-label: min(3cqw, 4.85cqh);
+        --mode-back: 2.24cqw;
+    }
+    .mobile-menu .mode-select h1 { top: 16%; }
+    .mobile-menu .mode-back { top: 86%; }
+    .mobile-menu .modes { width: min(74%, 103cqh); height: 44%; }
+}

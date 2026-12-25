@@ -8,9 +8,10 @@ Detona, HTML, CSS ve TypeScript ile geliştirilen, tarayıcıda ve Tauri masaüs
 
 | Konu | Son durum |
 | --- | --- |
-| Son tamamlanan iş | `6.4.6.5.2.5` Nomad Nightmare [performans ve görsel regresyon ölçümü](docs/performance.md). İki ekran boyutunda yeni ve mevcut profiller karşılaştırıldı. |
-| En son kullanıcı kararı | Bu adımda görsel kaliteyi koru ve değişikliği Nomad ile sınırla. |
-| Sıradaki görüşme adayı | İlk yürüyüşte 50 ms'yi aşan kareler. Önce 390×844 emülasyonda 3,4× yakınlaştırmayla kampa yaklaşma ve dolum anını ayrı incele. Fiziksel cihaz ve güncel Tauri doğrulaması bekliyor. |
+| Son tamamlanan iş | Ana menü, Select Mode ve Select Difficulty için B+C Hibrit tasarımı masaüstü, telefon ve tablete uygulandı. |
+| En son kullanıcı kararı | Hard kartında Köprü ve toz seçildi. UI çalışmaları bitene kadar sürüm `0.1.0` kalacak. |
+| Sıradaki görüşme adayı | [Menü yenilemesine](docs/TODO.md#menü-yenilemesi) How to Play önizlemeleriyle devam etmeyi öner. Sıra henüz kesinleşmedi. |
+| Açık performans konusu | [6.4.6.5.2.5 ölçümünde](docs/performance.md) ilk yürüyüşte 50 ms'yi aşan kareler kaldı. 390×844 emülasyonda 3,4× yakınlaştırmayla kampa yaklaşma ve dolum anını ayrı incele. |
 | Diğer açık işler | `6.3` ileri mekanikler, `6.4.2` kalıcı istatistikler ve `6.4.4.5` oyun içi ipuçları [TODO'da](docs/TODO.md) ertelendi. |
 | Aktif geliştirme | Bu belgenin yazıldığı anda uygulanması onaylanmış, yarım kalmış bir özellik yok. Yeni kullanıcı mesajı öncelikli. |
 
@@ -23,7 +24,7 @@ Detona, HTML, CSS ve TypeScript ile geliştirilen, tarayıcıda ve Tauri masaüs
 
 **Yeni sohbete yapıştırılabilecek mesaj**
 
-> Kanka, önce PROJECT_CONTEXT.md ve docs/performance.md dosyalarını oku. `prototype` üzerindeki mevcut değişiklikleri koru. 6.4.6.5.2.5 ölçümünde ilk yürüyüşte kalan takılmaları nasıl inceleyebiliriz, önce konuşalım. Henüz oyun kodunu değiştirme.
+> Kanka, önce PROJECT_CONTEXT.md ve docs/TODO.md içindeki menü notlarını oku. Select Difficulty tamamlandı. B+C Hibrit tasarımını kalan menülere nasıl taşıyabiliriz, önce konuşalım.
 
 ## 2. Kullanıcıyla çalışma biçimi
 
@@ -245,6 +246,8 @@ Sayısal değerlerin kaynağı [presets.ts](src/config/presets.ts). Arayüz sır
 - **6.4.4.5** · İlk karşılaşmada kısa ipucu, tek bildirim sırası, gizli bilgi vermeme, erken kapatma, Gameplay Tips ve Reset Tips önerildi. Bugünkü tooltip ve geri bildirim sistemi çalışıyor. Yeni ipucu servisi ve tercihleri henüz eklenmedi. İleride uygulanırsa hangi olayların mevcut [EventBus](src/core/EventBus.ts) ile algılanabildiğini kontrol et. Sadece oyuncunun görebildiği bilgiyi kullan.
 
 ## 10. Doğrulama ve devam kontrolü
+
+Menü yenilemesinde `npm run build`, `npm test` (197 test) ve `npm run test:qa -- effects modes difficulty gameplay` kapsamındaki dört tarayıcı paketi geçti. Zorluk ekranı 26 ekran ölçüsünde kontrol edildi. Sekiz mod ve zorluk birleşimi masaüstünde ve tablet emülasyonunda doğru tahtayı açtı. Fiziksel cihaz ve Tauri doğrulaması bekliyor.
 
 **24 Aralık 2026'da Classic Chord, Nomad kamerası, avatar hareketleri ve görsel geri bildirimler sonrasında çalıştırılan kontroller**
 

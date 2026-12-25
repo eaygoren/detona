@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { cpus, totalmem, release } from 'node:os';
 
 const sections = process.argv.slice(2);
-const all = ['splash', 'effects', 'layouts', 'gameplay', 'mechanics', 'feedback', 'touch', 'performance', 'hover', 'stress'];
+const all = ['splash', 'effects', 'modes', 'difficulty', 'layouts', 'gameplay', 'mechanics', 'feedback', 'touch', 'performance', 'hover', 'stress'];
 const suites = sections.length ? sections : all;
 const dir = resolve('build/qa646');
 const outDir = resolve(dir, 'web');

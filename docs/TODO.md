@@ -241,6 +241,18 @@ Açılan hücreler arasında "akım" akar. Akım en az dirençli yoldan gider (e
 
 ---
 
+## Menü yenilemesi
+
+**Kaldığımız yer** — B+C Hibrit tasarımıyla ana menüden oyun başlangıcına kadar olan akış tamamlandı. Diğer ekranlar için önce masaüstü, telefon ve tablet önizlemelerini karşılaştırıp tasarımı birlikte seçelim.
+
+- [x] **Ana menü** — Start Game dalgaları, büyütülmüş SVG simgeler ve yeni butonlar.
+- [x] **Select Mode** — Classic için Gün batımı ve Kor kıvılcımları, Nomad için kar, yıldızlar, göz kırpma ve pelerin hareketi.
+- [x] **Select Difficulty** — Dört Diyar tasarımı uygulandı. Easy'de parçacık yok. Normal'da kar ve rüzgâr, Hard'da sallanan köprü ve kanyon tozu, Nightmare'de volkanik korlar var. Hard'daki martılar kaldırıldı. Tahta boyutu solda, ayraç ortada, mayın simgesi ve sayı sağda.
+- [ ] **Önerilen sonraki adım** — How to Play için alternatifler hazırla. Classic ve Nomad sayfalarını, gezinmeyi ve animasyonlu örnekleri koru.
+- [ ] **Kalan menüler** — Achievements, Settings ve Credits ekranlarını, ardından çıkış ve veri silme onaylarını aynı görsel dille ele al.
+- [ ] **Son kontroller** — Fare, klavye, dokunma, ekran yönü ve Effects kapalı durumunu kontrol et. Fiziksel cihaz ve Tauri doğrulamalarını tamamla.
+- [ ] **Sürüm** — UI çalışmaları bitince görsel yenilemeler için `0.1.0` → `0.1.1` önerisini kullanıcıyla değerlendir.
+
 ## Oyunlar arası ortak çalışmalar
 
 - [ ] **Black Hope Intro · Açılış sekansını diğer oyunlarda kullanma (ertelendi)**

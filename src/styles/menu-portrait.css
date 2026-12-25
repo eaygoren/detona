@@ -8,19 +8,22 @@
     font-size: min(9vw, 4.6dvh);
 }
 .mobile-menu .main-menu {
-    --choice-width: 62vw;
-    --home-text: 5vw;
-    --menu-gap: 2dvh;
+    --home-width: min(72vw, 49dvh);
+    --home-height: min(max(44px, 15.3vw), 10.4dvh);
+    --home-text: min(5vw, 3.4dvh);
+    --menu-gap: 1.65dvh;
 }
-.mobile-menu .main-logo { width: 82vw; top: 16%; }
+.mobile-menu .main-logo { width: min(82vw, 50dvh); top: 16%; }
 .mobile-menu .main-menu .choices { top: 55.7%; }
 .mobile-menu .version { font-size: 3.6vw; top: 94%; }
-@media (min-aspect-ratio: 13/25) {
-    .mobile-menu .main-menu { --choice-width: min(56vw, 32dvh); --home-text: min(4.65vw, 2.65dvh); --menu-gap: 1.8dvh; }
-}
 @media (min-width: 600px) {
-    .mobile-menu .main-menu { --choice-width: min(39vw, 34dvh); --home-text: min(3.1vw, 2.7dvh); --menu-gap: 1.8dvh; }
-    .mobile-menu .main-logo { width: 68vw; top: 19%; }
+    .mobile-menu .main-menu {
+        --home-width: 45vw;
+        --home-height: 9.55vw;
+        --home-text: 3.1vw;
+        --menu-gap: 1.6dvh;
+    }
+    .mobile-menu .main-logo { width: min(68vw, 58dvh); top: 19%; }
     .mobile-menu .main-menu .choices { top: 58%; }
     .mobile-menu .version { font-size: 2.25vw; top: 93%; }
 }
@@ -29,7 +32,6 @@
     width: min(56vw, max(176px, 24dvh));
     font-size: min(5.5vw, 2.7dvh);
 }
-.mobile-menu .modes p:first-of-type { margin-bottom: var(--menu-gap); }
 
 /* Keep headings and navigation outside the scrolling area. */
 .mobile-menu .achievements {

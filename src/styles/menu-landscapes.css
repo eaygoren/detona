@@ -1,0 +1,102 @@
+/* Keep all landscapes still until the card has pointer or keyboard focus. */
+.level-rotor, .level-clouds, .level-blink, .level-scarf, .level-flagwave, .level-heat {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+.level-flagwave { transform-origin: left center; }
+.level-scarf { transform-origin: right center; }
+.level-heat { transform-origin: center bottom; opacity: .68; }
+.level-bolt { opacity: .42; }
+.level-jet, .level-sand { opacity: 0; }
+.level-gust { opacity: 0; stroke-dasharray: 24 118; stroke-dashoffset: 24; }
+.level-wisp { opacity: 0; stroke-dasharray: 13 118; stroke-dashoffset: 13; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .level-picture > svg, .level-pips .lit { transition: transform 380ms cubic-bezier(.1, .68, .3, 1); }
+    :root:not([data-effects-off]) .level-card.active .level-picture > svg { transform: scale(1.065); }
+    :root:not([data-effects-off]) .level-card.active .mode-next { transform: translateX(.17em); }
+    :root:not([data-effects-off]) .level-card.active .level-pips .lit { transform: scale(1.12); }
+
+    .level-card.active .level-clouds { animation: level-cloud 5s ease-in-out infinite alternate; }
+    .level-card.active .level-flagwave { animation: level-fly .68s ease-in-out infinite alternate; }
+    .level-card.active .level-scarf { animation: level-fly .53s ease-in-out infinite alternate; }
+    .level-card.active .level-particles > * { animation: level-rise var(--period) linear var(--delay) infinite; }
+
+    .level-card.active .level-rotor { animation: level-turn 7s linear infinite; }
+    .level-card.active .level-birds { animation: level-bird 4s ease-in-out infinite alternate; }
+
+    .level-card.active .level-blink { animation: level-star 1.7s ease-in-out var(--delay) infinite; }
+    .level-card.medium.active .level-particles > * { animation-name: level-snow; }
+    .level-card.active :is(.level-gust, .level-wisp) { animation: level-gust var(--life) linear var(--phase) infinite; }
+    .level-card.active .level-wisp { animation-delay: calc(var(--phase) + .13s); }
+
+    .level-card.active .level-span { animation: level-crosswind 3.9s ease-in-out infinite; }
+    .level-card.active .level-sand { animation: level-sandflow var(--period) linear var(--delay) infinite; }
+
+    .level-card.active .level-bolt { animation: level-bolt 3.3s linear infinite; }
+    .level-card.active .level-heat { animation: level-pulse-vent 1.38s ease-in-out infinite; }
+    .level-card.active .level-jet { animation: level-launch var(--life) linear var(--phase) infinite; }
+    .level-card.active .level-cinder { animation: level-ballistic var(--life) linear var(--phase) infinite; }
+}
+
+@keyframes level-cloud { to { transform: translateX(9%); } }
+@keyframes level-bird { to { transform: translate(-33px, -11px); } }
+@keyframes level-turn { to { transform: rotate(360deg); } }
+@keyframes level-fly {
+    from { transform: skewY(-6deg) scaleX(.94); }
+    to { transform: skewY(6deg); }
+}
+@keyframes level-star {
+    0%, 100% { transform: scale(.61); opacity: .4; }
+    48% { transform: scale(1.35); opacity: 1; }
+}
+@keyframes level-bolt {
+    0%, 34%, 51%, 100% { opacity: .09; }
+    41% { opacity: 1; }
+}
+@keyframes level-rise {
+    from { transform: translate(-4px, 41px); opacity: 0; }
+    39% { opacity: 1; }
+    to { transform: translate(17px, -44px); opacity: 0; }
+}
+@keyframes level-snow {
+    from { transform: translate(34px, -78px); opacity: 0; }
+    31%, 73% { opacity: 1; }
+    to { transform: translate(-11px, 71px); opacity: 0; }
+}
+@keyframes level-crosswind {
+    0%, 100% { transform: var(--pose-0); }
+    23% { transform: var(--pose-1); }
+    47% { transform: var(--pose-2); }
+    71% { transform: var(--pose-3); }
+}
+@keyframes level-sandflow {
+    0% { transform: translate(-100px, 16px) scale(.7, .65); opacity: 0; }
+    20% { transform: translate(17px, 5px) scale(.84, .84); opacity: .38; }
+    40% { transform: translate(137px, -4px) scale(1, 1); opacity: .86; }
+    61% { transform: translate(253px, -17px) scale(1.16, 1.18); opacity: .52; }
+    82%, 100% { transform: translate(398px, -27px) scale(1.3, 1.23); opacity: 0; }
+}
+@keyframes level-gust {
+    0% { stroke-dashoffset: 24; opacity: 0; }
+    12% { opacity: .84; }
+    39% { opacity: .78; }
+    66%, 100% { stroke-dashoffset: -101; opacity: 0; }
+}
+@keyframes level-pulse-vent {
+    0%, 100% { transform: scale(1, .83); opacity: .64; }
+    16% { transform: scale(1.14, 1.17); opacity: .98; }
+    42% { transform: scale(.92, .74); opacity: .55; }
+    57% { transform: scale(1.04, 1); opacity: .82; }
+}
+@keyframes level-launch {
+    0% { transform: translateX(0); opacity: 0; }
+    4%, 46% { opacity: 1; }
+    68% { opacity: .64; }
+    83%, 100% { transform: translateX(var(--reach)); opacity: 0; }
+}
+@keyframes level-ballistic {
+    0% { transform: translateY(0) rotate(var(--tilt)) scale(.94, 1.7); animation-timing-function: cubic-bezier(.33, .67, .67, 1); }
+    38% { transform: translateY(var(--peak)) rotate(var(--side)) scale(.94, .91); animation-timing-function: cubic-bezier(.33, 0, .67, .33); }
+    83%, 100% { transform: translateY(15px) rotate(var(--fall)) scale(.43, .81); }
+}

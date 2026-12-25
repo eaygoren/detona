@@ -6,13 +6,15 @@ import { button, detonaLogo, element } from '../dom';
 import { credits } from '../menus/Content';
 import { createGuidePage } from '../menus/guide/HowToPlay';
 import { createAchievementsPage } from '../menus/Achievements';
-import { difficultySelect, modeSelect } from '../menus/Play';
+import { difficultySelect } from '../menus/Play';
+import { modeSelect } from '../menus/modes/ModeSelect';
 import { settings } from '../menus/Settings';
 import { fadeIn, fadeOut, menuDurations } from '../menus/transitions';
 import { confirmation } from '../components/Confirm';
 import { isMobileView } from '../viewport';
 import { effectsOff } from '../motion';
 import { mountMenuRoute } from '../menus/MenuRoute';
+import { homeButton } from '../menus/HomeButton';
 
 type Page = 'main' | 'mode' | 'classic' | 'nomad' | 'guide' | 'achievements' | 'settings' | 'credits';
 
@@ -34,9 +36,6 @@ export function mainMenu(services: Services, play: (config: GameConfig) => void,
         let modal: HTMLElement | null = null;
         const guide = createGuidePage(scope.signal);
         const pages = {
-            mode: () => modeSelect(nomad => show(nomad ? 'nomad' : 'classic')),
-            classic: () => difficultySelect(false, start),
-            nomad: () => difficultySelect(true, start),
             guide: guide.open,
             achievements: createAchievementsPage(services.achievements, scope.signal),
             settings: () => settings(services, () => confirm(true)),
@@ -62,11 +61,11 @@ export function mainMenu(services: Services, play: (config: GameConfig) => void,
             const main = element('section', 'main-menu');
             const choices = element('nav', 'choices');
             choices.append(
-                button('Start Game', () => show('mode'), 'start'),
-                button('How to Play', () => show('guide')),
-                button('Achievements', () => show('achievements')),
-                button('Settings', () => show('settings')),
-                button('Credits', () => show('credits')),
+                homeButton('start', 'Start Game', () => show('mode')),
+                homeButton('guide', 'How to Play', () => show('guide')),
+                homeButton('achievements', 'Achievements', () => show('achievements')),
+                homeButton('settings', 'Settings', () => show('settings')),
+                homeButton('credits', 'Credits', () => show('credits')),
             );
             main.append(detonaLogo('main-logo'), choices,
                 element('span', 'version', 'Version ' + __APP_VERSION__));
@@ -74,6 +73,8 @@ export function mainMenu(services: Services, play: (config: GameConfig) => void,
         }
 
         function submenu(next: Exclude<Page, 'main'>) {
+            if (next === 'mode') return modeSelect(nomad => show(nomad ? 'nomad' : 'classic'), back);
+            if (next === 'classic' || next === 'nomad') return difficultySelect(next === 'nomad', start, back);
             const overlay = element('div', 'menu-overlay');
             overlay.append(pages[next](), button('Back', back, 'return'));
             return overlay;

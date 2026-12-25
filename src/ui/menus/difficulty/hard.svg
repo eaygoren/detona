@@ -1,0 +1,62 @@
+<svg viewBox="0 0 320 230" aria-hidden="true" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="level-hard-sky" x2="0.12" y2="1">
+            <stop offset="0" stop-color="#431d49"/>
+            <stop offset="0.5" stop-color="#e85530"/>
+            <stop offset="1" stop-color="#ffcd58"/>
+        </linearGradient>
+        <linearGradient id="level-grad-rock" x2="0.12" y2="1">
+            <stop offset="0" stop-color="#ed7735"/>
+            <stop offset="0.33" stop-color="#a44133"/>
+            <stop offset="0.67" stop-color="#482241"/>
+            <stop offset="1" stop-color="#1d1c36"/>
+        </linearGradient>
+        <radialGradient id="level-sand">
+            <stop stop-color="#ffd380" stop-opacity=".89"/>
+            <stop offset=".44" stop-color="#ffb85b" stop-opacity=".66"/>
+            <stop offset="1" stop-color="#ed7637" stop-opacity="0"/>
+        </radialGradient>
+        <g id="level-dust-cloud" fill="url(#level-sand)">
+            <ellipse cx="-25" cy="6" rx="101" ry="10" opacity=".86"/>
+            <ellipse cx="20" cy="1" rx="40" ry="14" opacity=".82"/>
+            <ellipse cx="44" cy="-5" rx="27" ry="15" opacity=".71"/>
+            <ellipse cx="62" cy="0" rx="22" ry="9" opacity=".82"/>
+            <ellipse cx="-4" cy="0" rx="37" ry="11" opacity=".65"/>
+            <path fill="#ffda8c" d="M-95 3Q-49 2-10-2Q-35 4-95 3ZM0 10Q19 6 73 6L30 9Z" opacity=".66"/>
+        </g>
+    </defs>
+    <path d="M-20-20H340V164H-20Z" fill="url(#level-hard-sky)"/>
+    <circle cx="152" cy="85" r="118" fill="url(#level-halo)" opacity="0.62"/>
+    <circle cx="152" cy="85" r="50" fill="#fff4a8"/>
+    <g class="level-clouds" opacity="0.69">
+        <path d="M-25 57L18 51 32 52 46 47 66 49 78 53 111 58ZM177 31L208 29 219 24 245 22 265 30 305 33ZM218 67L251 60 272 65 337 56V73Z" fill="#ffaf45"/>
+        <path d="M38 77L89 72 104 76 138 80ZM16 35L35 31 82 34ZM118 47L177 43 197 48ZM175 96L200 88 257 93Z" fill="#ffaf45" opacity="0.77"/>
+    </g>
+    <path d="M0 110L102 101 119 89 128 95 138 93 157 101 174 85 186 89 192 76 222 85 230 110 322 105V160H0Z" fill="#eb8740"/>
+    <path d="M0 112L120 97 160 116 189 103 210 113 215 53 246 48 255 88 265 59 283 55 310 102 320 90V177H0Z" fill="#b04933"/>
+    <path d="M198 112L215 53 246 48 233 53 222 88 220 66 211 109ZM264 75L265 59 283 55 273 60Z" fill="#ffac4e"/>
+    <path d="M-16 28L26 41 33 54 64 55 79 110 109 116 115 148 158 174 232 121 239 111 249 97 263 97 274 86 340 64V217H-16Z" fill="url(#level-grad-rock)"/>
+    <path d="M-8 31L63 56 46 62 48 86 33 100 65 94 78 115 68 134 111 149 127 169 -11 150Z" fill="#742f35"/>
+    <path d="M59 55L67 71 69 90 73 82 79 110 109 116 98 131 82 111 80 115 55 110 70 108Z" fill="#ff9c38"/>
+    <path d="M154 167L233 119 250 99 264 98 238 130 219 135 233 150 177 194 180 177Z" fill="#fe9446"/>
+    <path d="M0 91L29 100 38 125 83 135 94 203 154 217 202 177 217 150 231 138 286 133 329 93V249H0Z" fill="#451f31"/>
+    <g class="level-dust" stroke-linecap="round"/>
+    <g class="level-bridge" stroke-linecap="round"/>
+    <path d="M69 108V138M246 110V143" fill="none" stroke="#361820" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M-7 106L53 130 87 157 95 177 129 192 167 188 188 164 207 159 216 144 332 118V253H-7Z" fill="#1f1a33"/>
+    <path d="M129 193L193 157 249 149 260 167 230 164 206 177 164 182Z" fill="#ac3d21"/>
+    <path d="M145 184L191 154 238 145 253 149 237 154 203 158Z" fill="#ff9740"/>
+    <path d="M0 101L22 164 42 135 56 175 97 206 159 223 219 192 260 173 284 122 298 148 337 70V258H0Z" fill="#201829"/>
+    <path d="M-10 155L28 170 65 177 97 197 154 208 196 183 268 173 339 139V266H-10Z" fill="#20192e"/>
+    <g transform="translate(222 151)">
+        <use href="#level-pole"/>
+        <g transform="translate(1 -52)">
+            <use href="#level-pennant" class="level-flagwave"/>
+        </g>
+    </g>
+    <g class="level-walker" transform="translate(113 190) scale(0.86)">
+        <ellipse rx="38" ry="5" fill="#07102c" opacity="0.78"/>
+        <use href="#level-cape" class="level-scarf"/>
+        <use href="#level-avatar" x="-39" y="-77" width="78" height="78"/>
+    </g>
+</svg>

@@ -1,0 +1,136 @@
+<svg viewBox="0 0 320 230" aria-hidden="true" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="level-easy-sky" x2="0.12" y2="1">
+            <stop offset="0" stop-color="#14466a"/>
+            <stop offset="0.5" stop-color="#4fccc1"/>
+            <stop offset="1" stop-color="#ffe78b"/>
+        </linearGradient>
+        <linearGradient id="level-grad-grass" x2="0.12" y2="1">
+            <stop offset="0" stop-color="#b8dc55"/>
+            <stop offset="0.33" stop-color="#3ba466"/>
+            <stop offset="0.67" stop-color="#126562"/>
+            <stop offset="1" stop-color="#0b2c3c"/>
+        </linearGradient>
+        <linearGradient id="level-grad-water" x2="0.12" y2="1">
+            <stop offset="0" stop-color="#fff6ac"/>
+            <stop offset="0.33" stop-color="#82f6cf"/>
+            <stop offset="0.67" stop-color="#2498b2"/>
+            <stop offset="1" stop-color="#143562"/>
+        </linearGradient>
+    </defs>
+    <path d="M-20-20H340V164H-20Z" fill="url(#level-easy-sky)"/>
+    <circle cx="98" cy="70" r="73.16" fill="url(#level-halo)" opacity="0.62"/>
+    <circle cx="98" cy="70" r="31" fill="#fff7b7"/>
+    <g class="level-clouds" opacity="0.69">
+        <path d="M-25 57L18 51 32 52 46 47 66 49 78 53 111 58ZM177 31L208 29 219 24 245 22 265 30 305 33ZM218 67L251 60 272 65 337 56V73Z" fill="#ffffdf"/>
+        <path d="M38 77L89 72 104 76 138 80ZM16 35L35 31 82 34ZM118 47L177 43 197 48ZM175 96L200 88 257 93Z" fill="#ffffdf" opacity="0.77"/>
+    </g>
+    <path d="M-4 109L59 72 87 92 124 63 158 96 210 62 254 100 292 74 334 111V150H-4Z" fill="#6ab396"/>
+    <path d="M81 91L124 63 136 76 125 72 112 83 113 76ZM160 95L210 62 198 76 190 76Z" fill="#dfffad"/>
+    <path d="M0 88L41 99 78 96 107 106 200 116 247 88 267 93 320 69V173H0Z" fill="#358c7b"/>
+    <g color="#287064">
+        <use href="#level-pine" x="197.01" y="97.28" width="18.33" height="44.72"/>
+        <use href="#level-pine" x="206.73" y="106.74" width="13.63" height="33.24"/>
+        <use href="#level-pine" x="213.66" y="102.34" width="14.6" height="35.62"/>
+        <use href="#level-pine" x="221.55" y="102.68" width="13.63" height="33.25"/>
+        <use href="#level-pine" x="228.51" y="98.44" width="14.54" height="35.47"/>
+        <use href="#level-pine" x="236.77" y="100.64" width="12.81" height="31.25"/>
+        <use href="#level-pine" x="245.28" y="104.1" width="10.57" height="25.77"/>
+        <use href="#level-pine" x="250.47" y="91.04" width="15.09" height="36.82"/>
+        <use href="#level-pine" x="256.49" y="82.11" width="17.93" height="43.72"/>
+        <use href="#level-pine" x="266.46" y="92.82" width="12.71" height="30.99"/>
+        <use href="#level-pine" x="272.88" y="85.85" width="14.74" height="35.95"/>
+        <use href="#level-pine" x="282.32" y="93.97" width="10.58" height="25.8"/>
+        <use href="#level-pine" x="288.39" y="85.27" width="13.32" height="32.48"/>
+        <use href="#level-pine" x="297.13" y="89.87" width="10.6" height="25.85"/>
+        <use href="#level-pine" x="304.78" y="89.05" width="10.11" height="24.66"/>
+        <use href="#level-pine" x="310.5" y="78.58" width="13.57" height="33.1"/>
+        <use href="#level-pine" x="320.25" y="88.22" width="8.79" height="21.44"/>
+    </g>
+    <g color="#246f60">
+        <use href="#level-pine" x="-9.33" y="87.46" width="8.83" height="21.54"/>
+        <use href="#level-pine" x="-5.48" y="81.52" width="11.82" height="28.84"/>
+        <use href="#level-pine" x="0.37" y="85.5" width="10.75" height="26.21"/>
+        <use href="#level-pine" x="7.19" y="94.3" width="7.69" height="18.77"/>
+        <use href="#level-pine" x="12.29" y="94.58" width="8.14" height="19.84"/>
+        <use href="#level-pine" x="18.26" y="99.15" width="6.82" height="16.64"/>
+        <use href="#level-pine" x="21.73" y="91.34" width="10.58" height="25.81"/>
+        <use href="#level-pine" x="27.96" y="97.2" width="8.73" height="21.3"/>
+        <use href="#level-pine" x="34.42" y="104.23" width="6.41" height="15.62"/>
+        <use href="#level-pine" x="40.18" y="107.8" width="5.5" height="13.41"/>
+        <use href="#level-pine" x="41.79" y="90.66" width="13.09" height="31.92"/>
+        <use href="#level-pine" x="49.78" y="105.34" width="7.62" height="18.59"/>
+        <use href="#level-pine" x="52.46" y="93.53" width="13.02" height="31.75"/>
+        <use href="#level-pine" x="58.49" y="98.43" width="11.57" height="28.21"/>
+        <use href="#level-pine" x="65.63" y="108.86" width="7.85" height="19.14"/>
+        <use href="#level-pine" x="69.04" y="100.69" width="11.75" height="28.66"/>
+        <use href="#level-pine" x="76.65" y="113.46" width="7.07" height="17.25"/>
+        <use href="#level-pine" x="80.14" y="105.7" width="10.81" height="26.37"/>
+        <use href="#level-pine" x="87.58" y="117.59" width="6.49" height="15.84"/>
+    </g>
+    <path d="M-5 95Q48 91 160 130Q246 94 326 103V238H-5Z" fill="url(#level-grad-grass)"/>
+    <path d="M-5 117Q73 89 164 130Q78 101 -5 132Z" fill="#88d170"/>
+    <path d="M145 130Q222 97 322 102Q243 103 176 129Z" fill="#d5ec7d"/>
+    <path d="M151 128Q106 134 153 140C224 148 59 145 66 174Q68 194 147 200L43 211C-51 126 201 165 143 143Q85 133 151 128Z" fill="url(#level-grad-water)"/>
+    <path d="M115 154L156 150 108 152ZM89 169L128 164 92 165ZM69 177L105 179 71 181Z" fill="#fffdc4"/>
+    <g transform="translate(236 82) scale(0.97)">
+        <path d="M-7 -1H8L12 29H-12Z" fill="#f9dea0"/>
+        <path d="M3 3H8L12 29H6Z" fill="#b3774b"/>
+        <path d="M-13 3L0 -11 14 3Z" fill="#c34526"/>
+        <path d="M-4 30V22Q0 17 4 22V30ZM-2 9H2V15H-2Z" fill="#4e4132"/>
+        <g class="level-rotor">
+            <g transform="rotate(30)">
+                <path d="M0 0V-28" fill="none" stroke="#563c30" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+                <path d="M1 -9L1 -28L7 -28L5 -10Z" fill="#fff5cc"/>
+            </g>
+            <g transform="rotate(120)">
+                <path d="M0 0V-28" fill="none" stroke="#563c30" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+                <path d="M1 -9L1 -28L7 -28L5 -10Z" fill="#fff5cc"/>
+            </g>
+            <g transform="rotate(210)">
+                <path d="M0 0V-28" fill="none" stroke="#563c30" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+                <path d="M1 -9L1 -28L7 -28L5 -10Z" fill="#fff5cc"/>
+            </g>
+            <g transform="rotate(300)">
+                <path d="M0 0V-28" fill="none" stroke="#563c30" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+                <path d="M1 -9L1 -28L7 -28L5 -10Z" fill="#fff5cc"/>
+            </g>
+        </g>
+        <circle cx="0" cy="0" r="3.1" fill="#703429"/>
+    </g>
+    <g class="level-birds">
+        <path d="M138 43q6 -1 9 4q4 -7 9 -6M159 32q4 0 6 3q2 -4 6 -4M122 33q4 0 6 3q2 -5 6 -4" fill="none" stroke="#234f54" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <g color="#134d4e">
+        <use href="#level-pine" x="245.75" y="97.08" width="29.08" height="70.92"/>
+        <use href="#level-pine" x="260.52" y="97.43" width="26.85" height="65.49"/>
+        <use href="#level-pine" x="278.46" y="113.53" width="18.16" height="44.3"/>
+        <use href="#level-pine" x="292.25" y="108.99" width="17.94" height="43.75"/>
+        <use href="#level-pine" x="298.88" y="68.85" width="32.31" height="78.8"/>
+        <use href="#level-pine" x="319.95" y="100.54" width="17.23" height="42.03"/>
+    </g>
+    <path d="M-10 144Q16 136 81 189L172 156 250 145 344 123V262H-10Z" fill="#16473e"/>
+    <path d="M66 196Q168 125 242 147L319 129 340 145Q193 146 66 196Z" fill="#65b74b"/>
+    <path d="M98 178Q189 138 239 147L222 151Q173 146 98 178Z" fill="#b3d853"/>
+    <path d="M198 151Q117 156 172 181Q207 198 131 204L114 198Q179 187 153 181Q98 155 198 151Z" fill="#d7ab50"/>
+    <g>
+        <use href="#level-pine" x="-22.6" y="69" width="56.58" height="138" color="#0a393b"/>
+        <use href="#level-pine" x="15.2" y="108" width="38.54" height="94" color="#0a393b"/>
+        <use href="#level-pine" x="39.6" y="148" width="27.47" height="67" color="#0a393b"/>
+        <use href="#level-pine" x="279.8" y="67" width="47.56" height="116" color="#0a393b"/>
+        <use href="#level-pine" x="263.6" y="114" width="29.52" height="72" color="#0a393b"/>
+        <use href="#level-pine" x="286.8" y="52" width="63.96" height="156" color="#0a393b"/>
+    </g>
+    <path d="M-10 155L28 170 65 177 97 197 154 208 196 183 268 173 339 139V266H-10Z" fill="#0c3030"/>
+    <g transform="translate(171 154)">
+        <use href="#level-pole"/>
+        <g transform="translate(1 -52)">
+            <use href="#level-pennant" class="level-flagwave"/>
+        </g>
+    </g>
+    <g class="level-walker" transform="translate(117 182) scale(0.86)">
+        <ellipse rx="38" ry="5" fill="#07102c" opacity="0.78"/>
+        <use href="#level-cape" class="level-scarf"/>
+        <use href="#level-avatar" x="-39" y="-77" width="78" height="78"/>
+    </g>
+</svg>

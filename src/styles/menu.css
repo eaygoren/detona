@@ -22,13 +22,13 @@
     translate: -50% -50%;
 }
 .main-logo, .credits-logo { aspect-ratio: 3 / 1; }
-.main-logo { top: 240px; width: 840px; }
-.main-menu .start { color: var(--gold); }
-.version {
-    top: 1030px;
-    font-size: 18px;
-    text-shadow: 0 2px #070912;
-    font-weight: bold;
+/* Fit the illustrated menus to a 16:9 frame within the scaled desktop stage. */
+#screen:not(.mobile-menu) :is(.main-menu, .card-menu) {
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    width: calc(min(100vw, 100dvh * 16 / 9) / var(--scale, 1));
+    aspect-ratio: 16 / 9;
+    container-type: inline-size;
 }
 .choices { display: grid; justify-items: center; gap: 20px; top: 660px; }
 @media (prefers-reduced-motion: no-preference) {
@@ -42,20 +42,11 @@
 }
 .return { top: 1030px; width: 200px; height: 50px; }
 .selection h1 { top: 250px; }
-.modes, .settings { translate: -50% 0; top: 470px; }
-.modes { grid-template-rows: 60px 60px 60px auto; }
-.modes .icon, .selection h1 .icon {
+.settings { translate: -50% 0; top: 470px; }
+.selection h1 .icon {
     margin-inline: 0.1em;
     filter: drop-shadow(0 1px 1px black);
 }
-.nomad-button { --button-bg: #3b5d2e; }
-.difficulty { top: 630px; gap: 25px; }
-.difficulty button { border-color: black; text-shadow: var(--outline); }
-.difficulty button:hover::after { content: attr(data-size); }
-.small { --button-bg: #6ee7b7; }
-.medium { --button-bg: #67e8f9; }
-.large { --button-bg: #fbbf24; }
-.massive { --button-bg: #dc2626; }
 .settings span { color: var(--gold); }
 .settings .disabled { color: var(--danger); }
 .settings .delete { --button-bg: #7f1d1d; }

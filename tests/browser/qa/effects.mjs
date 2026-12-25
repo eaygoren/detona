@@ -19,6 +19,25 @@ async function menuLayout(p, dir, name) {
             return { left, right, top, bottom, label: el.textContent || el.alt };
         }));
     const { width, height } = p.viewportSize();
+    if (await p.locator('.main-menu:not([inert])').count()) {
+        const actions = await p.locator('.main-menu button').evaluateAll(nodes => nodes.map(el => {
+            const box = el.getBoundingClientRect();
+            const parts = [...el.querySelectorAll('.home-icon, .home-label, .home-arrow')]
+                .map(part => part.getBoundingClientRect());
+            return {
+                label: el.textContent,
+                fits: parts.length === 3 && parts.every((r, i) => r.width > 0 && r.height > 0 &&
+                    r.top >= box.top && r.bottom <= box.bottom && r.right <= box.right &&
+                    r.left >= (i ? parts[i-1].right : box.left)),
+                touchSize: !matchMedia('(pointer: coarse)').matches || box.height >= 44,
+            };
+        }));
+        assert.equal(actions.length, 5);
+        for (const action of actions) {
+            assert(action.fits, name + ' clips or overlaps the icon, label or arrow of ' + action.label);
+            assert(action.touchSize, name + ' touch target is too short for ' + action.label);
+        }
+    }
     for (const [index, a] of controls.entries()) {
         assert(a.left >= 0 && a.top >= 0 && a.right <= width && a.bottom <= height, name + ' clips ' + a.label);
         for (const b of controls.slice(index + 1)) {
@@ -32,7 +51,7 @@ async function menuLayout(p, dir, name) {
 async function mobile(ctx) {
     const p = await pageFor(ctx, true);
     await p.waitForTimeout(1350);
-    for (const [w,h] of [[360,780],[375,667],[393,852],[768,1024],[820,1180]]) {
+    for (const [w,h] of [[280,640],[320,568],[360,780],[375,667],[393,852],[590,610],[768,1024],[820,1180]]) {
         for (const [width, height] of [[w,h],[h,w]]) {
             await p.setViewportSize({ width, height });
             await menuLayout(p, ctx.dir, width + 'x' + height);
@@ -133,6 +152,10 @@ export async function run(ctx) {
     await click('Sound: ON');
     await button(p,'Effects: OFF').waitFor();
     await click('Back');
+    const startGame = button(p, 'Start Game');
+    await startGame.hover();
+    await still(p);
+    assert.equal(await startGame.evaluate(el => getComputedStyle(el).transform), 'none');
     await click('How to Play');
     await click('Example');
     await still(p);
