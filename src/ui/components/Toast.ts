@@ -5,6 +5,7 @@ import type { Services } from '../../app/Services';
 import type { AchievementMeta } from '../../types/player';
 import { NOMAD_ACHIEVEMENTS } from '../../config/achievements';
 import { isMobileView } from '../viewport';
+import { effectsOff } from '../motion';
 
 export function mountToasts(layer: HTMLElement, { audio, events }: Services) {
     function show(title: string, name: IconName, header: string, description: string, danger = false) {
@@ -13,7 +14,12 @@ export function mountToasts(layer: HTMLElement, { audio, events }: Services) {
             element('p', '', description));
         audio.play('notification');
         layer.append(toast);
-        toast.addEventListener('animationend', () => toast.remove(), { once: true });
+        // Static notices have no animationend. They must also expire if the user toggles mid-toast.
+        if (effectsOff()) window.setTimeout(() => toast.remove(), 4000);
+        else {
+            toast.addEventListener('animationend', () => toast.remove(), { once: true });
+            toast.addEventListener('animationcancel', () => toast.remove(), { once: true });
+        }
     }
 
     // A single winning action can unlock both general and expedition awards.

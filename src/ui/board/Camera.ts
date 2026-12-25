@@ -70,9 +70,9 @@ export class Camera {
         const point = position ? this.view.center(position) : { x: config.cols * size / 2, y: config.rows * size / 2 };
         this.motion?.kill();
         const first = avatar.hidden;
-        const animate = mode !== 'snap';
+        const animate = this.view.effectsEnabled && mode !== 'snap';
         if (position) this.face(position);
-        if (!position && !animate) this.zoom = this.initialZoom(false);
+        if (!position && mode === 'snap') this.zoom = this.initialZoom(false);
         if (first && position) {
             this.zoom = this.initialZoom(true);
             this.showZoom(this.zoom);
@@ -119,12 +119,24 @@ export class Camera {
         if (magnify && this.zoom === 1) this.zoom = Math.max(1.6, mobileZoom(this.view.config.preset, true));
         this.showZoom(this.zoom);
         this.motion?.kill();
+        if (!this.view.effectsEnabled) {
+            Object.assign(this.focusPoint, this.view.center(position), { zoom: this.zoom });
+            this.project();
+            return;
+        }
         this.motion = this.animations.timeline().to(this.focusPoint, {
             ...this.view.center(position), zoom: this.zoom, duration: .2, ease: 'power2.out', onUpdate: this.project,
         });
     }
 
     walk(path: Position[], destination: Cell, done: () => void, visit?: (step: Position) => void) {
+        if (!this.view.effectsEnabled) {
+            // The engine already applied every pickup. Render only the arrival, including a possible tunnel.
+            for (const step of path) this.face(step);
+            this.focus(path[path.length - 1], 'snap');
+            done();
+            return;
+        }
         this.motion?.kill();
         this.focusPoint.zoom = this.zoom;
         const tl = this.animations.timeline();
@@ -151,6 +163,12 @@ export class Camera {
     }
 
     warp(position: Position, tunnel: boolean, arrive: () => void, done: () => void) {
+        if (!this.view.effectsEnabled) {
+            this.focus(position, 'snap');
+            arrive();
+            done();
+            return;
+        }
         const from = this.tracked!;
         this.focus(from, 'snap');
         animateWarp(this.view, this.animations, from, position, tunnel, () => {

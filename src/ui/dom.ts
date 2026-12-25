@@ -5,11 +5,11 @@ export function element<K extends keyof HTMLElementTagNameMap>(tag: K, className
     return node;
 }
 
-export function logo(name: string, className: string, alt: string) {
+export function detonaLogo(className: string) {
     const image = element('img', className);
     image.draggable = false;
-    image.alt = alt;
-    image.src = `assets/images/${name}.png`;
+    image.alt = 'Detona';
+    image.src = 'assets/images/game_logo.svg';
     return image;
 }
 

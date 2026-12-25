@@ -7,6 +7,7 @@ import { qualifiesForProdigy } from '../config/achievements';
 function defaults(): PlayerData {
     return {
         soundEnabled: true,
+        effectsEnabled: true,
         achievements: {},
         stats: {
             totalMinesHit: 0,
@@ -36,6 +37,7 @@ export class StorageService {
             const stats = await store.get<Partial<PlayerStats>>('stats');
             this.data = {
                 soundEnabled: (await store.get<boolean>('soundEnabled')) ?? true,
+                effectsEnabled: (await store.get<boolean>('effectsEnabled')) ?? true,
                 achievements: (await store.get<PlayerData['achievements']>('achievements')) ?? {},
                 stats: {
                     ...this.data.stats,
@@ -62,6 +64,7 @@ export class StorageService {
     setItem<K extends keyof PlayerData>(key: K, value: PlayerData[K]) {
         this.data[key] = value;
         if (key === 'soundEnabled') this.events.emit('soundChanged', this.data.soundEnabled);
+        if (key === 'effectsEnabled') this.events.emit('effectsChanged', this.data.effectsEnabled);
         const store = this.store;
         if (!store) return;
         const snapshot = structuredClone(value);
@@ -86,6 +89,7 @@ export class StorageService {
         }
         this.data = next;
         this.events.emit('soundChanged', true);
+        this.events.emit('effectsChanged', true);
         this.events.emit('userDataDeleted', undefined);
     }
 }

@@ -1,5 +1,6 @@
 @import './fonts.css';
 @import './menu.css';
+@import './menu-route.css';
 @import './menu-mobile.css';
 @import './menu-portrait.css' (orientation: portrait);
 @import './menu-landscape.css' (orientation: landscape);
@@ -151,3 +152,13 @@ h2 { font-size: inherit; }
     0%, 100% { transform: translateX(120%); opacity: 0; }
     12.5%, 87.5% { transform: translateX(0); opacity: 1; }
 }
+
+/* Visual feedback can be disabled independently of sound and game state. */
+:root[data-effects-off] #app *,
+:root[data-effects-off] #app *::before,
+:root[data-effects-off] #app *::after {
+    animation: none !important;
+    transition: none !important;
+}
+:root[data-effects-off] .button:hover { transform: none; }
+:root[data-effects-off] .status .icon { scale: none; }

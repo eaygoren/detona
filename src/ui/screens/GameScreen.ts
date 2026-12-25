@@ -4,6 +4,7 @@ import { GameController } from '../../app/GameController';
 import { Scope } from '../../core/Scope';
 import type { GameConfig } from '../../types/game';
 import { element } from '../dom';
+import { effectsOff } from '../motion';
 
 export function gameScreen(services: Services, config: GameConfig, back: () => void): Screen {
     return (root, screen) => {
@@ -24,6 +25,10 @@ export function gameScreen(services: Services, config: GameConfig, back: () => v
             leaving = true;
             round.dispose();
             services.audio.music();
+            if (effectsOff()) {
+                back();
+                return;
+            }
             const fade = root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: 'ease-in' });
             fade.onfinish = () => {
                 if (!screen.signal.aborted) back();

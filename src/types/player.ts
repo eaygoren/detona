@@ -76,6 +76,7 @@ export interface PlayerStats {
 
 export interface PlayerData {
     soundEnabled: boolean;
+    effectsEnabled: boolean;
     achievements: Partial<Record<AchievementId, number>>;
     stats: PlayerStats;
 }

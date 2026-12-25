@@ -132,13 +132,16 @@ Run `npm ci` once. Choose one development command at a time. Tauri starts its ow
 | `npm test` | Vitest regression tests |
 | `npm run test:guide` | Build and check How to Play in headless Chrome on desktop, phone and tablet layouts |
 | `npm run build` | Type-check the game and tests, then build the web app in `dist/` |
+| `npm run export:logo` | Regenerate the standalone [animated Black Hope SVG](src/ui/splash/black-hope-animated.svg) from the splash renderer and [static mark](src/ui/splash/black-hope.svg) using Chrome |
 | `npm run tauri:build` | Build the Windows app and NSIS installer and copy both to `releases/` |
 
 The [guide browser checks](docs/architecture.md#guide-browser-checks) use Node.js 20 or later and an installed copy of Chrome. Set `GUIDE_BROWSER=msedge` to use Edge instead.
 
 Desktop builds require the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). Keep any generated `WebView2Loader.dll` alongside `Detona.exe`.
 
-Browser sessions keep the profile in memory. The desktop app saves sound preferences, achievements and stats in `player-data.json`.
+Browser sessions keep the profile in memory. The desktop app saves sound and effects preferences, achievements and stats in `player-data.json`.
+
+**Settings → Effects** controls visual effects independently of Sound. Turn it off for a static menu map and instant actions in Classic and Nomad. Timers, fog of war, route previews, warnings and achievements still work.
 
 ### Development preview
 

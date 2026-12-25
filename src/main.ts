@@ -10,6 +10,7 @@ async function main() {
     if (import.meta.env.DEV && window.parent === window && !new URLSearchParams(location.search).has('play')) {
         const { mountDevPreview } = await import('./dev/DevPreview');
         mountDevPreview();
+        delete document.documentElement.dataset.boot;
         return;
     }
 
@@ -17,6 +18,11 @@ async function main() {
     const screens = new ScreenManager(document.querySelector<HTMLElement>('#screen')!);
     const services = new Services();
     await services.init();
+    const setEffects = (enabled: boolean) => {
+        document.documentElement.toggleAttribute('data-effects-off', !enabled);
+    };
+    setEffects(services.storage.getItem('effectsEnabled'));
+    services.events.on('effectsChanged', setEffects);
     mountToasts(document.querySelector<HTMLElement>('#notifications')!, services);
 
     function resize() {
@@ -30,7 +36,10 @@ async function main() {
         screens.show(mainMenu(services, config => screens.show(gameScreen(services, config, menu)), intro));
     }
 
-    screens.show(splashScreen(() => menu(true)));
+    screens.show(splashScreen(() => {
+        delete document.documentElement.dataset.boot;
+        menu(true);
+    }));
 }
 
 void main();

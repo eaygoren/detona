@@ -49,9 +49,33 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  assert(await page.evaluate(()=>!!window.__TAURI_INTERNALS__));
  console.log('WebView2',browser.version(),await page.evaluate(()=>[innerWidth,innerHeight,document.visibilityState,!!window.__TAURI_INTERNALS__]));
+ assert.equal(config.app.windows[0].backgroundColor,'#000000');
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.reload();
+ const backgrounds=await page.locator('.splash').evaluate(el=>
+  [document.documentElement,el].map(node=>getComputedStyle(node).backgroundColor));
+ assert.deepEqual(backgrounds,['rgb(0, 0, 0)','rgb(0, 0, 0)']);
+ console.log('WebView2 splash background PASS');
  await page.emulateMedia({reducedMotion:'reduce'});
  if(await page.locator('.splash img').count())await page.locator('.splash img').evaluate(n=>n.getAnimations().forEach(a=>a.finish()));
  const click=async selector=>{await page.locator(selector).first().evaluate(n=>n.click())};
+ const press=async name=>page.getByRole('button',{name,exact:true}).evaluate(n=>n.click());
+ await press('Settings');
+ if(await page.getByRole('button',{name:'Effects: ON'}).count())await press('Effects: ON');
+ await page.getByRole('button',{name:'Effects: OFF'}).waitFor({state:'attached'});
+ await wait(350);
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.reload();
+ await page.locator('html[data-effects-off] .splash').waitFor({state:'attached'});
+ assert.equal(await page.locator('.splash canvas').count(),0);
+ await click('.splash');
+ await press('Settings');
+ assert.equal(await page.evaluate(()=>document.getAnimations().length),0);
+ await press('Effects: OFF');
+ assert.equal(await page.locator('.menu-route.moving').count(),1);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await press('Back');
+ console.log('WebView2 Effects OFF on reload and ON after toggle PASS');
  for(const mode of ['Classic','Nomad']){
   await click('.main-menu .start');
   await page.getByRole('button',{name:mode,exact:true}).evaluate(n=>n.click());

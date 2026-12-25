@@ -25,6 +25,7 @@ interface Events {
     achievementUnlocked: AchievementMeta;
     userDataDeleted: void;
     soundChanged: boolean;
+    effectsChanged: boolean;
 }
 
 type Listener<T> = (payload: T) => void;

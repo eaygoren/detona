@@ -1,4 +1,5 @@
 import type { Board } from '../../game/board/Board';
+import { reducedMotion } from '../motion';
 import type { Action, Outcome } from '../../game/GameEngine';
 import { CellState, type Position } from '../../types/game';
 import { element } from '../dom';
@@ -176,7 +177,7 @@ export class NomadControls {
         const messages: string[] = [];
         if (outcome.result === 'noStamina') {
             messages.push('Not enough stamina');
-            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            if (!reducedMotion()) {
                 this.meter.track.animate([{ opacity: .3 }, { opacity: 1 }],
                     { duration: 150, iterations: 4, direction: 'alternate' });
             }

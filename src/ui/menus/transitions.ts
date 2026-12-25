@@ -1,3 +1,5 @@
+import { reducedMotion } from '../motion';
+
 export const menuDurations = {
     enter: 250,
     back: 150,
@@ -6,8 +8,8 @@ export const menuDurations = {
 };
 
 export function fadeIn(node: HTMLElement, duration: number, from = 0) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    node.animate([{ opacity: from }, { opacity: 1 }], { duration, easing: 'ease-in-out' });
+    if (reducedMotion()) return;
+    node.animate([{ opacity: from }, {}], { duration, easing: 'ease-in-out' });
 }
 
 export function fadeOut(node: HTMLElement, duration: number, onRemoved?: () => void) {
@@ -20,7 +22,7 @@ export function fadeOut(node: HTMLElement, duration: number, onRemoved?: () => v
     // Back can interrupt an entrance. Start at the opacity currently on screen.
     const opacity = Number(getComputedStyle(node).opacity);
     for (const animation of node.getAnimations()) animation.cancel();
-    if (!opacity || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!opacity || reducedMotion()) {
         remove();
         return;
     }

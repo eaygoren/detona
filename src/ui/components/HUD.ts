@@ -1,7 +1,7 @@
 import type { Board } from '../../game/board/Board';
 import { iconLabels } from '../../config/icons';
 import type { GameTimer } from '../../game/GameTimer';
-import { element, logo, setCounter } from '../dom';
+import { detonaLogo, element, setCounter } from '../dom';
 import { icon, iconLabel } from '../icon';
 import { hudHints } from './hints';
 import { ClassicPanels } from './ClassicPanels';
@@ -17,7 +17,7 @@ export class HUD {
     readonly status = element('button', 'status');
     readonly sound = element('button', 'sound');
     readonly back = element('button', 'back');
-    readonly logo = logo('game_logo_small', 'game-logo', 'Detona');
+    readonly logo = detonaLogo('game-logo');
     private readonly indicators = element('div', 'indicators');
     readonly mobile?: MobileControls;
     private panels?: ClassicPanels;
@@ -38,16 +38,11 @@ export class HUD {
             this.stats[key].dataset.hint = hints[key];
         }
         const stats = this.stats;
-        if (board.nomad) {
-            this.header.append(this.logo);
-        } else {
+        if (!board.nomad) {
             this.indicators.append(stats.movingMine, stats.insight, stats.magnet, stats.shield, stats.distortionMine);
             if (config.mutationZone) this.header.append(stats.mutationZone);
-            const scale = 1 - config.rows * config.cols / 6250;
-            this.logo.style.setProperty('--logo-width', 437 * scale + 'px');
-            this.logo.style.setProperty('--logo-top', -95 - (scale - 0.6) * 300 + 'px');
-            this.header.append(this.logo);
         }
+        this.header.append(this.logo);
         this.back.setAttribute('aria-label', 'Back to Menu');
         this.back.append(element('span', '', '←'));
         for (const [index, char] of [...' Back to Menu'].entries()) {

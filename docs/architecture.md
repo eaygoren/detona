@@ -126,6 +126,20 @@ Browser emulation covers layout and input handling. Check physical safe areas an
 
 `StorageService` merges older desktop profiles with defaults and serializes snapshots in write order. Await `flush()` before quitting or resetting a profile. Keep existing achievement IDs and storage keys stable. Use a throwaway application identifier when testing destructive actions in Tauri.
 
+### Logo assets
+
+The menu, credits and game header use [game_logo.svg](../public/assets/images/game_logo.svg). The opening animation and credits share [black-hope.svg](../src/ui/splash/black-hope.svg). Keep the Black Hope path IDs and transforms intact because `LogoGeometry` samples them for the animation.
+
+Run `npm run export:logo` after changes to the studio artwork or motion. It records the logo layer as a transparent, self-contained [animated SVG](../src/ui/splash/black-hope-animated.svg) that plays once and holds the original mark. Use `npm run export:logo -- --check` with the same Chrome version to check the export. The game renders the logo and viewport-sized star field together on a shared clock. The standalone export stays out of the production bundle.
+
+### Menu background and visual effects
+
+`MainMenu` mounts a single `MenuRoute` outside the scaled desktop stage. The terrain and markers are painted when the viewport changes. CSS moves the terrain, dashes and beacons. Page navigation retains the layer and dims it for the guide and achievements. Disposing the menu removes the entire layer before a round starts.
+
+`effectsEnabled` defaults to true. Settings and profile resets emit `effectsChanged`, and `main.ts` reflects the preference on the document for CSS and menu controls. A round reads the setting once. When disabled, skip feedback allocation and use immediate camera and Insight completion paths. Keep the engine responsible for movement, stamina costs and pickups. Notifications still expire when CSS animations are disabled.
+
+Run `npm run test:qa -- effects` to check rotation, menu lifetime, sound independence, instant actions and re-enabling effects.
+
 ## Extending the game
 
 - For a new icon, put a standalone SVG in `public/assets/icons/` with `viewBox="0 0 64 64"` and a 32 × 32 px intrinsic size. Register its filename stem and accessible label in `src/config/icons.ts`. Use `icon()` for decorative artwork and `iconLabel()` for changing counters. The magnet cursor shares the board icon and uses a centered hotspot at (16, 16).

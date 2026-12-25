@@ -10,9 +10,14 @@
 }
 :is(.desktop-classic, .desktop-nomad) .hud > * { top: 50%; }
 :is(.desktop-classic, .desktop-nomad) .hud .game-logo {
-    left: 2.05em;
-    width: var(--logo-size);
+    /* Center the 93% wordmark in the existing slot without moving the divider. */
+    left: calc(2.05em + var(--logo-size) * 0.035);
+    width: calc(var(--logo-size) * 0.93);
     translate: 0 -50%;
+}
+@media (orientation: portrait) {
+    /* Align the D with the board, excluding the SVG's 58 / 2172 left inset. */
+    :is(.mobile-classic, .portrait-nomad) .hud .game-logo { transform: translateX(-2.67%); }
 }
 :is(.classic-title, .nomad-title) {
     position: absolute;

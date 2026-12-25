@@ -2,6 +2,10 @@ import { projectLetter, type BlackHoleField } from './BlackHoleField';
 import { Emblem } from './Emblem';
 import { logoGeometry } from './LogoGeometry';
 
+// The live splash and the standalone SVG export share the logo's coordinates and timing.
+export const logoMotion = { width: 1460, height: 1040, duration: 6500 };
+export const haloStops = [[0, 1], [0.085, 0.68], [0.24, 0.29], [0.52, 0.075], [1, 0]];
+
 export class LogoLayer {
     private readonly geometry = logoGeometry();
     private readonly emblem: Emblem;
@@ -62,7 +66,7 @@ export class LogoLayer {
             ctx.fill();
             const x = r * Math.cos(angle), y = r * Math.sin(angle);
             const halo = ctx.createRadialGradient(x, y, 0, x, y, 88);
-            for (const [stop, light] of [[0, 1], [0.085, 0.68], [0.24, 0.29], [0.52, 0.075], [1, 0]]) {
+            for (const [stop, light] of haloStops) {
                 halo.addColorStop(stop, 'rgba(255,255,255,' + light * 0.76 + ')');
             }
             ctx.save();

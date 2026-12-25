@@ -2,7 +2,7 @@ import type { Services } from '../../app/Services';
 import type { Screen } from '../../app/ScreenManager';
 import type { GameConfig } from '../../types/game';
 import { quit } from '../../services/PlatformService';
-import { button, element, logo } from '../dom';
+import { button, detonaLogo, element } from '../dom';
 import { credits } from '../menus/Content';
 import { createGuidePage } from '../menus/guide/HowToPlay';
 import { createAchievementsPage } from '../menus/Achievements';
@@ -11,6 +11,8 @@ import { settings } from '../menus/Settings';
 import { fadeIn, fadeOut, menuDurations } from '../menus/transitions';
 import { confirmation } from '../components/Confirm';
 import { isMobileView } from '../viewport';
+import { effectsOff } from '../motion';
+import { mountMenuRoute } from '../menus/MenuRoute';
 
 type Page = 'main' | 'mode' | 'classic' | 'nomad' | 'guide' | 'achievements' | 'settings' | 'credits';
 
@@ -21,6 +23,7 @@ export function mainMenu(services: Services, play: (config: GameConfig) => void,
             root.classList.toggle('mobile-menu', isMobileView());
         }
         updateLayout();
+        const route = mountMenuRoute(services, scope);
         window.addEventListener('resize', updateLayout, { signal: scope.signal });
         scope.onDispose(() => root.classList.remove('mobile-menu'));
 
@@ -42,7 +45,12 @@ export function mainMenu(services: Services, play: (config: GameConfig) => void,
 
         function start(config: GameConfig) {
             if (root.inert) return;
+            if (effectsOff()) {
+                play(config);
+                return;
+            }
             root.inert = true;
+            route.classList.add('leaving');
             const fade = root.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in' });
             fade.onfinish = () => {
                 root.inert = false;
@@ -60,7 +68,7 @@ export function mainMenu(services: Services, play: (config: GameConfig) => void,
                 button('Settings', () => show('settings')),
                 button('Credits', () => show('credits')),
             );
-            main.append(logo('game_logo_large', 'main-logo', 'Detona'), choices,
+            main.append(detonaLogo('main-logo'), choices,
                 element('span', 'version', 'Version ' + __APP_VERSION__));
             return main;
         }
@@ -95,6 +103,7 @@ export function mainMenu(services: Services, play: (config: GameConfig) => void,
             leaving = fade ? { page, node: active, fade } : undefined;
             active = incoming ?? (next === 'main' ? home() : submenu(next));
             page = next;
+            route.classList.toggle('dense', page === 'guide' || page === 'achievements');
             root.append(active);
             fadeIn(active, duration, opacity);
         }
@@ -142,6 +151,13 @@ export function mainMenu(services: Services, play: (config: GameConfig) => void,
         }
 
         root.append(active);
+        fadeIn(route, intro ? 500 : menuDurations.enter);
+        scope.onDispose(services.events.on('effectsChanged', enabled => {
+            if (enabled) return;
+            active.getAnimations().forEach(animation => animation.cancel());
+            leaving?.fade.finish();
+            route.getAnimations().forEach(animation => animation.cancel());
+        }));
         if (intro) active.classList.add('menu-intro');
         else fadeIn(active, menuDurations.enter);
         window.addEventListener('keydown', event => {

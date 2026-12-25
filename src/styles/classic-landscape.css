@@ -42,7 +42,6 @@
     grid-area: 1 / 1 / -1 / 2;
     place-self: start center;
     width: var(--brand);
-    margin-top: calc(var(--brand) * -0.04);
 }
 .mobile-info {
     grid-area: 1 / 1 / -1 / 2;

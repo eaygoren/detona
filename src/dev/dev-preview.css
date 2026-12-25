@@ -92,7 +92,7 @@
     height: var(--preview-height);
     transform: translate(-50%, -50%) scale(var(--preview-scale));
     border: 0;
-    background: var(--background);
+    background: #000;
     box-shadow: 0 0 0 1px var(--border), 0 12px 28px #0008;
 }
 

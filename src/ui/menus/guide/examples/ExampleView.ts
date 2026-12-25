@@ -1,6 +1,7 @@
 import { iconLabels } from '../../../../config/icons';
 import { element, setCounter } from '../../../dom';
 import { icon } from '../../../icon';
+import { effectsOff } from '../../../motion';
 import { ExampleBoard } from './ExampleBoard';
 import { exampleControls } from './ExampleControls';
 import { counterCue } from './ExampleFeedback';
@@ -20,6 +21,7 @@ export function exampleView(scenes: readonly ExampleScene[], desktopTrigger?: HT
     const caption = element('p', 'example-caption');
     caption.setAttribute('aria-live', 'polite');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const staticView = () => effectsOff() || reduced.matches;
     const scope = new AbortController();
     let player: ExamplePlayer;
     let current: ExampleStep | undefined;
@@ -32,7 +34,7 @@ export function exampleView(scenes: readonly ExampleScene[], desktopTrigger?: HT
     function draw(step: ExampleStep, previous?: ExampleStep) {
         // Detached Web Animations can keep running or stay paused indefinitely.
         for (const animation of effects()) animation.cancel();
-        node.toggleAttribute('data-static', reduced.matches);
+        node.toggleAttribute('data-static', staticView());
         board.draw(step, previous);
         current = step;
         caption.textContent = step.caption;
@@ -64,18 +66,18 @@ export function exampleView(scenes: readonly ExampleScene[], desktopTrigger?: HT
             if (step !== current) {
                 // Only a forward step can trigger a reveal, walk or pickup.
                 const forward = scene.steps[player.index - 1] === current;
-                draw(step, forward && !reduced.matches ? current : undefined);
+                draw(step, forward && !staticView() ? current : undefined);
             } else {
                 for (const animation of effects()) {
                     if (player.playing) animation.play();
                     else animation.pause();
                 }
             }
-            controls.update(reduced.matches);
+            controls.update(staticView());
         });
         controls = exampleControls(player, !!desktopTrigger);
         side.append(controls.node);
-        player.restart(!reduced.matches);
+        player.restart(!staticView());
     }
 
     const buttons = scenes.map(scene => {
@@ -102,11 +104,11 @@ export function exampleView(scenes: readonly ExampleScene[], desktopTrigger?: HT
         if (document.hidden) player.pause();
     }, { signal });
     reduced.addEventListener('change', () => {
-        if (reduced.matches) {
+        if (staticView()) {
             player.pause();
             if (current) draw(current);
         }
-        controls.update(reduced.matches);
+        controls.update(staticView());
     }, { signal });
     return {
         node,

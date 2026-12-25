@@ -3,6 +3,7 @@ import type { Board } from '../../game/board/Board';
 import { element } from '../dom';
 import type { Direction } from '../../game/nomad/Wind';
 import { angles } from './ExpeditionPanel';
+import { reducedMotion } from '../motion';
 
 /** Keep the glow and the original SVG on the same rotation axis in every layout. */
 export class WindArrow {
@@ -21,7 +22,7 @@ export class WindArrow {
         const previous = parseFloat(this.node.style.rotate);
         if (previous === angle) return;
         this.node.style.rotate = angle + 'deg';
-        if (!Number.isFinite(previous) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (!Number.isFinite(previous) || reducedMotion()) return;
         const arc = (angle - previous + 540) % 360 - 180;
         this.node.animate([{ rotate: previous + 'deg' }, { rotate: previous + arc + 'deg' }],
             { duration: 415, easing: 'cubic-bezier(.33,1,.67,1)' });

@@ -29,10 +29,7 @@
 .mobile-classic .hud .game-logo {
     grid-row: 1;
     justify-self: start;
-    width: min(44%, var(--nav) * 2.8);
-    /* The first solid column of the artwork is at x=26 in the 437px image. */
-    transform-origin: left center;
-    transform: translateX(-5.95%);
+    width: min(45%, var(--nav) * 2.93);
 }
 .mobile-classic .classic-title {
     grid-row: 2;

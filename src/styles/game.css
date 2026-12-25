@@ -27,10 +27,7 @@
 }
 @keyframes urgent { to { text-shadow: 0 0 0.45em currentColor; } }
 .hud .game-logo {
-    left: 50%;
-    top: var(--logo-top);
-    width: var(--logo-width);
-    translate: -50% -50%;
+    aspect-ratio: 3 / 1;
     pointer-events: none;
 }
 .game-logo.distorted { filter: url(#distortion); }

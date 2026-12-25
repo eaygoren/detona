@@ -1,6 +1,6 @@
 # Detona | Proje bağlamı ve devam notları
 
-**Son güncelleme** 24 Aralık 2026 · **Sürüm** 0.0.2 · **Dal** `prototype`
+**Son güncelleme** 25 Aralık 2026 · **Sürüm** 0.1.0 · **Dal** `prototype`
 
 ## 1. Yeni konuşmada ilk okunacak bölüm
 
@@ -28,6 +28,7 @@ Detona, HTML, CSS ve TypeScript ile geliştirilen, tarayıcıda ve Tauri masaüs
 ## 2. Kullanıcıyla çalışma biçimi
 
 - Türkçe, samimi ve doğrudan iletişim kur. Oyuncuya görünen metinler İngilizce. Kullanıcı objektif değerlendirme ve gerekçeli tasarım seçenekleri istiyor.
+- Sürüm artışı gerektiren her işin sonunda [sürüm hatırlatmalarını](AGENTS.md) uygula.
 - “Önce konuşalım”, “planlayalım” veya “uygulamadan önce göster” dendiğinde öneri ya da önizleme sun. Kullanıcının seçtiği alternatifi ve istediği kapsamı uygula. Özellikle yeni SVG'lerde önce görsel karşılaştırma tercih ediliyor.
 - Hangi modun, hangi görünümün ve hangi zorlukların değişeceğini ayır. Yalnızca Nomad isteniyorsa Classic'i, yalnızca portrait isteniyorsa desktop ve landscape'i koru. Ortak kod değişirse etkilenen tüm görünümleri test et.
 - Kullanıcı mevcut tasarıma ve bakımı kolay mimariye önem veriyor. Kural, sunum ve animasyon sorumluluklarını ayrı tut. Sırf yeni bir efekt için maliyeti, ödülü, tur sayısını veya girdi davranışını değiştirme.

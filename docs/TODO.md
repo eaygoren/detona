@@ -238,3 +238,11 @@ Tek büyük tahta yerine yan yana iki küçük tahta. A'da bir hücreyi açmak B
 
 ### Voltage (Voltaj) ⚡🔌
 Açılan hücreler arasında "akım" akar. Akım en az dirençli yoldan gider (en az mayın komşusu olan hücreler). Akım bir mayına ulaşırsa mayını devre dışı bırakır. Ama çok hızlı açarsan aşırı yüklenme olur ve rastgele hücreler açılır. Açma hızını kontrol etmek zorundasın.
+
+---
+
+## Oyunlar arası ortak çalışmalar
+
+- [ ] **Black Hope Intro · Açılış sekansını diğer oyunlarda kullanma (ertelendi)**
+  - Detona’nın [9,4 saniyelik açılışını](../src/ui/splash/SplashScreen.ts) siyah ekran, yıldızlar, yazı geçişi, karadelik animasyonu ve son kararmayla birlikte yeniden kullanılabilir hâle getir. Farklı ekran boyutlarına uyumu ve açılışı atlama seçeneğini koru.
+  - Hedef oyun motorları netleşince web için bağımsız JavaScript modülünü ve diğer motorlar için aynı kaynaktan 4K MP4/WebM çıktısı üretmeyi değerlendir.

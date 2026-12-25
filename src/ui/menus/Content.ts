@@ -1,4 +1,4 @@
-import { element, logo } from '../dom';
+import { detonaLogo, element } from '../dom';
 import { studioMark } from './StudioMark';
 
 export function credits() {
@@ -12,7 +12,7 @@ export function credits() {
         element('hr'), element('p', 'copyright', '© 2026 Black Hope. All rights reserved.'),
     );
     section.append(
-        logo('game_logo_small', 'credits-logo', 'Detona'),
+        detonaLogo('credits-logo'),
         details,
         studioMark(),
     );

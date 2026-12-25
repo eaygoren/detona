@@ -23,7 +23,8 @@ export class BoardView {
     private readonly overlay?: NomadOverlay;
     private showingHidden = false;
 
-    constructor(root: HTMLElement, readonly config: GameConfig, readonly signal: AbortSignal) {
+    constructor(root: HTMLElement, readonly config: GameConfig, readonly signal: AbortSignal,
+        readonly effectsEnabled: boolean) {
         const { cols, rows, mode } = config;
         // Preserve Hard's previous 640px vertical slot under the mobile HUD.
         // Desktop Classic computes its square and cell pitch in CSS.
@@ -81,7 +82,7 @@ export class BoardView {
         const showHidden = import.meta.env.DEV && board.status !== 'ready' && devModeEnabled();
         const visibilityChanged = this.showingHidden !== showHidden;
         this.showingHidden = showHidden;
-        const revealFrom = origin && board.status !== 'lost' && !showHidden && !visibilityChanged &&
+        const revealFrom = this.effectsEnabled && origin && board.status !== 'lost' && !showHidden && !visibilityChanged &&
             !matchMedia('(prefers-reduced-motion: reduce)').matches
             ? origin.y * board.width + origin.x : undefined;
         this.grid.classList.toggle('scanning', board.magnetActive);
@@ -99,7 +100,8 @@ export class BoardView {
                     if (revealFrom !== undefined && isReveal(previous, tile)) {
                         animateReveal(node, revealFrom, index, board.width);
                     }
-                    if (!visibilityChanged && previous && /^(normal|mutated|fuzzy)[1-8]$/.test(previous) && !board.gameOver) {
+                    if (this.effectsEnabled && !visibilityChanged && previous &&
+                        /^(normal|mutated|fuzzy)[1-8]$/.test(previous) && !board.gameOver) {
                         node.animate([{ filter: 'sepia(1) saturate(5) hue-rotate(315deg)' }, { filter: 'none' }], 600);
                     }
                     this.appearance[index] = tile;
@@ -113,7 +115,7 @@ export class BoardView {
         }
         if (board.nomad) {
             this.overlay?.render(board, showHidden);
-            this.explorer?.setActive(board.status === 'playing' && !this.avatar.hidden);
+            if (this.effectsEnabled) this.explorer?.setActive(board.status === 'playing' && !this.avatar.hidden);
             this.minimap?.draw(board, teleporting, showHidden);
         }
     }

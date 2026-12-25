@@ -45,6 +45,7 @@ describe('player profiles', () => {
         });
         expect(saved.getItem('achievements')).toMatchObject({ great_start: 123, mine_collector: expect.any(Number) });
         expect(saved.getItem('soundEnabled')).toBe(false);
+        expect(saved.getItem('effectsEnabled')).toBe(true);
     });
 
     it('excludes countdown wins from speed awards and starts each round with fresh flag counters', async () => {
@@ -105,6 +106,20 @@ describe('player profiles', () => {
         await saved.storage.resetUserData();
         expect(saved.achievements.isUnlocked('tailwind')).toBe(false);
         expect(saved.achievements.isUnlocked('prodigy')).toBe(false);
+    });
+
+    it('saves the effects preference independently and restores it on profile reset', async () => {
+        const { storage, events } = await load();
+        const effects = vi.fn();
+        events.on('effectsChanged', effects);
+        storage.setItem('effectsEnabled', false);
+        await storage.flush();
+        const saved = (await load()).storage;
+        expect(saved.getItem('effectsEnabled')).toBe(false);
+        expect(saved.getItem('soundEnabled')).toBe(true);
+        await storage.resetUserData();
+        expect(effects.mock.calls).toEqual([[false], [true]]);
+        expect((await load()).storage.getItem('effectsEnabled')).toBe(true);
     });
 
     it('drains pending writes before reset and restores sound', async () => {

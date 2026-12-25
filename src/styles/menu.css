@@ -21,7 +21,8 @@
     left: 50%;
     translate: -50% -50%;
 }
-.main-logo { top: 240px; width: 873px; }
+.main-logo, .credits-logo { aspect-ratio: 3 / 1; }
+.main-logo { top: 240px; width: 840px; }
 .main-menu .start { color: var(--gold); }
 .version {
     top: 1030px;
@@ -138,7 +139,7 @@
 .card:is(.unlocked, .preview) p { color: var(--secondary); font-style: normal; }
 .credits { font-size: 22px; padding-top: 140px; }
 .credits-details { display: contents; }
-.credits-logo { position: absolute; top: -50px; left: 50%; translate: -50% 0; }
+.credits-logo { position: absolute; top: -12px; left: 50%; width: 414px; translate: -50% 0; }
 .credits p { color: #c4c4c4; }
 .credits hr { border: none; height: 2px; width: 250px; margin: 22px auto; background: var(--border); }
 .credits h2 { font-size: 30px; color: var(--heading); margin-bottom: 14px; }

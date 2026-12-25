@@ -22,7 +22,7 @@ export class GameController {
     private readonly view: BoardView;
     private readonly hud: HUD;
     private readonly tooltip: Tooltip;
-    private readonly effects: BoardEffects;
+    private readonly effects?: BoardEffects;
     private readonly camera?: Camera;
     private busy = false;
     private readonly nomadControls?: NomadControls;
@@ -38,12 +38,13 @@ export class GameController {
         this.engine = new GameEngine(config, events);
         const board = this.engine.board;
         const animations = new AnimationManager(scope);
-        this.view = new BoardView(root, config, signal);
+        const effectsEnabled = storage.getItem('effectsEnabled');
+        this.view = new BoardView(root, config, signal, effectsEnabled);
         if (import.meta.env.DEV) {
             onDevModeChange(() => this.render(), signal);
         }
         this.hud = new HUD(root, board, this.engine.timer, signal);
-        this.effects = new BoardEffects(this.view, this.hud, animations);
+        if (effectsEnabled) this.effects = new BoardEffects(this.view, this.hud, animations);
         this.tooltip = new Tooltip(root);
         const restart = () => {
             if (board.status === 'ready') return;
@@ -68,7 +69,7 @@ export class GameController {
             this.camera = bindNomadLayout({
                 root, view: this.view, controls: this.nomadControls, tooltip: this.tooltip,
             }, animations, signal);
-            this.feedback = new NomadFeedback(root, this.view, this.nomadControls, board.nomad);
+            if (effectsEnabled) this.feedback = new NomadFeedback(root, this.view, this.nomadControls, board.nomad);
             this.navigation = new NomadNavigation(this.view, board, this.nomadControls, {
                 busy: () => this.busy,
                 walk: target => this.act('open', target),
@@ -79,7 +80,7 @@ export class GameController {
         scope.onDispose(events.on('soundChanged', enabled => this.hud.updateSound(enabled)));
         scope.onDispose(() => {
             clearInterval(this.timerId);
-            this.effects.setDistortion(false);
+            this.effects?.setDistortion(false);
             for (const animation of root.getAnimations({ subtree: true })) animation.cancel();
         });
         this.hud.sound.addEventListener('click', () => services.toggleSound(), { signal });
@@ -187,12 +188,14 @@ export class GameController {
         if (action === 'insight' && outcome.result !== 'timeout') {
             this.busy = true;
             this.services.audio.play('vision', 1.5);
-            this.effects.insight(target, () => {
+            const reveal = () => {
                 this.busy = false;
                 if (this.engine.board.status === 'lost') return;
                 this.services.audio.play(outcome.result === 'insightMine' ? 'radar' : 'reveal');
                 this.present(outcome, target);
-            });
+            };
+            if (this.effects) this.effects.insight(target, reveal);
+            else reveal();
         } else if (outcome.path && this.camera) {
             this.busy = true;
             const pickups = outcome.energy?.pickups;
@@ -215,7 +218,7 @@ export class GameController {
         this.busy = false;
         this.nomadControls?.report(outcome);
         if (mutationChanged) audio.play('mutation', 1.5);
-        if (mineDelta) this.effects.mineChange(mineDelta);
+        if (mineDelta) this.effects?.mineChange(mineDelta);
         if (board.gameOver) this.updateTimer();
 
         if (result === 'exhausted') {
@@ -224,27 +227,27 @@ export class GameController {
         } else if (board.status === 'lost') {
             if (timer.countdown) audio.music(result === 'timeout' ? 'theme' : undefined);
             audio.play('explosion');
-            this.effects.shake(6, 40, 8);
+            this.effects?.shake(6, 40, 8);
         } else if (result === 'win') {
             audio.music('theme');
             audio.play('win');
-            this.effects.setDistortion(false);
-            this.effects.pulse(true);
+            this.effects?.setDistortion(false);
+            this.effects?.pulse(true);
         } else if (result === 'distortion') {
             audio.music('countdown');
             audio.play('glitch');
-            this.effects.setDistortion(true);
-            this.effects.shake(3, 60, 4, true);
+            this.effects?.setDistortion(true);
+            this.effects?.shake(3, 60, 4, true);
         } else if (result === 'magnet' || result === 'shield' || result === 'nomadCamp' ||
             outcome.crystals || outcome.recovered) {
             audio.play('collect');
-            if (result === 'magnet' || result === 'shield') this.effects.pulse();
+            if (result === 'magnet' || result === 'shield') this.effects?.pulse();
         } else if (result === 'shielded') {
             audio.play('shield');
-            this.effects.shake(4, 50, 6);
+            this.effects?.shake(4, 50, 6);
         } else if (result === 'magnetPulse') {
             audio.play('radar', 1.5);
-            this.effects.shake(3, 40, 4);
+            this.effects?.shake(3, 40, 4);
         } else if (result === 'safe') {
             audio.play('reveal');
         }

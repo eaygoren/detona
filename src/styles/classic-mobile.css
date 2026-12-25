@@ -7,7 +7,6 @@
 }
 .mobile-classic::before { background-image: radial-gradient(#9da6d619 1px, transparent 1.25px); }
 .mobile-classic .hud, .mobile-classic .classic-overlay { display: contents; font-size: inherit; }
-.mobile-classic .game-logo { scale: 1.1; }
 .mobile-classic .hud > *, .mobile-classic .classic-title,
 .mobile-classic .classic-panel, .mobile-classic .viewport {
     position: static;

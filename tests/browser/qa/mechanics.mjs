@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { pageFor, start, first, sizes, back } from './common.mjs';
 
-function specialCells(){
+export function specialCells(effects = true){
     const {engine,view}=qaRound;
     const {board:b,timer}=engine;
     const a=Math.floor(b.width/2), row=b.cells[a];
@@ -39,6 +39,8 @@ function specialCells(){
         setup(4,{mine:true,distortion:true});
         click(4);
         check(timer.countdown && b.triggeredDistortions===1 && b.cells[a+1][scan].confused,'Distortion');
+        const logo=document.querySelector('.hud .game-logo');
+        check(logo && getComputedStyle(logo).filter.includes('#distortion') === effects,'Logo distortion');
         timer.deadline=Date.now()-1;
         click(-1);
         check(b.status==='lost' && !timer.running,'Timeout');

@@ -28,8 +28,8 @@
 .landscape-nomad .hud .game-logo {
     grid-area: left;
     place-self: start center;
-    width: var(--brand);
-    transform: translateY(-18%);
+    width: calc(var(--brand) * 0.93);
+    transform: translateY(-7.65%);
 }
 .landscape-navigation {
     grid-area: left;

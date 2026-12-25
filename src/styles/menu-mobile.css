@@ -28,7 +28,11 @@
 .mobile-menu .button:hover { transform: none; }
 .mobile-menu .difficulty button:hover::after { font-size: 0.8em; }
 .mobile-menu .choices { gap: var(--menu-gap); }
-.mobile-menu .main-menu { inset: var(--menu-inset-block) 6%; }
+.mobile-menu .main-menu :is(.main-logo, .version, .choices) {
+    position: absolute;
+    translate: -50% -50%;
+}
+.mobile-menu .main-menu .button { font-size: var(--home-text); }
 .mobile-menu .menu-overlay {
     padding: var(--menu-inset-block) 6vw;
     display: grid;

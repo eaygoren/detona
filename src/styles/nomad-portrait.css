@@ -24,8 +24,7 @@
 }
 .portrait-nomad .hud .game-logo {
     grid-area: logo;
-    width: min(100%, var(--nav) * 3.38);
-    transform: translateX(-5.95%);
+    width: min(93%, var(--nav) * 3.14);
 }
 .portrait-nomad .hud :is(.mines,.timer,.status) { grid-area: counts; }
 .portrait-nomad .hud :is(.mines,.timer) {
@@ -119,7 +118,7 @@
             "board board board" "pack pack pack" "tools tools tools";
         font-size: clamp(13px, var(--width) / 23.5, 16px);
     }
-    .portrait-nomad .hud .game-logo { width: min(100%, 112px); }
+    .portrait-nomad .hud .game-logo { width: min(93%, 104px); }
     .portrait-nomad .nomad-title { padding: 0 0 0 .5em; border-left: 1px solid #384157; }
     .portrait-nomad .nomad-title b { font-size: 1.14em; }
     .portrait-nomad .hud .mines, .portrait-nomad .hud .timer { font-size: min(1.28em, 5vw); gap: .13em; }
